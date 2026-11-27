@@ -9,9 +9,9 @@ src/content/               ContentSchema (field rules), ContentDB (load, validat
 src/gen/                   DungeonGen: pure function (floor def, seed) -> FloorMap + spawn plan
 src/sim/                   World, Actor, Item, Affixes, ItemSets, Ecology, FloorMap, Tiles, Traits, Masks, Fov, Pathing, Combat
 src/persistence/           SaveIO (atomic file), SaveCheck (structural validation)
-src/ui/                    main.gd (screens, input, autosave), MapView, Palette, GameSettings
+src/ui/                    main.gd (screens, input, autosave), MapView, Palette, GameSettings, AssetRegistry, AudioManager, VfxLayer, NarrativeFrames
 tests/                     headless suite, helpers, AutoPlayer bot
-tools/                     test.sh, verify.sh, export.sh, soak.gd (balance), ui_smoke.gd (drives the real UI)
+tools/                     test.sh, verify.sh, export.sh, package_rc.sh, soak.gd (balance), m8_perf_bench.gd, ui_smoke.gd, ui_rc2_adversarial.gd, gen_sprites.py, gen_audio.py
 ```
 
 Dependencies point one way, down the list. Nothing in `src/sim`, `src/gen`, `src/content` or `src/core` touches a Node, input or rendering. All of it is `RefCounted`. This is why the whole game runs headless in tests and the bot uses the same `World` API as the UI.
@@ -31,7 +31,7 @@ JSON packs are validated against `ContentSchema` at load. The validator reports 
 
 ## Saves
 
-- **Format.** `user://run.save.json`, holding a `save_version` (currently 9; v1–v8 saves migrate automatically), run state, all visited floors, and the log. Terrain and exploration are base64 byte arrays.
+- **Format.** `user://run.save.json`, holding a `save_version` (currently 12; v1–v12 saves migrate automatically), run state, all visited floors, and the log. Terrain and exploration are base64 byte arrays.
 - **Writes are atomic:** the save goes to `.tmp`, then is renamed.
 - **Loading.**
   1. Parse the JSON.
@@ -56,7 +56,7 @@ JSON packs are validated against `ContentSchema` at load. The validator reports 
 ## Platform notes
 
 - **Linux:** run from source with Godot 4.7.2 or exported via `tools/export.sh linux` (`build/linux/abyssal-sovereign.x86_64` verified launching cleanly).
-- **Android:** landscape sensor orientation is set, and `import_etc2_astc` is enabled in `project.godot`. Touch controls default on for touch devices. The back button opens the menu and closes overlays. Autosave on pause covers process kills. Debug APK builds via `tools/export.sh android` (`build/android/abyssal-sovereign-debug.apk`); physical device testing and release signing remain `NOT_RUN`.
+- **Android:** full sensor orientation (`window/handheld/orientation=4`, supporting portrait and landscape via dynamic `_on_viewport_resized()` rebuilds) is set, and `import_etc2_astc` is enabled in `project.godot`. Touch controls default on for touch devices. The back button opens the menu and closes overlays. Autosave on pause covers process kills. Debug APK builds via `tools/export.sh android` and `tools/package_rc.sh` (`build/release/abyssal-sovereign-v1.0.0-rc.2-android-debug.apk`); physical device testing and release signing remain `NOT_RUN`.
 - **Windows / Web:** no platform-specific code. Exported via `tools/export.sh windows web` (`build/windows/abyssal-sovereign.exe` and `build/web/index.html`). On Web, Quit is hidden, and `user://` maps to IndexedDB (browser runtime/persistence `NOT_RUN`; Windows runtime `NOT_RUN`).
 
 ## M5.1 Additions (Character Development)
@@ -158,3 +158,12 @@ JSON packs are validated against `ContentSchema` at load. The validator reports 
 - **Dual Renderer & Motion Feedback:** `src/ui/map_view.gd` (`MapView`) renders both `32x32` pixel tiles and classic glyph mode (`GameSettings.render_mode`) alongside Deuteranopia/Protanopia/Tritanopia and high-contrast transforms (`Palette.color_for_mode`). `World` exposes a bounded, non-serialized `events` ring buffer (`World.EVENT_LIMIT := 64`), consumed read-only by `src/ui/vfx_layer.gd` (`VfxLayer`) with an isolated `_cosmetic_rng` and reduced-motion/instant toggles.
 - **6-Bus Offline Audio & Liturgical Soundtrack:** `src/ui/audio_manager.gd` (`AudioManager`) configures 6 `AudioServer` buses (`Master`, `Music`, `Ambience`, `Combat`, `Interface`, `Narrative`), pools 24 SFX, loops 7 Sphere ambient tracks, crossfades 16 placeholder liturgical soundtrack contexts from `soundtrack_manifest.json`, and suspends/mutes cleanly on focus loss or `Dummy`/disabled audio.
 - **Narrative Framing & Pure Telemetry:** `src/ui/narrative_frames.gd` (`NarrativeFrames`) supplies localization-keyed (`loc_key`) non-blocking Opening Descent, Sphere Transition, and Boss Sighting banners without promoting `Proposed` lore. `src/sim/telemetry.gd` records Sphere mechanical identity (`sphere_turns`, `sphere_damage_taken`, `sphere_actions`, `sphere_statuses`) and relic usage strictly as a pure observer.
+
+## M9 & RC2 Additions (Ascension & Stabilization)
+
+- **Cached Presentation & Radial Lighting:** `AssetRegistry` caches decoded region `AtlasTexture` instances (~6.7× faster 100-frame tile preparation from M8 to M9/RC2), and `MapView` renders radial lantern lighting alongside bespoke 15-boss seals and 24 woodcut emblems.
+- **Audio Hygiene & Opt-In Footsteps (`AudioManager`):** `_can_output_audio()` checks `AudioServer.get_driver_name() != "Dummy"` to eliminate headless/Dummy-driver exit leaks; `set_paused()` preserves zeroed buses; `footstep_sounds` defaults to `false` (opt-in Settings toggle attenuated `-6.0 dB` and suppressed during rest/travel/auto-explore); `MAX_SFX_PER_BATCH := 3` prevents SFX spam while prioritizing `death`/`victory`.
+- **Corruption-Resilient Settings (`GameSettings`):** `load_from_path()` / `save_to_path()` use type-safe `ConfigFile` readers (`_cfg_bool`, `_cfg_int`, `_cfg_float`, `_cfg_str`) with clamped bounds so malformed configs recover safely without disturbing `World`; mobile devices default to `camera_zoom = 1.5`.
+- **Viewport-Locked Responsive UI (`Main`):** Connected `get_viewport().size_changed` to `_on_viewport_resized()`; `_safe_margins()` converts physical `DisplayServer.get_display_safe_area()` pixels into logical viewport coordinates via `DisplayServer.window_get_size()` with mismatch and clamp guards; portrait `Stats ▾` floats as a `z_index = 40` overlay drawer and landscape secondary HUD/actions scroll independently above a permanently pinned 3×3 D-pad with dynamic clamping up to `1.75×` text scale; `_overlay_open()` checks `is_instance_valid(overlay)`; non-destructive `Fit` and **Reset layout & view** spend `0` turns; focus loss calls `MapView.cancel_press()` and halts active travel/auto-explore; Settings preserves scroll offset and rebuilds on exit; `_start_game()` resets per-run UI state; `_refresh()` separates `_sync_audio_settings()` and caches `_last_sphere_icon_depth`.
+- **Zero-Allocation Idle VFX (`VfxLayer.step()`):** Short-circuits via `if not has_active(): return false` to skip per-frame key-array allocation when idle while still returning `true` on the expiration frame for final cleanup redraw.
+- **Adversarial & Stability Verification:** `tests/test_rc2_stability.gd` tests simulation bounds, cursed unequip blocks, status expiry, `World.EVENT_LIMIT` (`64`), `VfxLayer` idle cleanup, multi-run isolation, and v12 save round-trips; `tools/ui_rc2_adversarial.gd` verifies live D-pad/menu `get_global_rect()` bounds, modal closures, orientation swaps, focus interruption, `Fit`, and multi-run restarts across desktop, landscape, and compact portrait viewports.

@@ -25,7 +25,7 @@
 - **Endings.**
   - **Victories:** Killing the Preliator Sentinel on depth 7 opens the Unwritten Door; stepping through yields **Victory: By Decree** (if `apotheosis >= 8`), **The Serpent's Way**, **The Way of Return**, or the balanced **Unwritten Door** escape.
   - **Named losses:** Deaths classify as **Gilded** (under False Light / Reckoning), **Fluent** (under Mask seizure or Eight Chains status), or **Catalogued**.
-- **Saves.** One slot (`save_version` 8, with `v1 → v2 → ... → v8` migration), written atomically. It is deleted on death or victory.
+- **Saves.** One slot (`save_version` 8 in M5; now `12` with `v1 → v2 → ... → v12` migration), written atomically. It is deleted on death or victory.
 
 ### Origins and callings
 
@@ -266,3 +266,11 @@ Without altering M7 gameplay math or `SAVE_VERSION := 12`, M9.6 verified M8.0's 
 - **Profile separation (`m9dev_profiles`, 32 runs each):** Initiate `24/32` (`75.0%`, 8 dead, 0 capped) -> Exile `22/32` (`68.8%`, 9 dead, 1 capped) -> Adversary `21/32` (`65.6%`, 11 dead, 0 capped) -> Sovereign `18/32` (`56.2%`, 11 dead, 3 capped).
 - **Held-out validation (`m9_rc1_validation`, Exile, 256 runs):** `219` won (`85.5%`), `35` died (`13.7%`), `2` hit action cap (`0.8%`, both on `baseline`; `0` capped across all `192` `explorer`/`narrative`/`specialist` runs). Veil-Touched won `25/32` (`78.1%`) vs Human `26/32` (`81.2%`); all `86/86` monsters killed, `28/28` floors visited, `24/24` threads accepted, all four victory endings reached, `1,534` Relic Work + `246` Transmute uses.
 - **No tuning without human playtest:** No speculative numerical rebalance was applied against validation seeds; Depth 2 `The Vault Enumerator` spikes in dev (`10` kills) and early `occultist`/`ophite_binder` vulnerability remain flagged for human playtesting in `docs/PLAYTEST.md`. See `balance/CHANGES.md`.
+
+## RC2 — Usability, Audio & Stability Pass (`v1.0.0-rc.2`)
+
+Following initial human smoke testing on `v1.0.0-rc.1`, RC2 addressed player-facing usability, audio fatigue, and layout reliability defects while leaving M7/M9.6 simulation rules, RNG determinism, and `SAVE_VERSION := 12` completely untouched:
+
+- **Quiet-by-Default Exploration Audio (`RC2-P1-1`, `RC2-P1-2`):** Disabled ordinary movement footsteps by default (`GameSettings.footstep_sounds := false`) with an independent persistent toggle in Settings (`-6.0 dB`, silenced during rest/travel/auto-explore) and a `MAX_SFX_PER_BATCH := 3` cap, preserving combat, discovery, Relic, UI, ambience, and narrative feedback.
+- **Permanent Movement-Control Accessibility (`RC2-P0-1`, `RC2-P1-5`..`RC2-P1-8`):** Prevented HUD overflow and scroll push-off on Android/mobile viewports via logical safe-area scaling, rotation-aware layout rebuilds (`_on_viewport_resized`), floating portrait `Stats ▾` drawer, landscape `ScrollContainer` above a pinned 3×3 D-pad verified up to `1.75×` text scale (`480x800`–`2340x1080`), mobile `1.5×` default zoom + `Fit` non-destructive recenter, focus-loss press/auto-travel cancellation, 2-row wrapping Inventory, and fixed `[▲]`/`[▼]` mixed-tradeoff comparison indicators.
+- **Adversarial & Regression Proof:** Backed by `tests/test_rc2_stability.gd` and `tools/ui_rc2_adversarial.gd` inside `./tools/verify.sh` (`221/221` tests passing; `docs/RC2_DEFECT_REGISTER.md`, `docs/RC2_REPORT.md`).

@@ -8,7 +8,7 @@
 - [x] **P1-2 Mobile-First Portrait & Touch HUD:** Fixed zero-scroll portrait layout (`Stats ▾` collapsible drawer, ~70% map viewport, 3×3 D-pad + 4-column action grid, left-handed flip) and touch-landscape layout verified.
 - [x] **P1-3 Sticky-Header Modals & Back Routing:** Internal scrolling with sticky `[×]`, plus Android Back / `Esc` routing across overlays, Aim/Look/Auto modes, Title sub-screens, and End screen.
 - [x] **P1-4 AssetRegistry Cache Performance:** 100-frame tile preparation improved from `1587.41 ms` (M8) to `236.88 ms` (M9.10) — ~6.7× speedup.
-- [x] **P1-5 Title Rendering & Version Footer:** Frame-0 capture timing fixed; Title footer displays `v1.0.0-rc.1`.
+- [x] **P1-5 Title Rendering & Version Footer:** Frame-0 capture timing fixed; Title footer displays `v1.0.0-rc.2` (was `v1.0.0-rc.1` in M9).
 - [x] **P1-6 Boss Sighting Banners:** Reads `mdef.description` and renders `"boss_seal"` woodcut emblem.
 - [x] **M9.1 Artistic Upgrades:** Upgraded 32×32 tilesets, silhouettes, 15 bespoke boss seals, 18 NPCs, 16 relics, 26 artifacts, 24 unique woodcut emblems, 7 launcher/adaptive icons, 4 comparison sheets, `docs/ASSET_BACKLOG.md`, and soft radial lantern lighting.
 - [x] **M9.3 Tactical Game Feel:** Dynamic `Get`/`Use`/`Stairs`/`Build`/`Rest`/`Mask` highlights, Aim/Look/Auto touch mode bars, seamless NPC counsel & multi-buy merchant modal, Forsake-contract confirmation, `[?]/[✦]/[☠]/[▲]/[▼]` inventory badges, and directional melee lunges (`VfxLayer`).
@@ -26,8 +26,8 @@
 
 - [ ] **Human Playtest Execution (`docs/PLAYTEST.md`):** Collect external human feedback across accessibility modes, touch portrait/landscape, desktop keyboard/mouse, difficulty profiles (Initiate–Sovereign), Depth 2 Vault Enumerator pressure, and Occultist/Ophite Binder early frailty.
 - [ ] **Windows Runtime Verification (`NOT_RUN`):** Execute `abyssal-sovereign.exe` on physical Windows `x86_64`, verifying GL Compatibility rendering, audio buses, and `%APPDATA%` save persistence/recovery.
-- [ ] **Web Browser & PWA Verification (`NOT_RUN`):** Serve `abyssal-sovereign-v1.0.0-rc.1-web.zip` over HTTP/HTTPS, verify Chromium/Firefox WebGL2 playback, touch emulation, and IndexedDB save persistence across reloads.
-- [ ] **Android Device Verification (`NOT_RUN`):** Install `abyssal-sovereign-v1.0.0-rc.1-android-debug.apk` on physical Android hardware; verify adaptive launcher icons, display cutout/safe areas, back button routing, audio focus, and OS pause/resume autosave.
+- [ ] **Web Browser & PWA Verification (`NOT_RUN`):** Serve `abyssal-sovereign-v1.0.0-rc.2-web.zip` over HTTP/HTTPS, verify Chromium/Firefox WebGL2 playback, touch emulation, and IndexedDB save persistence across reloads.
+- [ ] **Android Device Verification (`NOT_RUN`):** Install `abyssal-sovereign-v1.0.0-rc.2-android-debug.apk` on physical Android hardware; verify adaptive launcher icons, display cutout/safe areas, back button routing, audio focus, and OS pause/resume autosave.
 - [ ] **Release Android Keystore Signing (External):** Create release keystore outside the repo (`docs/INSTALL.md`) and verify signed release APK with `apksigner verify --verbose`.
 - [ ] **Original VENEFICA LUX Music Stems:** Replace the 16 `placeholder_liturgical_temp` music stems in `content/presentation/soundtrack_manifest.json` with owner-approved recordings and provenance updates.
 - [ ] **Commissioned Key Art Replacement:** Replace `provisional_m9_asset` sprites prioritized in `docs/ASSET_BACKLOG.md` (title crest, bosses, portraits, emblems) if commissioned for `1.0`.

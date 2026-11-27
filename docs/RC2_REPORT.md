@@ -56,10 +56,10 @@ Measured on the developer Linux workstation (`Godot 4.7.2.stable`, headless):
 
 | Artifact | Size | SHA-256 |
 |---|---:|---|
-| `abyssal-sovereign-v1.0.0-rc.2-android-debug.apk` | `57M` | `be6c573fde8232bc49f4faaf3eaf87fbb445ca46f914e397cd691b3980553549` |
-| `abyssal-sovereign-v1.0.0-rc.2-linux-x86_64.tar.gz` | `29M` | `93163ca3772af6db95564823f6d9631710cc14c10ed8f06dbce5e4b2edfe7799` |
-| `abyssal-sovereign-v1.0.0-rc.2-web.zip` | `11M` | `b16fe6d612c33fa4cbb4277fb0a1540c8ed09f4bf0d41371d7f2eb70a9413428` |
-| `abyssal-sovereign-v1.0.0-rc.2-windows-x86_64.zip` | `38M` | `73a81ad154a09beb7cd03662897a25ed7cb71f99c800880779c40643c55589e6` |
+| `abyssal-sovereign-v1.0.0-rc.2-android-debug.apk` | `57M` | `d6f1da1aae8da37fe0beba7af18b29217a2e7eb42d8cae235e207e5a2cb59c97` |
+| `abyssal-sovereign-v1.0.0-rc.2-linux-x86_64.tar.gz` | `29M` | `2da54a86359e5785662644d61e6aa6dbc0e45d4a2d4d9cb3f0cf74433e6aecbc` |
+| `abyssal-sovereign-v1.0.0-rc.2-web.zip` | `11M` | `5b58e213fac4959159318cc95c6ea3c29af2e29a58b4b3f80afa916d51292a0e` |
+| `abyssal-sovereign-v1.0.0-rc.2-windows-x86_64.zip` | `38M` | `c1296041e5cd6730230ea1d357cffc8acde8948b11e55f511fe7c839221a6c7a` |
 
 APK hygiene passed with zero leaked dev/balance/lore/docs/test files.
 

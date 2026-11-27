@@ -76,13 +76,13 @@ All runtime files live under Godot's `user://` directory — **separate from the
 | **Web** | Browser IndexedDB (`/userfs`) |
 
 Files stored in `user://`:
-- `world.sav` (active run state, Save Version `12`)
+- `run.save.json` (active run state, Save Version `12`)
 - `settings.cfg` (display, audio, accessibility, controls, hints — persists independently across permadeath)
 - `codex.json` (persistent discovery/ending records)
 
 ### Backup, Recovery & Upgrades
-- **Backup:** Copy `settings.cfg`, `codex.json`, and `world.sav` from the OS `user://` folder while the game is closed. Note that **permadeath** deletes `world.sav` upon death or victory.
-- **Recovery / Corrupt Save Handling:** If a save file cannot be parsed or fails structural checks, the game rejects corruption safely rather than overwriting `settings.cfg` or `codex.json`. Restore a backed-up `world.sav` if needed, or start a new descent.
+- **Backup:** Copy `settings.cfg`, `codex.json`, and `run.save.json` from the OS `user://` folder while the game is closed. Note that **permadeath** deletes `run.save.json` upon death or victory.
+- **Recovery / Corrupt Save Handling:** If a save file cannot be parsed or fails structural checks, the game rejects corruption safely rather than overwriting `settings.cfg` or `codex.json`. Restore a backed-up `run.save.json` if needed, or start a new descent.
 - **Upgrade Compatibility (`v1`–`v12`):** `SaveIO` (`World.SAVE_VERSION := 12`) preserves automatic migration paths from save versions `1` through `12`. Replacing the portable binary keeps all existing `user://` files compatible.
 
 ---

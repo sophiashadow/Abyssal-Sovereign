@@ -1,6 +1,6 @@
 # Owner Canon Review Ledger
 
-**Purpose:** `AGENTS.md` and `docs/LORE.md` mandate that no `Proposed` entity or mythological interpretation be silently promoted to shared `FALSE LIGHT` **Canon** without explicit owner authorization, and that deliberate theological ambiguity remain unsettled. This ledger lists every `Proposed` or provisional item currently in Abyssal Sovereign (`v1.0.0-rc.1`) for owner review.
+**Purpose:** `AGENTS.md` and `docs/LORE.md` mandate that no `Proposed` entity or mythological interpretation be silently promoted to shared `FALSE LIGHT` **Canon** without explicit owner authorization, and that deliberate theological ambiguity remain unsettled. This ledger lists every `Proposed` or provisional item currently in Abyssal Sovereign (`v1.0.0-rc.2`) for owner review.
 
 ---
 

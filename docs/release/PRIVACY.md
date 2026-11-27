@@ -1,13 +1,13 @@
-# Abyssal Sovereign — Privacy Policy (`v1.0.0-rc.1`)
+# Abyssal Sovereign — Privacy Policy (`v1.0.0-rc.2`)
 
-**Effective Scope:** Standalone release packages for Linux, Windows, Android, and Web (`v1.0.0-rc.1`).
+**Effective Scope:** Standalone release packages for Linux, Windows, Android, and Web (`v1.0.0-rc.2`).
 
 ## Summary
 **Abyssal Sovereign collects zero personal data, makes zero network connections, contains zero analytics or crash-reporting SDKs, serves zero advertising, and requires zero accounts.**
 
 ## Data Stored Locally on Your Device
 All persistence remains exclusively inside your operating system's application user directory (`user://`, detailed in `docs/INSTALL.md`):
-- `world.sav` — Local single-player run state (automatically deleted on permadeath or victory).
+- `run.save.json` — Local single-player run state (automatically deleted on permadeath or victory).
 - `settings.cfg` — Display, input keybinding, audio volume, and accessibility preferences.
 - `codex.json` — Discovered species, relics, threats, and completed endings.
 

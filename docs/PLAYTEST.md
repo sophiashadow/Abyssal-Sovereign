@@ -82,13 +82,13 @@ When filing a playtest bug report or feedback note on [**GitHub Issues**](https:
 2. **Seed & Descent Setup:** Run Seed (shown in HUD / Character sheet / Death summary), Difficulty Profile (`Initiate` / `Exile` / `Adversary` / `Sovereign`), Origin & Calling
 3. **Where It Happened:** Sphere & Floor depth (e.g. `Depth 2 — Mercury`), Turn count, Mode (`Tiles` or `Glyph`, Portrait/Landscape resolution)
 4. **Steps to Reproduce:** What action/button/key was pressed right before the issue
-5. **Attachments (no personal info required):** Screenshot + relevant save file (`world.sav` / `settings.cfg` from the OS user folder listed in `docs/INSTALL.md`) and console log if on desktop.
+5. **Attachments (no personal info required):** Screenshot + relevant save file (`run.save.json` / `settings.cfg` from the OS user folder listed in `docs/INSTALL.md`) and console log if on desktop.
 
 ---
 
 ## 6. Playtest & Accessibility Coverage Matrix
 
-Automated smoke tests verified layout geometry (`39 steps, 0 failures`) on simulated `1280x720`, `2340x1080`, and `720x1280` viewports, plus unit checks for audio mute, lunges, and color/contrast transforms. Human testers should cover every row below and mark **Pass / Issue**:
+Automated checks verified layout geometry in `tools/ui_smoke.gd` (`39 steps, 0 failures` at `1280x720`, `2340x1080`, `720x1280`) and adversarial UI bounds in `tools/ui_rc2_adversarial.gd` (`40 steps, 0 failures` at `1280x720`, `1600x720`, `720x1280`, `480x800`, verifying actual D-pad and menu bounds up to `1.75×` text scale), plus unit checks for audio mute, lunges, and color/contrast transforms. Human testers should cover every row below and mark **Pass / Issue**:
 
 | Category | Test Focus |
 |---|---|
@@ -98,7 +98,7 @@ Automated smoke tests verified layout geometry (`39 steps, 0 failures`) on simul
 | **Orientations** | Desktop `16:9` window, mobile **Portrait** (`9:16` / `9:20`), mobile **Landscape**, safe-area/notch readability |
 | **Visual Modes** | **Tiles** mode vs **Glyph** mode (`Settings -> Render mode`), text scaling (`1.0×`–`1.75×`), camera zoom |
 | **Accessibility** | **High Contrast** on/off, **Deutan/Protan**, **Tritan**, **Reduced Motion**, **Instant Actions**, **Narrative Banners** off |
-| **Audio States** | Audio enabled (music + Sphere ambience crossfade + SFX balance) vs **100% Silent / Master 0%** play vs app background/focus loss |
+| **Audio States** | Default footstep-off quietness vs opt-in **Footstep sounds** toggle, audio enabled (music + Sphere ambience crossfade + SFX balance) vs **100% Silent / Master 0%** play vs app background/focus loss |
 
 ---
 
