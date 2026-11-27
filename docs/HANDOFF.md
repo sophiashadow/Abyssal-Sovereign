@@ -2,7 +2,7 @@
 
 For the next agent: Antigravity, Gemini, Codex, Claude or any other. Read `AGENTS.md` first; its rules win over this file. Update this file at every stop.
 
-## State as of 2026-11-27 (Milestone 9 complete — `v1.0.0-rc.1` published as GitHub Pre-Release on `main`)
+## State as of 2026-11-27 (`v1.0.0-rc.2` complete locally on `main`; `v1.0.0-rc.1` published on GitHub)
 
 - **Branch:** `main` (default branch on `origin`, github.com/sophiashadow/Abyssal-Sovereign), preserving full commit history from `ccr-c6f8b898-fu2jtp` and `fac51e8`.
 - **Milestones:** M0–M5 (`fac51e8`, Depth Pass complete), **M6 Breadth Pass (M6.1–M6.10 COMPLETE, save v11):**
@@ -182,6 +182,12 @@ Spec: `docs/M8_SPEC.md`.
 - Fixed Godot Dummy-driver audio playback leak (`AudioManager._can_output_audio()`) and added Windows numeric `file_version`/`product_version` (`1.0.0.1`) in `export_presets.cfg`.
 - Re-verified full automated gate after the final edit: `./tools/test.sh` -> **`214 tests, 214 passed, 0 failed, 4947 checks, 195.2s`**; `m8_smoke.gd` (`4 combinations passed, RNG invariant -4367008355839543814`); `m8_perf_bench.gd` (`prep_100frames_tile_ms=236.88`, `save_bytes=66743`, `valid_reload=true`); `ui_smoke.gd` at `1280x720`, `2340x1080`, and `720x1280` (`39 steps, 0 failures`, 0 exit leaks, screenshots visually inspected); `./tools/package_rc.sh v1.0.0-rc.1` (`SHA256SUMS.txt` verified); Linux exported binary launch (`--quit-after 30` exited 0, 0 leaks).
 - Authored `docs/M9_REPORT.md`, `docs/RELEASE_CHECKLIST.md`, and updated `ROADMAP.md`. Milestone 9 (`v1.0.0-rc.1`) is pushed to `origin/main` and published as a GitHub pre-release (`https://github.com/sophiashadow/Abyssal-Sovereign/releases/tag/v1.0.0-rc.1`); external human/hardware gates remain open (`docs/RELEASE_CHECKLIST.md`).
+
+### RC2 — Stabilization, Bug Fixes, Usability & Optimization (done locally on `main` as `v1.0.0-rc.2`)
+
+- Resolved owner-reported RC1 human playtest issues (`RC2-P1-1` movement footsteps, `RC2-P0-1` Android alignment/movement lockup) and all audited RC2 defects (`RC2-P1-2`..`RC2-P2-2`) in [docs/RC2_DEFECT_REGISTER.md](RC2_DEFECT_REGISTER.md).
+- Added opt-in `footstep_sounds` (default `false`) in `GameSettings` + Settings UI, `MAX_SFX_PER_BATCH` spam cap, `load_from_path`/`save_to_path` corruption recovery, mobile `camera_zoom = 1.5`, `_on_viewport_resized`, logical safe-area scaling, floating portrait `Stats ▾`, pinned landscape D-pad, `Fit` / `Reset layout & view`, `MapView.cancel_press()`, two-row wrapping Inventory + accurate tradeoff badges, Settings scroll/Close rebuild, `VfxLayer.step()` idle fast-path, `tests/test_rc2_stability.gd`, and `tools/ui_rc2_adversarial.gd`.
+- Verified `221/221` tests (`4998` checks), `m8_smoke.gd`, 3-viewport `ui_smoke.gd` (`39 steps, 0 failures`), 4-viewport `ui_rc2_adversarial.gd` (`40 steps, 0 failures` including `480x800` at `1.75×` scale), `./tools/package_rc.sh v1.0.0-rc.2`, and local Linux RC2 binary launch. Reinstalled `~/.local/opt/abyssal-sovereign/` for laptop playtesting. Awaiting owner authorization to push/publish `v1.0.0-rc.2`.
 
 ## Do not
 

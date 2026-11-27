@@ -1,6 +1,6 @@
-# Abyssal Sovereign — Installation, Save Management & Distribution Guide (`v1.0.0-rc.1`)
+# Abyssal Sovereign — Installation, Save Management & Distribution Guide (`v1.0.0-rc.2`)
 
-Download official pre-release archives and `SHA256SUMS.txt` from the [GitHub Releases page (`v1.0.0-rc.1`)](https://github.com/sophiashadow/Abyssal-Sovereign/releases/tag/v1.0.0-rc.1).  
+Download official pre-release archives and `SHA256SUMS.txt` from the [GitHub Releases page](https://github.com/sophiashadow/Abyssal-Sovereign/releases) (or use the locally staged `build/release/` packages prior to publication).  
 Abyssal Sovereign runs **100% offline** with zero external network requests, zero telemetry, zero advertising, and zero accounts.
 
 ---
@@ -12,10 +12,10 @@ Abyssal Sovereign runs **100% offline** with zero external network requests, zer
    ```sh
    sha256sum -c SHA256SUMS.txt --ignore-missing
    ```
-2. Extract `abyssal-sovereign-v1.0.0-rc.1-linux-x86_64.tar.gz` into your preferred directory (e.g. `~/.local/opt/abyssal-sovereign`):
+2. Extract `abyssal-sovereign-v1.0.0-rc.2-linux-x86_64.tar.gz` into your preferred directory (e.g. `~/.local/opt/abyssal-sovereign`):
    ```sh
    mkdir -p ~/.local/opt/abyssal-sovereign
-   tar -xzf abyssal-sovereign-v1.0.0-rc.1-linux-x86_64.tar.gz -C ~/.local/opt/abyssal-sovereign
+   tar -xzf abyssal-sovereign-v1.0.0-rc.2-linux-x86_64.tar.gz -C ~/.local/opt/abyssal-sovereign
    cd ~/.local/opt/abyssal-sovereign
    chmod +x abyssal-sovereign.x86_64
    ./abyssal-sovereign.x86_64
@@ -32,16 +32,16 @@ Abyssal Sovereign runs **100% offline** with zero external network requests, zer
 ### Windows (`x86_64` Portable Zip)
 > Note: Windows binary export succeeded on Linux, but **runtime execution on Windows has not yet been tested (`NOT_RUN`)**.
 
-1. Extract `abyssal-sovereign-v1.0.0-rc.1-windows-x86_64.zip` to any writable folder (the PCK data is embedded inside `abyssal-sovereign.exe`).
+1. Extract `abyssal-sovereign-v1.0.0-rc.2-windows-x86_64.zip` to any writable folder (the PCK data is embedded inside `abyssal-sovereign.exe`).
 2. Double-click `abyssal-sovereign.exe` (or run from Command Prompt / PowerShell).
 3. **Uninstall:** Delete the extracted folder. Saves remain in `%APPDATA%\Godot\app_userdata\Abyssal Sovereign\` unless explicitly deleted.
 
 ### Android (`ARMv7` / `ARM64` Debug APK)
-> Note: `abyssal-sovereign-v1.0.0-rc.1-android-debug.apk` is signed with a debug key. **Physical Android installation, touch play, and suspend/resume have not yet been tested (`NOT_RUN`).**
+> Note: `abyssal-sovereign-v1.0.0-rc.2-android-debug.apk` is signed with a debug key. **Physical Android hardware testing of RC2 (real cutout/rotation/suspend) remains pending (`NOT_RUN`).**
 
 1. **Sideload via ADB or file manager:**
    ```sh
-   adb install abyssal-sovereign-v1.0.0-rc.1-android-debug.apk
+   adb install abyssal-sovereign-v1.0.0-rc.2-android-debug.apk
    ```
    (Or copy the APK to the device and allow "Install unknown apps" when prompted.)
 2. **Release Keystore Signing (External Owner Action Only):**
@@ -55,7 +55,7 @@ Abyssal Sovereign runs **100% offline** with zero external network requests, zer
 ### Web (Offline HTML5 / PWA Zip)
 > Note: Web export succeeded, but **browser runtime and IndexedDB save persistence have not yet been tested (`NOT_RUN`)**.
 
-1. Extract `abyssal-sovereign-v1.0.0-rc.1-web.zip` into a directory and serve it over HTTP/HTTPS (browsers restrict WebAssembly/PWA loading on `file://` URLs):
+1. Extract `abyssal-sovereign-v1.0.0-rc.2-web.zip` into a directory and serve it over HTTP/HTTPS (browsers restrict WebAssembly/PWA loading on `file://` URLs):
    ```sh
    python3 -m http.server 8080
    ```

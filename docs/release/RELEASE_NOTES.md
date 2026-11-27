@@ -1,41 +1,38 @@
-# Abyssal Sovereign — Release Notes (`v1.0.0-rc.1`)
+# Abyssal Sovereign — Release Notes (`v1.0.0-rc.2`)
 
-**Milestone:** M9 — The Ascension Pass (`v1.0.0-rc.1`)  
-**Repository & Pre-Release:** https://github.com/sophiashadow/Abyssal-Sovereign/releases/tag/v1.0.0-rc.1  
+**Milestone:** RC2 — Stabilization, Bug Fixes, Usability & Optimization (`v1.0.0-rc.2`)  
+**Previous Checkpoint:** `483a0d8` (`v1.0.0-rc.1` Pre-Release)  
+**Repository:** https://github.com/sophiashadow/Abyssal-Sovereign  
 **Engine:** Godot `4.7.2.stable` (`GL Compatibility`)  
-**Save Compatibility:** `SAVE_VERSION := 12` (automatic migration intact for `v1`–`v12`)
+**Save Compatibility:** `SAVE_VERSION := 12` (automatic migration intact for `v1`–`v12`; RC1 saves remain compatible)
 
 ---
 
-## Highlights in `v1.0.0-rc.1`
+## What's Fixed & Improved in `v1.0.0-rc.2`
 
-### 1. Mobile-First UX & Responsive Presentation
-- **Dedicated Portrait Touch Interface:** Fixed zero-scroll layout with compact top vital bar, collapsible `Stats ▾` drawer, ~70% map viewport, concise log strip, and fixed bottom dock (3×3 D-pad + 4-column action grid, reversible via **Left-Handed** mode).
-- **Scrollable Sticky-Header Modals:** All overlays (`Bag`, `Build`, `Settings`, `Atlas`, `People`, `Threads`, `Codex`) keep `[×]` pinned at the top with internal scrolling on compact viewports, plus consistent Android Back / `Esc` navigation (including `End` screen and Title sub-screens).
-- **Atlas & People Wrap Fix:** Fixed single-column text crushing in wrapped descriptions (`P1-1`).
+### 1. Movement-Control Permanence & Android Orientation Reliability (`RC2-P0-1`, `RC2-P1-5`, `RC2-P1-7`)
+- **Viewport-Locked Movement & Touch Dock:** Portrait `Stats ▾` now opens as a floating overlay panel below the top vital bar instead of displacing the map or bottom D-pad; Landscape touch places secondary HUD/actions inside a `ScrollContainer` above a permanently pinned 3×3 D-pad.
+- **Logical Safe-Area Scaling & Rotation Rebuild:** Connected `get_viewport().size_changed` to rebuild cleanly on rotation/window resize; scaled `DisplayServer.get_display_safe_area()` from physical pixels into logical viewport units using `DisplayServer.window_get_size()` with mismatch guards and clamped insets.
+- **Maximum Text-Scale (`1.75×`) & Compact Screen Adaptation:** Dynamically scales dock button fonts/heights and adapts column counts (`3` vs `4`) so every D-pad button, `Bag`, and `Menu` fits inside narrow portrait (`480x800`, `720x1280`) and landscape (`1024x600`, `1600x720`) viewports without scrolling offscreen.
+- **Input & Focus Resilience:** Added `MapView.cancel_press()`, halted active travel/auto-explore on app pause/focus loss, added `is_instance_valid(overlay)` guards across movement handlers, and preserved Settings scroll position while properly rebuilding layouts when closing Settings via `[×]`, `Done`, `Esc`, or Android Back.
 
-### 2. Artistic & Atmospheric Polish
-- **Upgraded Procedural Atlases:** Upgraded hero/calling silhouettes, `15` bespoke boss icons on octagonal seals, `18` institution-styled NPC sprites, `16` bespoke relics, `26` artifacts, `24` unique `64×64` woodcut institutional/thread emblems, and launcher/adaptive icon sets (`provisional_m9_asset` pending final external illustrations).
-- **Radial Lantern Lighting & Caching:** Replaced square tile lighting with soft concentric radial lantern/hearth glow (`MapView`), and added `AssetRegistry` region/tile caching (`6.9×` faster 100-frame tile preparation in `m8_perf_bench.gd`).
+### 2. Quiet-by-Default Audio & Opt-In Footsteps (`RC2-P1-1`, `RC2-P1-2`, `RC2-P2-1`)
+- **Disabled Ordinary Footsteps by Default:** `GameSettings.footstep_sounds` defaults to `false`, eliminating repetitive step noise on every tile while preserving combat, discovery, Spell/Relic, UI, ambience, and narrative audio.
+- **Independent Persistent Toggle:** Added **Footstep sounds: on/off** in Settings (persists in `user://settings.cfg`, attenuated `-6.0 dB` when opted in, and always silenced during rest, travel, and auto-explore).
+- **Audio Spam & Persistence Protection:** Added `MAX_SFX_PER_BATCH := 3` batch cap (always allowing `death`/`victory`), pause/resume zero-mute preservation, and type-safe `ConfigFile` loading (`load_from_path` / `save_to_path`) recovering cleanly from corrupted settings files.
 
-### 3. Tactical Game Feel & Clarity
-- **Contextual Highlights & Touch Mode Bars:** `Get`, `Use`, `Stairs`, `Build` (`[▲]`), `Rest` (when safe & wounded), and `Mask` accent dynamically based on live turn state; Aim Mode (`Next` / `Confirm` / `Cancel`), Look Mode (`Done Looking`), and Auto/Travel (`Stop`) surface directly on screen.
-- **Streamlined Interactions:** Added inline `[?]` (unidentified), `[✦]` (equipped), `[☠]` (cursed), `[▲]` (upgrade), and `[▼]` (downgrade) inventory badges; seamless NPC counsel and multi-purchase merchant flow inside one modal; explicit confirmation before Forsaking a Contract; directional melee lunge animations (`VfxLayer`) with full **Reduced Motion** & **Instant Actions** support.
+### 3. Camera, Inventory & Interface Polish (`RC2-P1-6`, `RC2-P1-8`, `RC2-P2-2`)
+- **Mobile Initial Zoom & Non-Destructive Recenter:** Mobile defaults to `camera_zoom = 1.5` for better initial room legibility; added **Fit** in the top bar and **Reset layout & view** in Pause/Settings to recenter zoom/modals cleanly without spending a turn.
+- **Inventory Overflow & Comparison Fix:** Split `Sort`/`Show` and `Search` into two clean rows for narrow screens, enabled smart word-wrapping on item buttons, fixed `[▲]` vs `[▼]` mixed tradeoff detection, ellipsized long single-line compact HUD names, and cleared per-run UI state cleanly across successive runs.
 
-### 4. Narrative Refinement & Audio Mastering
-- **Narrative Cleanups:** Fixed Boss Sighting banners to display full authored boss descriptions and seals (`P1-6`), cleaned Exile profile & origin copy, grouped starting gear stacks (`2× healing salve`), polished Sphere 1 phrasing, and logged open canon decisions in `docs/OWNER_CANON_LEDGER.md`.
-- **44.1 kHz RMS-Mastered Offline Audio:** Upgraded all `47` audio assets to `44.1 kHz` with consistent RMS normalization (`1.1 MB` total), added seamless dual-deck Sphere ambience crossfading, fixed pause/unpause preserving `0%` Master mute, added `45 ms` SFX cooldown + subtle pitch/gain jitter, and wired all `24` SFX cues.
-
-### 5. Clean Distribution & Security Hygiene (`P0-1` Fixed)
-- Excluded internal development files (`balance/*`, `docs/*`, `content/lore/*`, `tests/*`, `tools/*`, `release/*`, `*.md`) from all four export presets (`Linux`, `Windows Desktop`, `Web`, `Android`).
-- Wired application, Web PWA (`144`/`180`/`512`), and Android adaptive (`192`/`432`) icons plus `1.0.0-rc.1` version metadata (`tools/package_rc.sh`, `docs/INSTALL.md`, `SHA256SUMS.txt`).
+### 4. Performance & Resource Hygiene (`RC2-P1-3`, `RC2-P1-4`)
+- Eliminated per-turn `AudioManager.apply_settings()` calls, redundant `map.queue_redraw()`, and redundant Sphere `AtlasTexture` allocations inside `Main._refresh()` / `_update_hud()`.
+- Eliminated idle per-frame array allocations in `VfxLayer.step()` when `not has_active()`, while guaranteeing the final cleanup redraw on VFX expiration.
 
 ---
 
-## Known Release Candidate Caveats
+## Remaining Human & Hardware Verification Gates
 
-The following gates are **explicitly open** prior to general `v1.0.0` public release:
-1. **No Human Playtest Yet:** All gameplay data (`m9_rc1_validation`: `219/256` bot wins, `35` dead, `2` action-capped) reflects automated agents (`docs/PLAYTEST.md`).
-2. **External Runtimes `NOT_RUN`:** Linux exports ran and passed smoke checks; Windows desktop execution, Web IndexedDB saves, and physical Android device installation/touch/suspend remain `NOT_RUN`.
-3. **Provisional Art & Placeholder Music:** Sprite atlases (`provisional_m9_asset`) and 16 temporary liturgical music stems (`placeholder_liturgical_temp`) await owner-approved final assets; Android APK is debug-signed pending external owner keystore signing.
-4. **Canon & Balance Sign-off:** Owner review pending on `docs/OWNER_CANON_LEDGER.md` and Depth 2 / difficulty profile tuning after human playtesting.
+1. **Human Playtesting (`docs/PLAYTEST.md`):** Needed to validate updated mobile touch ergonomics, opt-in/off footstep feel, Initiate–Sovereign difficulty pacing, Depth 2 Vault Enumerator pressure, and Occultist/Ophite Binder early starts.
+2. **Physical Device Runtimes (`NOT_RUN`):** Linux desktop binary and simulated `480x800` / `540x1200` / `720x1280` / `1024x600` / `1280x720` / `1600x720` / `2340x1080` viewports passed; physical Android hardware rotation/cutouts/background-suspend, Windows runtime, and Web IndexedDB persistence remain `NOT_RUN`.
+3. **Final `v1.0.0` External Gates:** External owner Android release keystore signing, replacing `16` `placeholder_liturgical_temp` music stems, commissioned art backlog (`docs/ASSET_BACKLOG.md`), and `docs/OWNER_CANON_LEDGER.md` review.

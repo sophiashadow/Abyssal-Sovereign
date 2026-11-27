@@ -1,20 +1,20 @@
-# Abyssal Sovereign — External Human Playtest & Accessibility Guide (`v1.0.0-rc.1`)
+# Abyssal Sovereign — External Human Playtest & Accessibility Guide (`v1.0.0-rc.2`)
 
-**Status: No human playtest has been run.**
-No human participant has yet played M5, M6, M7, M8, or M9 (`v1.0.0-rc.1`). All runtime balance figures in `balance/` and `docs/M9_REPORT.md` come from deterministic automated bot policies (`baseline`, `explorer`, `narrative`, `specialist`) and simulated viewports (`tools/ui_smoke.gd`). Human playtesting is required before tuning difficulty profiles, finalizing the D2 Vault Enumerator curve, replacing provisional sprites (`provisional_m9_asset`) or temporary liturgical music (`placeholder_liturgical_temp`), or promoting release builds beyond `v1.0.0-rc.1`.
+**Status:** Owner exploratory smoke on `v1.0.0-rc.1` surfaced repetitive movement footsteps and an Android layout/movement lockup (`RC2-P1-1` and `RC2-P0-1`, fixed in `v1.0.0-rc.2`); **structured human playtesting of `v1.0.0-rc.2` has not yet been run.**  
+No full human campaign playtest has been conducted across M5–RC2. All automated balance figures (`balance/` and `docs/M9_REPORT.md`) come from deterministic bot policies (`baseline`, `explorer`, `narrative`, `specialist`), and UI geometry checks come from simulated viewports (`tools/ui_smoke.gd`, `tools/ui_rc2_adversarial.gd`). Human playtesting on physical desktop and Android hardware is required before tuning difficulty profiles, finalizing Depth 2 Vault Enumerator pressure, replacing provisional sprites (`provisional_m9_asset`) or temporary music stems (`placeholder_liturgical_temp`), or promoting to `v1.0.0`.
 
 ---
 
-## 1. Downloads, Platform Support & Installation (`v1.0.0-rc.1`)
+## 1. Downloads, Platform Support & Installation (`v1.0.0-rc.2`)
 
-Download pre-release builds and `SHA256SUMS.txt` from [**GitHub Releases (`v1.0.0-rc.1`)**](https://github.com/sophiashadow/Abyssal-Sovereign/releases/tag/v1.0.0-rc.1).
+Check [**GitHub Releases**](https://github.com/sophiashadow/Abyssal-Sovereign/releases) (or locally built `build/release/` packages + `SHA256SUMS.txt` prior to RC2 publication).
 
 | Platform | Package / Binary | Verification Status | Launch & Install |
 |---|---|---|---|
-| **Linux (x86_64)** | `abyssal-sovereign-v1.0.0-rc.1-linux-x86_64.tar.gz` | Automated binary smoke passed (`DISPLAY=:0 --quit-after 30`) | Extract tarball, `chmod +x abyssal-sovereign.x86_64`, run `./abyssal-sovereign.x86_64` (optional `.desktop` + `icon_512.png` included) |
-| **Windows (x86_64)** | `abyssal-sovereign-v1.0.0-rc.1-windows-x86_64.zip` | Exported only — runtime **`NOT_RUN`** on Windows | Extract zip to any folder and launch `abyssal-sovereign.exe` |
-| **Android (ARMv7 / ARM64)** | `abyssal-sovereign-v1.0.0-rc.1-android-debug.apk` | APK exported & verified leak-free; physical device install **`NOT_RUN`** | Enable "Install unknown apps" / sideload debug APK via `adb install abyssal-sovereign-v1.0.0-rc.1-android-debug.apk` |
-| **Web (HTML5 / PWA)** | `abyssal-sovereign-v1.0.0-rc.1-web.zip` | Exported only — browser & IndexedDB runtime **`NOT_RUN`** | Extract zip and serve over local HTTP (e.g. `python3 -m http.server 8080`), then open `http://localhost:8080/index.html` (avoid `file://`) |
+| **Linux (x86_64)** | `abyssal-sovereign-v1.0.0-rc.2-linux-x86_64.tar.gz` | Automated launch & UI smoke passed (`GL Compatibility`) | Extract tarball, `chmod +x abyssal-sovereign.x86_64`, run `./abyssal-sovereign.x86_64` (optional `.desktop` + `icon_512.png` included) |
+| **Windows (x86_64)** | `abyssal-sovereign-v1.0.0-rc.2-windows-x86_64.zip` | Exported only — runtime **`NOT_RUN`** on Windows | Extract zip to any folder and launch `abyssal-sovereign.exe` |
+| **Android (ARMv7 / ARM64)** | `abyssal-sovereign-v1.0.0-rc.2-android-debug.apk` | APK exported & leak-free; simulated `480x800`–`2340x1080` passed; physical device RC2 re-test pending | Enable "Install unknown apps" / sideload debug APK via `adb install abyssal-sovereign-v1.0.0-rc.2-android-debug.apk` |
+| **Web (HTML5 / PWA)** | `abyssal-sovereign-v1.0.0-rc.2-web.zip` | Exported only — browser & IndexedDB runtime **`NOT_RUN`** | Extract zip and serve over local HTTP (e.g. `python3 -m http.server 8080`), then open `http://localhost:8080/index.html` (avoid `file://`) |
 
 Full install, uninstall, OS save locations, and upgrade notes live in `docs/INSTALL.md`.
 
@@ -45,8 +45,9 @@ Rebindable shortcuts can be customized in **Settings -> Shortcuts**. Movement, w
 | Log Filter / Pause / Back | `q` / `Esc` | Cycle log filter; `Esc` closes modals, cancels modes, or opens Pause |
 
 ### Mobile / Touch Interface
-- **Portrait Layout:** Fixed zero-scroll layout with compact top vital bar + collapsible `Stats ▾` drawer, ~70% player-centered map viewport, compact log strip, and fixed bottom touch dock (3×3 D-pad + action grid). Enable **Left-Handed** in Settings to mirror the D-pad and action grid.
-- **Contextual Mode Bars:** When aiming (`Fire` or targeted ability), looking (`Look`), or auto-exploring (`Auto`/`Travel`), an explicit bottom bar surfaces **Next / Confirm / Cancel**, **Done Looking**, or **Stop** without needing a keyboard.
+- **Portrait Layout:** Fixed zero-scroll layout with compact top vital bar + floating `Stats ▾` drawer, player-centered map viewport (`Fit` recenter button in quick bar), bounded log strip, and fixed bottom touch dock (3×3 D-pad + action grid). Enable **Left-Handed** in Settings to mirror sides.
+- **Landscape Touch Layout:** Secondary HUD, `Stats ▾` drawer, and action grid scroll independently above a permanently pinned 3×3 D-pad.
+- **Contextual Mode Bars & Recovery:** Aim Mode (`Next / Confirm / Cancel`), Look Mode (`Done Looking`), Auto/Travel (`Stop`), and **Pause / Settings -> Reset layout & view** (`Fit` in top bar).
 - **Android Back Button:** Closes active overlays, cancels Look/Aim mode, stops Auto-Explore/Travel, or opens the Pause menu cleanly.
 - **Map Gestures:** Tap any visible floor tile to travel, tap an adjacent foe to bump-attack, or tap a chest/stairs/NPC directly.
 
@@ -63,12 +64,12 @@ Rebindable shortcuts can be customized in **Settings -> Shortcuts**. Movement, w
 
 ---
 
-## 4. Known Limitations (`v1.0.0-rc.1`)
+## 4. Known Limitations (`v1.0.0-rc.2`)
 
 - **Provisional Art (`provisional_m9_asset`):** Procedural pixel-art atlases were upgraded in M9.1 with silhouettes, radial lantern lighting, 15 bosses, and 24 woodcut emblems, but signature art assets have not yet been replaced by external commissioned illustrations (tracked in `docs/ASSET_BACKLOG.md`).
-- **Temporary Music Stems (`placeholder_liturgical_temp`):** 16 loopable ambient/music stems are procedural temporary compositions mastered in M9.5 alongside procedural SFX; approved original recordings are awaiting owner handoff.
-- **Pending Platform Runtimes:** Linux headless and X11 smoke checks passed; Windows desktop runtime, Web browser IndexedDB persistence, and physical Android hardware touch/background-suspend behavior are **`NOT_RUN`**.
-- **Debug Android Signing:** `abyssal-sovereign-v1.0.0-rc.1-android-debug.apk` uses a development debug keystore; store distribution requires external owner keystore signing (`docs/INSTALL.md`).
+- **Temporary Music Stems (`placeholder_liturgical_temp`):** 16 loopable ambient/music stems are procedural temporary compositions mastered in M9.5 alongside procedural SFX; approved original recordings are awaiting owner handoff. Footstep SFX are off by default (**Settings -> Footstep sounds**).
+- **Pending Platform Runtimes:** Linux desktop smoke and simulated multi-viewport UI tests (`480x800`–`2340x1080`) passed; physical Windows runtime, Web IndexedDB persistence, and physical Android RC2 testing are pending.
+- **Debug Android Signing:** `abyssal-sovereign-v1.0.0-rc.2-android-debug.apk` uses a development debug keystore; store distribution requires external owner keystore signing (`docs/INSTALL.md`).
 - **Lore & Balance Finalization Pending Review:** `docs/OWNER_CANON_LEDGER.md` lists open Canon/naming decisions, and M9.6 flags Depth 2 Vault Enumerator spikes plus early Occultist / Ophite Binder frailty for human difficulty feedback.
 
 ---
@@ -77,7 +78,7 @@ Rebindable shortcuts can be customized in **Settings -> Shortcuts**. Movement, w
 
 When filing a playtest bug report or feedback note on [**GitHub Issues**](https://github.com/sophiashadow/Abyssal-Sovereign/issues), please include:
 
-1. **Version & Package:** e.g. `v1.0.0-rc.1 (Linux portable)` or `(Android debug APK)`
+1. **Version & Package:** e.g. `v1.0.0-rc.2 (Linux portable)` or `(Android debug APK)`
 2. **Seed & Descent Setup:** Run Seed (shown in HUD / Character sheet / Death summary), Difficulty Profile (`Initiate` / `Exile` / `Adversary` / `Sovereign`), Origin & Calling
 3. **Where It Happened:** Sphere & Floor depth (e.g. `Depth 2 — Mercury`), Turn count, Mode (`Tiles` or `Glyph`, Portrait/Landscape resolution)
 4. **Steps to Reproduce:** What action/button/key was pressed right before the issue

@@ -1,29 +1,29 @@
-# Abyssal Sovereign (`v1.0.0-rc.1`)
+# Abyssal Sovereign (`v1.0.0-rc.2`)
 
 **An original turn-based traditional roguelike set in a sealed, seven-layered labyrinth beneath Terra Tenebrae.**
 
 Abyssal Sovereign combines classical deterministic dungeon crawling, occult-medieval Gnostic theology, multi-faction contracts, and dual graphical/ASCII presentation — built with Godot `4.7.2` to run **100% offline** with zero accounts, ads, subscriptions, or telemetry.
 
-> **Release Candidate Status:** `v1.0.0-rc.1` is published as a [GitHub Pre-Release](https://github.com/sophiashadow/Abyssal-Sovereign/releases/tag/v1.0.0-rc.1) for external human playtesting ([`docs/PLAYTEST.md`](docs/PLAYTEST.md)). Windows desktop execution, Web IndexedDB persistence, physical Android hardware verification, human playtest rounds, external commissioned artwork (`provisional_m9_asset`), and original VENEFICA LUX music stems (`placeholder_liturgical_temp`) remain open prior to final `v1.0.0`.
+> **Release Candidate Status:** `v1.0.0-rc.2` (stabilization & mobile usability pass over `v1.0.0-rc.1`) is built locally on `main` (`build/release/`) awaiting owner verification and publication (`docs/RC2_REPORT.md`). Windows runtime, Web IndexedDB persistence, physical Android RC2 re-testing, structured human playtest rounds (`docs/PLAYTEST.md`), external commissioned artwork (`provisional_m9_asset`), and original VENEFICA LUX music stems (`placeholder_liturgical_temp`) remain open prior to final `v1.0.0`.
 
 ---
 
-## Download `v1.0.0-rc.1` Pre-Release
+## Download Builds (`v1.0.0-rc.2` / GitHub Releases)
 
-Grab portable packages and verify checksums (`SHA256SUMS.txt`) from the [**`v1.0.0-rc.1` Release Page**](https://github.com/sophiashadow/Abyssal-Sovereign/releases/tag/v1.0.0-rc.1):
+Check [**GitHub Releases**](https://github.com/sophiashadow/Abyssal-Sovereign/releases) (or locally staged `build/release/` packages + `SHA256SUMS.txt`):
 
 | Platform | Package | Verification Status | Quick Start |
 |---|---|---|---|
-| **Linux (`x86_64`)** | `abyssal-sovereign-v1.0.0-rc.1-linux-x86_64.tar.gz` | Automated launch & UI smoke passed (`GL Compatibility`) | Extract tarball, `chmod +x abyssal-sovereign.x86_64`, run `./abyssal-sovereign.x86_64` |
-| **Windows (`x86_64`)** | `abyssal-sovereign-v1.0.0-rc.1-windows-x86_64.zip` | Exported — Windows runtime **`NOT_RUN`** | Extract zip and launch `abyssal-sovereign.exe` |
-| **Android (`ARMv7`/`ARM64`)** | `abyssal-sovereign-v1.0.0-rc.1-android-debug.apk` | Leak-free APK exported & debug-signed — physical device **`NOT_RUN`** | Sideload APK via `adb install` or Android package installer |
-| **Web (`HTML5` / `PWA`)** | `abyssal-sovereign-v1.0.0-rc.1-web.zip` | Exported — browser & IndexedDB runtime **`NOT_RUN`** | Extract and serve over HTTP (`python3 -m http.server 8080`), then open `http://localhost:8080/index.html` |
+| **Linux (`x86_64`)** | `abyssal-sovereign-v1.0.0-rc.2-linux-x86_64.tar.gz` | Automated launch, UI smoke, & adversarial UI checks passed (`GL Compatibility`) | Extract tarball, `chmod +x abyssal-sovereign.x86_64`, run `./abyssal-sovereign.x86_64` |
+| **Windows (`x86_64`)** | `abyssal-sovereign-v1.0.0-rc.2-windows-x86_64.zip` | Exported — Windows runtime **`NOT_RUN`** | Extract zip and launch `abyssal-sovereign.exe` |
+| **Android (`ARMv7`/`ARM64`)** | `abyssal-sovereign-v1.0.0-rc.2-android-debug.apk` | Leak-free APK exported & debug-signed; simulated `480x800`–`2340x1080` passed; physical phone RC2 re-test pending | Sideload APK via `adb install` or Android package installer |
+| **Web (`HTML5` / `PWA`)** | `abyssal-sovereign-v1.0.0-rc.2-web.zip` | Exported — browser & IndexedDB runtime **`NOT_RUN`** | Extract and serve over HTTP (`python3 -m http.server 8080`), then open `http://localhost:8080/index.html` |
 
 See [`docs/INSTALL.md`](docs/INSTALL.md) for OS save-directory locations, backup/recovery, upgrades (`v1`–`v12`), and uninstallation.
 
 ---
 
-## Screenshots (`v1.0.0-rc.1`)
+## Screenshots (`v1.0.0-rc.2`)
 
 | Title & Woodcut Crest | Dungeon & Radial Lantern Light |
 |---|---|
@@ -45,7 +45,8 @@ See [`docs/INSTALL.md`](docs/INSTALL.md) for OS save-directory locations, backup
 - **Dual Presentation & Accessibility:**
   - Switch live between **Tiles** mode (`13` pixel-art atlases, `24` woodcut emblems, radial lantern lighting) and **Glyph** mode (`CP437`-inspired traditional ASCII/symbol rendering).
   - Supports desktop keyboard/mouse (Arrows, Vi-keys, Numpad, rebindable shortcuts), dedicated zero-scroll mobile **Portrait** and **Landscape** touch docks (optional **Left-Handed** flip), collapsible `Stats ▾` drawer, Android Back routing, text/tile scaling, camera zoom, **Reduced Motion**, **Instant Actions**, **High Contrast**, and **Deutan/Protan** + **Tritan** color filters.
-- **Offline Liturgical Soundscape:** `47` mastered `44.1 kHz` `.ogg` audio assets across 6 independent volume buses (`Master`, `Music`, `Ambience`, `Combat`, `Interface`, `Narrative`), playable at 100% silent mute.
+- **Offline Liturgical Soundscape:** `47` mastered `44.1 kHz` `.ogg` audio assets across 6 independent volume buses (`Master`, `Music`, `Ambience`, `Combat`, `Interface`, `Narrative`); ordinary footsteps are disabled by default with an opt-in **Footstep sounds** toggle in Settings, and the full game is playable at 100% silent mute.
+- **Camera & View Recovery:** Mobile starts at `1.5×` camera zoom for portrait clarity, with quick **Z- / Fit / Z+** controls and **Pause / Settings -> Reset layout & view** (`0` turns spent).
 - **Save Reliability:** Deterministic turn simulation with Save Version `12` and backwards-compatible `v1`–`v12` migrations ([`docs/INSTALL.md`](docs/INSTALL.md)).
 
 ---
@@ -64,14 +65,14 @@ Human playtesting has **not yet been conducted** — external feedback on early 
 Requires **Godot `4.7.2.stable`** (`GL Compatibility` renderer). All development and test workflows operate completely offline:
 
 ```sh
-# Run the full automated unit, determinism, save-migration, content, audio, & asset test suite (214 tests)
+# Run the full automated unit, determinism, save-migration, content, audio, asset, & stability test suite (221 tests)
 ./tools/test.sh
 
-# Run full regression + UI smoke across 1280x720, 2340x1080, and 720x1280 + platform exports
+# Run full regression + UI smoke + adversarial UI bounds checks + platform exports
 ./tools/verify.sh --exports
 
-# Export and package portable RC1 archives + SHA256SUMS into build/release/
-./tools/package_rc.sh v1.0.0-rc.1
+# Export and package portable RC2 archives + SHA256SUMS into build/release/
+./tools/package_rc.sh v1.0.0-rc.2
 ```
 
 Optional tooling in `tools/`:
@@ -94,4 +95,4 @@ Optional tooling in `tools/`:
 - [`docs/PLAYTEST.md`](docs/PLAYTEST.md) — External human playtest & accessibility guide
 - [`docs/release/`](docs/release/) — `RELEASE_NOTES.md`, `PRODUCT_KIT.md`, `PRIVACY.md`, `CREDITS_AND_LICENSES.md`
 - [`ARCHITECTURE.md`](ARCHITECTURE.md) & [`DESIGN.md`](DESIGN.md) — Layer boundaries (`core`, `content`, `gen`, `sim`, `persistence`, `ui`), mechanics, and balance findings
-- [`ROADMAP.md`](ROADMAP.md), [`docs/M9_REPORT.md`](docs/M9_REPORT.md) & [`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md) — Milestone history, verification results, and open `v1.0.0` release gates
+- [`ROADMAP.md`](ROADMAP.md), [`docs/M9_REPORT.md`](docs/M9_REPORT.md), [`docs/RC2_REPORT.md`](docs/RC2_REPORT.md), & [`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md) — Milestone history, verification results, and open `v1.0.0` release gates
