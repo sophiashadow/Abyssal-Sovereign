@@ -60,6 +60,7 @@ var _auto_clock := 0.0
 var _capture_action := ""
 var _controls_note := ""
 var _inv_query := ""
+var _in_rest := false
 
 # Character creation choices
 var _pick_species := ""
@@ -1081,9 +1082,12 @@ func _sync_audio_context() -> void:
 		audio.play_music_context("main_title")
 
 
-func _sync_map_settings() -> void:
+func _sync_audio_settings() -> void:
 	if audio != null:
 		audio.apply_settings(settings)
+
+
+func _sync_map_settings() -> void:
 	if map == null:
 		return
 	map.tile_px = settings.tile_size()
@@ -1308,12 +1312,13 @@ func _after_action() -> void:
 		map.aim_path = []
 		map.marker = Vector2i(-1, -1) if travel.is_empty() else travel[travel.size() - 1]
 		var skip_vfx := settings.instant_actions or (settings.instant_auto and (not auto.is_empty() or not travel.is_empty()))
+		var suppress_spam := skip_vfx or _in_rest or not auto.is_empty() or not travel.is_empty()
 		map.pump_events(skip_vfx)
 		if audio != null:
-			audio.handle_events(world, skip_vfx)
+			audio.handle_events(world, skip_vfx, suppress_spam)
 			_sync_audio_context()
 	elif audio != null:
-		audio.handle_events(world, false)
+		audio.handle_events(world, false, _in_rest)
 		_sync_audio_context()
 	if world.state != World.State.PLAYING:
 		travel.clear()
@@ -1382,8 +1387,10 @@ func _act_stairs() -> void:
 
 func _act_rest() -> void:
 	if not _overlay_open() and world.state == World.State.PLAYING:
+		_in_rest = true
 		var r := Assist.rest(world)
 		_after_action()
+		_in_rest = false
 		_say(String(r["stop"]))
 
 
@@ -2603,14 +2610,18 @@ func _show_settings(back: Callable) -> void:
 			rebuild.call()))
 	col.add_child(_btn("Audio enabled: %s" % ("on" if settings.audio_enabled else "off"), func() -> void:
 		settings.audio_enabled = not settings.audio_enabled
-		_sync_map_settings()
+		_sync_audio_settings()
 		_sync_audio_context()
+		rebuild.call()))
+	col.add_child(_btn("Footstep sounds: %s" % ("on" if settings.footstep_sounds else "off"), func() -> void:
+		settings.footstep_sounds = not settings.footstep_sounds
+		_sync_audio_settings()
 		rebuild.call()))
 	var vol_row := func(lbl: String, getter: Callable, setter: Callable) -> Control:
 		var val := float(getter.call())
 		return _stepper(lbl, "%d%%" % int(round(val * 100.0)), func(d: int) -> void:
 			setter.call(clampf(roundf((float(getter.call()) + d * 0.1) * 10.0) / 10.0, 0.0, 1.0))
-			_sync_map_settings()
+			_sync_audio_settings()
 			rebuild.call())
 	col.add_child(vol_row.call("Master volume", func() -> float: return settings.vol_master, func(v: float) -> void: settings.vol_master = v))
 	col.add_child(vol_row.call("Music volume", func() -> float: return settings.vol_music, func(v: float) -> void: settings.vol_music = v))

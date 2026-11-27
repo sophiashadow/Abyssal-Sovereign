@@ -78,8 +78,49 @@ func test_audio_movement_emits_no_footstep_sfx() -> void:
 	am.ensure_buses()
 	var gs := GameSettings.new()
 	gs.audio_enabled = true
+	eq(gs.footstep_sounds, false, "footstep_sounds defaults to disabled")
 	am.apply_settings(gs)
 	w.events.append({"serial": 999999, "kind": "move", "is_player": true, "to": w.player.pos, "tile": Tiles.FLOOR})
-	var triggered := am.handle_events(w, false)
-	eq(triggered, 0, "player movement does not trigger footstep SFX")
+	eq(am.handle_events(w, false), 0, "player movement does not trigger footstep SFX by default")
+
+	gs.footstep_sounds = true
+	am.apply_settings(gs)
+	w.events.append({"serial": 1000000, "kind": "move", "is_player": true, "to": w.player.pos, "tile": Tiles.FLOOR})
+	eq(am.handle_events(w, true), 0, "skip_steps suppresses footstep even when enabled")
+	w.events.append({"serial": 1000001, "kind": "move", "is_player": true, "to": w.player.pos, "tile": Tiles.FLOOR})
+	eq(am.handle_events(w, false, true), 0, "suppress_spam suppresses footstep during rest/auto")
+	w.events.append({"serial": 1000002, "kind": "move", "is_player": true, "to": w.player.pos, "tile": Tiles.FLOOR})
+	eq(am.handle_events(w, false, false), 1, "opt-in footstep_sounds plays step when enabled manually")
+
+	# Batch SFX cap prevents spam bursts while still passing death.
+	for i in range(6):
+		w.events.append({"serial": 1000010 + i, "kind": "trap_trigger", "pos": w.player.pos})
+	w.events.append({"serial": 1000020, "kind": "death", "pos": w.player.pos})
+	var capped := am.handle_events(w, false, false)
+	eq(capped, AudioManager.MAX_SFX_PER_BATCH + 1, "batch caps normal SFX at MAX_SFX_PER_BATCH while preserving death")
 	am.free()
+
+
+func test_settings_footstep_persistence_and_corruption_recovery() -> void:
+	var tmp_path := "user://test_rc2_settings_tmp.cfg"
+	var abs_tmp := ProjectSettings.globalize_path(tmp_path)
+	if FileAccess.file_exists(abs_tmp):
+		DirAccess.remove_absolute(abs_tmp)
+	var s1 := GameSettings.new()
+	s1.footstep_sounds = true
+	s1.vol_master = 0.4
+	s1.save_to_path(tmp_path)
+	var s2 := GameSettings.new()
+	s2.load_from_path(tmp_path)
+	eq(s2.footstep_sounds, true, "footstep_sounds persists across restart")
+	ok(is_equal_approx(s2.vol_master, 0.4), "vol_master persists across restart")
+
+	var f := FileAccess.open(tmp_path, FileAccess.WRITE)
+	f.store_string("[display]\ntext_scale_index=\"corrupt\"\ncamera_zoom=-99\n[audio]\nfootstep_sounds=\"nope\"\nvol_master=42.0\n")
+	f.close()
+	var s3 := GameSettings.new()
+	s3.load_from_path(tmp_path)
+	eq(s3.footstep_sounds, false, "corrupted bool falls back safely")
+	ok(s3.camera_zoom >= 0.75 and s3.vol_master <= 1.0, "out-of-range settings clamp safely")
+	if FileAccess.file_exists(abs_tmp):
+		DirAccess.remove_absolute(abs_tmp)

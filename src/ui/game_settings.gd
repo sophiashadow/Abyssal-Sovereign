@@ -33,6 +33,7 @@ var flash_intensity: float = 0.6
 var narrative_banners: bool = true
 ## M8.7 audio & liturgical soundscape preferences.
 var audio_enabled: bool = true
+var footstep_sounds: bool = false
 var vol_master: float = 0.85
 var vol_music: float = 0.70
 var vol_ambience: float = 0.65
@@ -89,6 +90,7 @@ func _init() -> void:
 	if OS.has_feature("mobile"):
 		text_scale_index = 2
 		tile_size_index = 4
+		camera_zoom = 1.5
 
 
 func text_scale() -> float:
@@ -138,54 +140,88 @@ func reset_shortcuts() -> void:
 	shortcuts.clear()
 
 
+static func _cfg_bool(cfg: ConfigFile, sec: String, key: String, fallback: bool) -> bool:
+	var v: Variant = cfg.get_value(sec, key, fallback)
+	if v is bool:
+		return v
+	if v is int or v is float:
+		return float(v) != 0.0
+	return fallback
+
+
+static func _cfg_int(cfg: ConfigFile, sec: String, key: String, fallback: int) -> int:
+	var v: Variant = cfg.get_value(sec, key, fallback)
+	if v is int or v is float:
+		return int(v)
+	return fallback
+
+
+static func _cfg_float(cfg: ConfigFile, sec: String, key: String, fallback: float) -> float:
+	var v: Variant = cfg.get_value(sec, key, fallback)
+	if v is float or v is int:
+		var f := float(v)
+		return f if is_finite(f) else fallback
+	return fallback
+
+
+static func _cfg_str(cfg: ConfigFile, sec: String, key: String, fallback: String) -> String:
+	var v: Variant = cfg.get_value(sec, key, fallback)
+	return String(v) if v is String else fallback
+
+
 func load_from_disk() -> void:
+	load_from_path(PATH)
+
+
+func load_from_path(path: String) -> void:
 	var cfg := ConfigFile.new()
-	if cfg.load(PATH) != OK:
+	if cfg.load(path) != OK:
 		return
-	text_scale_index = clampi(int(cfg.get_value("display", "text_scale_index", text_scale_index)), 0, TEXT_SCALES.size() - 1)
-	tile_size_index = clampi(int(cfg.get_value("display", "tile_size_index", tile_size_index)), 0, TILE_SIZES.size() - 1)
-	var rm := String(cfg.get_value("display", "render_mode", render_mode))
+	text_scale_index = clampi(_cfg_int(cfg, "display", "text_scale_index", text_scale_index), 0, TEXT_SCALES.size() - 1)
+	tile_size_index = clampi(_cfg_int(cfg, "display", "tile_size_index", tile_size_index), 0, TILE_SIZES.size() - 1)
+	var rm := _cfg_str(cfg, "display", "render_mode", render_mode)
 	render_mode = rm if rm in ["tiles", "glyph"] else "tiles"
-	integer_scale = bool(cfg.get_value("display", "integer_scale", integer_scale))
-	camera_zoom = clampf(float(cfg.get_value("display", "camera_zoom", camera_zoom)), 0.75, 2.0)
-	decorative_lighting = bool(cfg.get_value("display", "decorative_lighting", decorative_lighting))
-	color_mode = clampi(int(cfg.get_value("accessibility", "color_mode", color_mode)), 0, COLOR_MODES.size() - 1)
-	high_contrast = bool(cfg.get_value("accessibility", "high_contrast", high_contrast))
-	left_handed = bool(cfg.get_value("accessibility", "left_handed", left_handed))
-	narrative_banners = bool(cfg.get_value("accessibility", "narrative_banners", narrative_banners))
-	anim_speed = clampf(float(cfg.get_value("motion", "anim_speed", anim_speed)), 0.5, 2.0)
-	instant_actions = bool(cfg.get_value("motion", "instant_actions", instant_actions))
-	reduced_motion = bool(cfg.get_value("motion", "reduced_motion", reduced_motion))
-	screen_shake = bool(cfg.get_value("motion", "screen_shake", screen_shake))
-	particles = bool(cfg.get_value("motion", "particles", particles))
-	floating_text = bool(cfg.get_value("motion", "floating_text", floating_text))
-	flash_intensity = clampf(float(cfg.get_value("motion", "flash_intensity", flash_intensity)), 0.0, 1.0)
-	audio_enabled = bool(cfg.get_value("audio", "audio_enabled", audio_enabled))
-	vol_master = clampf(float(cfg.get_value("audio", "vol_master", vol_master)), 0.0, 1.0)
-	vol_music = clampf(float(cfg.get_value("audio", "vol_music", vol_music)), 0.0, 1.0)
-	vol_ambience = clampf(float(cfg.get_value("audio", "vol_ambience", vol_ambience)), 0.0, 1.0)
-	vol_combat = clampf(float(cfg.get_value("audio", "vol_combat", vol_combat)), 0.0, 1.0)
-	vol_interface = clampf(float(cfg.get_value("audio", "vol_interface", vol_interface)), 0.0, 1.0)
-	vol_narrative = clampf(float(cfg.get_value("audio", "vol_narrative", vol_narrative)), 0.0, 1.0)
-	touch_controls = bool(cfg.get_value("input", "touch_controls", touch_controls))
-	travel_speed = clampi(int(cfg.get_value("input", "travel_speed", travel_speed)), 5, 60)
-	instant_auto = bool(cfg.get_value("input", "instant_auto", instant_auto))
-	warn_descent = bool(cfg.get_value("assist", "warn_descent", warn_descent))
-	hints_on = bool(cfg.get_value("assist", "hints_on", hints_on))
-	last_profile = String(cfg.get_value("assist", "last_profile", last_profile))
+	integer_scale = _cfg_bool(cfg, "display", "integer_scale", integer_scale)
+	camera_zoom = clampf(_cfg_float(cfg, "display", "camera_zoom", camera_zoom), 0.75, 2.0)
+	decorative_lighting = _cfg_bool(cfg, "display", "decorative_lighting", decorative_lighting)
+	color_mode = clampi(_cfg_int(cfg, "accessibility", "color_mode", color_mode), 0, COLOR_MODES.size() - 1)
+	high_contrast = _cfg_bool(cfg, "accessibility", "high_contrast", high_contrast)
+	left_handed = _cfg_bool(cfg, "accessibility", "left_handed", left_handed)
+	narrative_banners = _cfg_bool(cfg, "accessibility", "narrative_banners", narrative_banners)
+	anim_speed = clampf(_cfg_float(cfg, "motion", "anim_speed", anim_speed), 0.5, 2.0)
+	instant_actions = _cfg_bool(cfg, "motion", "instant_actions", instant_actions)
+	reduced_motion = _cfg_bool(cfg, "motion", "reduced_motion", reduced_motion)
+	screen_shake = _cfg_bool(cfg, "motion", "screen_shake", screen_shake)
+	particles = _cfg_bool(cfg, "motion", "particles", particles)
+	floating_text = _cfg_bool(cfg, "motion", "floating_text", floating_text)
+	flash_intensity = clampf(_cfg_float(cfg, "motion", "flash_intensity", flash_intensity), 0.0, 1.0)
+	audio_enabled = _cfg_bool(cfg, "audio", "audio_enabled", audio_enabled)
+	footstep_sounds = _cfg_bool(cfg, "audio", "footstep_sounds", footstep_sounds)
+	vol_master = clampf(_cfg_float(cfg, "audio", "vol_master", vol_master), 0.0, 1.0)
+	vol_music = clampf(_cfg_float(cfg, "audio", "vol_music", vol_music), 0.0, 1.0)
+	vol_ambience = clampf(_cfg_float(cfg, "audio", "vol_ambience", vol_ambience), 0.0, 1.0)
+	vol_combat = clampf(_cfg_float(cfg, "audio", "vol_combat", vol_combat), 0.0, 1.0)
+	vol_interface = clampf(_cfg_float(cfg, "audio", "vol_interface", vol_interface), 0.0, 1.0)
+	vol_narrative = clampf(_cfg_float(cfg, "audio", "vol_narrative", vol_narrative), 0.0, 1.0)
+	touch_controls = _cfg_bool(cfg, "input", "touch_controls", touch_controls)
+	travel_speed = clampi(_cfg_int(cfg, "input", "travel_speed", travel_speed), 5, 60)
+	instant_auto = _cfg_bool(cfg, "input", "instant_auto", instant_auto)
+	warn_descent = _cfg_bool(cfg, "assist", "warn_descent", warn_descent)
+	hints_on = _cfg_bool(cfg, "assist", "hints_on", hints_on)
+	last_profile = _cfg_str(cfg, "assist", "last_profile", last_profile)
 	hints_seen.clear()
 	if cfg.has_section("hints"):
 		for h in cfg.get_section_keys("hints"):
-			if bool(cfg.get_value("hints", h, false)):
+			if _cfg_bool(cfg, "hints", h, false):
 				hints_seen[h] = true
-	confirm_destructive = bool(cfg.get_value("assist", "confirm_destructive", confirm_destructive))
-	log_filter_index = clampi(int(cfg.get_value("assist", "log_filter_index", log_filter_index)), 0, LOG_FILTERS.size() - 1)
-	inv_sort_index = clampi(int(cfg.get_value("assist", "inv_sort_index", inv_sort_index)), 0, Assist.SORTS.size() - 1)
-	inv_filter_index = clampi(int(cfg.get_value("assist", "inv_filter_index", inv_filter_index)), 0, Assist.FILTERS.size() - 1)
+	confirm_destructive = _cfg_bool(cfg, "assist", "confirm_destructive", confirm_destructive)
+	log_filter_index = clampi(_cfg_int(cfg, "assist", "log_filter_index", log_filter_index), 0, LOG_FILTERS.size() - 1)
+	inv_sort_index = clampi(_cfg_int(cfg, "assist", "inv_sort_index", inv_sort_index), 0, Assist.SORTS.size() - 1)
+	inv_filter_index = clampi(_cfg_int(cfg, "assist", "inv_filter_index", inv_filter_index), 0, Assist.FILTERS.size() - 1)
 	shortcuts.clear()
 	if cfg.has_section("shortcuts"):
 		for a in cfg.get_section_keys("shortcuts"):
-			var kc := int(cfg.get_value("shortcuts", a, KEY_NONE))
+			var kc := _cfg_int(cfg, "shortcuts", a, KEY_NONE)
 			if SHORTCUT_DEFAULTS.has(a) and kc != KEY_NONE and not RESERVED_KEYS.has(kc):
 				shortcuts[a] = kc
 	# A hand-edited file must not bind one key to two commands.
@@ -198,6 +234,10 @@ func load_from_disk() -> void:
 
 
 func save_to_disk() -> void:
+	save_to_path(PATH)
+
+
+func save_to_path(path: String) -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("display", "text_scale_index", text_scale_index)
 	cfg.set_value("display", "tile_size_index", tile_size_index)
@@ -217,6 +257,7 @@ func save_to_disk() -> void:
 	cfg.set_value("motion", "floating_text", floating_text)
 	cfg.set_value("motion", "flash_intensity", flash_intensity)
 	cfg.set_value("audio", "audio_enabled", audio_enabled)
+	cfg.set_value("audio", "footstep_sounds", footstep_sounds)
 	cfg.set_value("audio", "vol_master", vol_master)
 	cfg.set_value("audio", "vol_music", vol_music)
 	cfg.set_value("audio", "vol_ambience", vol_ambience)
@@ -237,4 +278,4 @@ func save_to_disk() -> void:
 	cfg.set_value("assist", "inv_filter_index", inv_filter_index)
 	for a in shortcuts:
 		cfg.set_value("shortcuts", String(a), int(shortcuts[a]))
-	cfg.save(PATH)
+	cfg.save(path)

@@ -8,10 +8,12 @@ extends Node
 const BUSES: Array[String] = ["Master", "Music", "Ambience", "Combat", "Interface", "Narrative"]
 const SFX_POOL_SIZE := 8
 const SFX_COOLDOWN_MS := 45
+const MAX_SFX_PER_BATCH := 3
 const SPHERE_NAMES: Array[String] = ["", "moon", "mercury", "venus", "sun", "mars", "jupiter", "saturn"]
 const SOUNDTRACK_MANIFEST_PATH := "res://content/presentation/soundtrack_manifest.json"
 
 var audio_enabled: bool = true
+var footstep_sounds: bool = false
 var current_sphere: int = 0
 var current_music_context: String = ""
 var _paused: bool = false
@@ -119,6 +121,7 @@ func _ensure_players() -> void:
 func apply_settings(settings: GameSettings) -> void:
 	ensure_buses()
 	audio_enabled = settings.audio_enabled
+	footstep_sounds = settings.footstep_sounds
 	_vol_master = settings.vol_master
 	var master_idx := AudioServer.get_bus_index("Master")
 	if master_idx >= 0:
@@ -187,7 +190,7 @@ func _can_output_audio() -> bool:
 	return AudioServer.get_driver_name() != "Dummy"
 
 
-func play_sfx(sfx_id: String, bus: String = "Combat", pitch_jitter: float = 0.05) -> bool:
+func play_sfx(sfx_id: String, bus: String = "Combat", pitch_jitter: float = 0.05, vol_offset_db: float = 0.0) -> bool:
 	if not audio_enabled or _paused or not _can_output_audio():
 		return false
 	var now_ms := Time.get_ticks_msec()
@@ -208,7 +211,8 @@ func play_sfx(sfx_id: String, bus: String = "Combat", pitch_jitter: float = 0.05
 	player.bus = StringName(bus if BUSES.has(bus) else "Combat")
 	player.stream = stream
 	player.pitch_scale = 1.0 + _cosmetic_rng.randf_range(-pitch_jitter, pitch_jitter) if pitch_jitter > 0.0 else 1.0
-	player.volume_db = _cosmetic_rng.randf_range(-1.0, 1.0) if pitch_jitter > 0.0 else 0.0
+	var base_db := _cosmetic_rng.randf_range(-1.0, 1.0) if pitch_jitter > 0.0 else 0.0
+	player.volume_db = base_db + vol_offset_db
 	player.play()
 	return true
 
@@ -317,10 +321,23 @@ func play_music_track(context_id: String, res_path: String, fade_sec: float = 1.
 	return true
 
 
-func handle_events(world: World, _skip_steps: bool = false) -> int:
+func _step_sfx_for(world: World, ev: Dictionary) -> String:
+	var to: Vector2i = ev.get("to", Vector2i(-1, -1))
+	var fm := world.current_floor()
+	var tile := int(ev.get("tile", fm.get_tile(to) if fm != null else Tiles.FLOOR))
+	if tile == Tiles.WATER_SHALLOW:
+		return "step_water"
+	if tile == Tiles.IRON_GRATE:
+		return "step_grate"
+	return "step_stone"
+
+
+## Evaluates sound trigger selection for one World.events batch and returns count emitted/planned.
+func handle_events(world: World, skip_steps: bool = false, suppress_spam: bool = false) -> int:
 	if world == null:
 		return 0
 	var count := 0
+	var moved_sfx := ""
 	for ev in world.events:
 		var ser := int(ev.get("serial", 0))
 		if ser <= _last_event_serial:
@@ -329,9 +346,21 @@ func handle_events(world: World, _skip_steps: bool = false) -> int:
 		if not audio_enabled or _paused:
 			continue
 		var kind := String(ev.get("kind", ""))
+		if kind == "move":
+			if footstep_sounds and not skip_steps and not suppress_spam and bool(ev.get("is_player", false)):
+				moved_sfx = _step_sfx_for(world, ev)
+			continue
+		if kind == "death":
+			play_sfx("death", "Narrative", 0.0)
+			count += 1
+			continue
+		if kind == "victory":
+			play_sfx("victory", "Narrative", 0.0)
+			count += 1
+			continue
+		if count >= MAX_SFX_PER_BATCH:
+			continue
 		match kind:
-			"move":
-				pass
 			"melee_hit":
 				var is_player_atk := bool(ev.get("is_player", false))
 				var dmg := int(ev.get("amount", 0))
@@ -344,8 +373,9 @@ func handle_events(world: World, _skip_steps: bool = false) -> int:
 					play_sfx("melee_hit", "Combat")
 				count += 1
 			"melee_miss":
-				play_sfx("melee_miss", "Combat", 0.08)
-				count += 1
+				if not suppress_spam:
+					play_sfx("melee_miss", "Combat", 0.08)
+					count += 1
 			"ranged_shot":
 				play_sfx("ranged_fire", "Combat")
 				count += 1
@@ -380,18 +410,16 @@ func handle_events(world: World, _skip_steps: bool = false) -> int:
 				play_sfx("chain_strike", "Combat")
 				count += 1
 			"status_apply":
-				var sid := String(ev.get("status", ""))
-				if sid in ["mended", "warded", "blessed", "braced"]:
-					play_sfx("heal", "Combat", 0.02)
-				else:
-					play_sfx("spell_cast", "Combat", 0.04)
-				count += 1
-			"death":
-				play_sfx("death", "Narrative", 0.0)
-				count += 1
-			"victory":
-				play_sfx("victory", "Narrative", 0.0)
-				count += 1
+				if not suppress_spam:
+					var sid := String(ev.get("status", ""))
+					if sid in ["mended", "warded", "blessed", "braced"]:
+						play_sfx("heal", "Combat", 0.02)
+					else:
+						play_sfx("spell_cast", "Combat", 0.04)
+					count += 1
+	if not moved_sfx.is_empty() and count < MAX_SFX_PER_BATCH:
+		play_sfx(moved_sfx, "Combat", 0.04, -6.0)
+		count += 1
 	return count
 
 
