@@ -70,3 +70,16 @@ func test_audio_unpause_preserves_zero_master_mute() -> void:
 	am.apply_settings(gs)
 	ok(not AudioServer.is_bus_mute(midx), "Master unmutes when vol_master restored")
 	am.free()
+
+
+func test_audio_movement_emits_no_footstep_sfx() -> void:
+	var w := World.new_run(db(), 9494, "human", "fallen_knight", "QuietStep")
+	var am := AudioManager.new()
+	am.ensure_buses()
+	var gs := GameSettings.new()
+	gs.audio_enabled = true
+	am.apply_settings(gs)
+	w.events.append({"serial": 999999, "kind": "move", "is_player": true, "to": w.player.pos, "tile": Tiles.FLOOR})
+	var triggered := am.handle_events(w, false)
+	eq(triggered, 0, "player movement does not trigger footstep SFX")
+	am.free()

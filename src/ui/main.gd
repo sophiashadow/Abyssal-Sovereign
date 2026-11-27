@@ -44,6 +44,8 @@ var _log_seen := -1
 var _last_depth := -1
 var _last_floor_id := ""
 var _last_save_turn := 0
+var _last_layout_vp := Vector2.ZERO
+var _last_layout_portrait := false
 
 # Interaction state
 var look_mode := false
@@ -68,6 +70,7 @@ var _pick_profile := ""
 func _ready() -> void:
 	get_tree().set_auto_accept_quit(false)
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	get_viewport().size_changed.connect(_on_viewport_resized)
 	settings.load_from_disk()
 	audio = AudioManager.new()
 	add_child(audio)
@@ -80,6 +83,32 @@ func _ready() -> void:
 		_show_error("The content pack failed validation:", db.errors)
 		return
 	_show_title()
+
+
+func _overlay_open() -> bool:
+	if overlay != null and not is_instance_valid(overlay):
+		overlay = null
+	return overlay != null
+
+
+func _on_viewport_resized() -> void:
+	var vp := get_viewport_rect().size
+	if vp.x <= 0.0 or vp.y <= 0.0:
+		return
+	var portrait := vp.y > vp.x
+	if portrait == _last_layout_portrait and vp.distance_to(_last_layout_vp) < 24.0:
+		return
+	_last_layout_vp = vp
+	_last_layout_portrait = portrait
+	if screen == Screen.GAME and world != null and world.state == World.State.PLAYING:
+		_close_overlay()
+		_build_game_screen()
+	elif screen == Screen.TITLE and not _menu_back.is_valid():
+		_show_title()
+	elif screen == Screen.CREATE:
+		_show_create()
+	elif screen == Screen.END and world != null:
+		_show_end()
 
 
 func _exit_tree() -> void:
@@ -103,7 +132,7 @@ func _notification(what: int) -> void:
 			if _capture_action != "":
 				_finish_capture(KEY_ESCAPE)
 			elif screen == Screen.GAME:
-				if overlay != null:
+				if _overlay_open():
 					_close_overlay()
 				elif not aim_mode.is_empty():
 					_cancel_aim()
@@ -207,26 +236,44 @@ func _make_bar(fill_col: Color, h: float = 12.0) -> ProgressBar:
 
 
 func _safe_margins() -> Vector4:
-	var scr := DisplayServer.screen_get_size()
+	var win := DisplayServer.window_get_size()
+	var vp := get_viewport_rect().size
 	var safe := DisplayServer.get_display_safe_area()
-	if scr.x <= 0 or scr.y <= 0 or safe.size.x <= 0 or safe.size.y <= 0:
+	if win.x <= 0 or win.y <= 0 or vp.x <= 0.0 or vp.y <= 0.0 or safe.size.x <= 0 or safe.size.y <= 0:
 		return Vector4.ZERO
+	if safe.size.x > win.x or safe.size.y > win.y:
+		return Vector4.ZERO
+	var sx := vp.x / float(win.x)
+	var sy := vp.y / float(win.y)
 	return Vector4(
-		maxf(0.0, float(safe.position.x)),
-		maxf(0.0, float(safe.position.y)),
-		maxf(0.0, float(scr.x - (safe.position.x + safe.size.x))),
-		maxf(0.0, float(scr.y - (safe.position.y + safe.size.y)))
+		clampf(float(safe.position.x) * sx, 0.0, vp.x * 0.12),
+		clampf(float(safe.position.y) * sy, 0.0, vp.y * 0.12),
+		clampf(float(win.x - (safe.position.x + safe.size.x)) * sx, 0.0, vp.x * 0.12),
+		clampf(float(win.y - (safe.position.y + safe.size.y)) * sy, 0.0, vp.y * 0.12)
 	)
 
 
-func _box(bg: Color, edge: Color) -> StyleBoxFlat:
+func _box(bg: Color, edge: Color, pad: int = -1) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
 	s.bg_color = bg
 	s.border_color = edge
 	s.set_border_width_all(2)
 	s.set_corner_radius_all(4)
-	s.set_content_margin_all(int(8 * settings.text_scale()))
+	s.set_content_margin_all(pad if pad >= 0 else int(8 * settings.text_scale()))
 	return s
+
+
+func _compact_btn(b: Button) -> void:
+	var edge_col := Palette.RECORD if settings.high_contrast else Palette.PANEL_EDGE
+	var panel_bg := Color("#1a141d") if settings.high_contrast else Palette.PANEL
+	var normal := _box(panel_bg, edge_col, 4)
+	var hover := _box(panel_bg.lightened(0.1), Palette.GOLD, 4)
+	var pressed := _box(Palette.PORPHYRY_LIGHT, Palette.FALSE_SUN, 4)
+	for st in ["normal", "disabled"]:
+		b.add_theme_stylebox_override(st, normal)
+	b.add_theme_stylebox_override("hover", hover)
+	b.add_theme_stylebox_override("pressed", pressed)
+	b.add_theme_stylebox_override("hover_pressed", pressed)
 
 
 func _btn(text: String, cb: Callable, min_w: float = 0.0) -> Button:
@@ -648,6 +695,7 @@ func _make_dpad(cell: float, sep: int) -> Control:
 		b.custom_minimum_size = Vector2(cell, cell)
 		b.focus_mode = Control.FOCUS_NONE
 		b.tooltip_text = "Wait" if dir == Vector2i.ZERO else ""
+		_compact_btn(b)
 		pad.add_child(b)
 	return pad
 
@@ -693,7 +741,7 @@ func _make_quick_bar(s: float, include_menu: bool = false) -> HBoxContainer:
 	return quick
 
 
-func _make_action_grid(cols: int, btn_h: float, sep: int, include_menu: bool = true) -> GridContainer:
+func _make_action_grid(cols: int, btn_h: float, sep: int, include_menu: bool = true, compact: bool = false) -> GridContainer:
 	var actions := GridContainer.new()
 	actions.columns = cols
 	actions.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -713,6 +761,8 @@ func _make_action_grid(cols: int, btn_h: float, sep: int, include_menu: bool = t
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.custom_minimum_size = Vector2(0.0, btn_h)
 		b.focus_mode = Control.FOCUS_NONE
+		if compact:
+			_compact_btn(b)
 		actions.add_child(b)
 		_action_btns[String(spec[0])] = b
 	return actions
@@ -734,6 +784,8 @@ func _build_game_screen() -> void:
 	var s := settings.text_scale()
 	var vp := get_viewport_rect().size
 	var portrait := vp.y > vp.x and vp.x > 0.0
+	_last_layout_vp = vp
+	_last_layout_portrait = portrait
 	var safe := _safe_margins()
 	var frame := MarginContainer.new()
 	frame.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -756,11 +808,14 @@ func _build_game_screen() -> void:
 	_sync_map_settings()
 
 	var log_panel := PanelContainer.new()
-	log_panel.custom_minimum_size.y = _fs(0.84) * 1.38 * (3 if portrait else LOG_LINES) + 12
+	log_panel.clip_contents = true
+	var log_h := clampf(_fs(0.84) * 1.35 * 3.0 + 10.0, 86.0, 126.0) if portrait else (_fs(0.84) * 1.38 * LOG_LINES + 12.0)
+	log_panel.custom_minimum_size.y = log_h
 	var log_box := VBoxContainer.new()
 	log_box.add_theme_constant_override("separation", 3)
 	log_panel.add_child(log_box)
 	look_label = _label("", Palette.FALSE_SUN, 0.84)
+	look_label.max_lines_visible = 2 if portrait else 4
 	look_label.visible = false
 	log_box.add_child(look_label)
 	_mode_bar = HBoxContainer.new()
@@ -791,6 +846,8 @@ func _build_game_screen() -> void:
 	hud.add_theme_font_size_override("bold_font_size", _fs(0.94))
 
 	if portrait:
+		var edge_col := Palette.RECORD if settings.high_contrast else Palette.PANEL_EDGE
+		var panel_bg := Color("#1a141d") if settings.high_contrast else Palette.PANEL
 		var root := VBoxContainer.new()
 		root.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		root.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -798,8 +855,9 @@ func _build_game_screen() -> void:
 		frame.add_child(root)
 
 		var top_bar := PanelContainer.new()
+		top_bar.add_theme_stylebox_override("panel", _box(panel_bg, edge_col, 4))
 		var top_vb := VBoxContainer.new()
-		top_vb.add_theme_constant_override("separation", 4)
+		top_vb.add_theme_constant_override("separation", 3)
 		top_bar.add_child(top_vb)
 		var hdr_row := HBoxContainer.new()
 		hdr_row.add_theme_constant_override("separation", 6)
@@ -817,36 +875,33 @@ func _build_game_screen() -> void:
 		bars_col.add_child(bars)
 		bars_col.add_child(_hud_compact)
 		hdr_row.add_child(bars_col)
-		_stats_btn = _btn("Stats ▴" if _hud_stats_expanded else "Stats ▾", _toggle_stats_drawer, 76.0 * s)
-		_stats_btn.custom_minimum_size.y = 38.0 * s
+		_stats_btn = _btn("Stats ▴" if _hud_stats_expanded else "Stats ▾", _toggle_stats_drawer, 72.0 * s)
+		_stats_btn.custom_minimum_size.y = 34.0 * s
 		_stats_btn.focus_mode = Control.FOCUS_NONE
+		_compact_btn(_stats_btn)
 		hdr_row.add_child(_stats_btn)
 		top_vb.add_child(hdr_row)
 		top_vb.add_child(_make_quick_bar(s, true))
 		root.add_child(top_bar)
 
-		var drawer := PanelContainer.new()
-		drawer.visible = _hud_stats_expanded
-		var dscroll := ScrollContainer.new()
-		dscroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-		dscroll.custom_minimum_size.y = clampf(vp.y * 0.22, 130.0, 220.0)
-		hud.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		dscroll.add_child(hud)
-		drawer.add_child(dscroll)
-		_hud_drawer = drawer
-		root.add_child(drawer)
-
 		root.add_child(map)
+		log_panel.add_theme_stylebox_override("panel", _box(panel_bg, edge_col, 4))
+		log_panel.size_flags_vertical = Control.SIZE_SHRINK_END
 		root.add_child(log_panel)
 
 		var dock := PanelContainer.new()
+		dock.add_theme_stylebox_override("panel", _box(panel_bg, edge_col, 4))
+		dock.size_flags_vertical = Control.SIZE_SHRINK_END
+		var avail_w := maxf(240.0, vp.x - safe.x - safe.z - 16.0)
 		if settings.touch_controls:
 			var dock_hb := HBoxContainer.new()
-			dock_hb.add_theme_constant_override("separation", int(8 * s))
+			dock_hb.add_theme_constant_override("separation", 6)
 			dock.add_child(dock_hb)
-			var cell := clampf((vp.x - safe.x - safe.z) * 0.072, 46.0, 56.0)
-			var pad := _make_dpad(cell, 4)
-			var act_grid := _make_action_grid(4, 46.0 * s, 4, false)
+			var cell := clampf(avail_w * 0.105, 38.0, 52.0)
+			var pad := _make_dpad(cell, 3)
+			var cols := 4 if avail_w >= 650.0 else 3
+			var btn_h := clampf(38.0 * s, 36.0, 44.0)
+			var act_grid := _make_action_grid(cols, btn_h, 3, false, true)
 			if settings.left_handed:
 				dock_hb.add_child(pad)
 				dock_hb.add_child(act_grid)
@@ -854,8 +909,32 @@ func _build_game_screen() -> void:
 				dock_hb.add_child(act_grid)
 				dock_hb.add_child(pad)
 		else:
-			dock.add_child(_make_action_grid(6, 44.0 * s, 4, false))
+			dock.add_child(_make_action_grid(4 if avail_w < 650.0 else 6, clampf(38.0 * s, 36.0, 44.0), 3, false, true))
 		root.add_child(dock)
+
+		# Floating Stats drawer never displaces the map or bottom touch dock.
+		var drawer := PanelContainer.new()
+		drawer.z_index = 40
+		drawer.visible = _hud_stats_expanded
+		drawer.mouse_filter = Control.MOUSE_FILTER_STOP
+		drawer.add_theme_stylebox_override("panel", _box(Color(Palette.PORPHYRY, 0.96), Palette.FALSE_SUN, 6))
+		drawer.anchor_left = 0.0
+		drawer.anchor_right = 1.0
+		drawer.anchor_top = 0.0
+		drawer.anchor_bottom = 0.0
+		drawer.offset_left = safe.x + 8.0
+		drawer.offset_right = -(safe.z + 8.0)
+		drawer.offset_top = safe.y + 98.0 * s
+		drawer.grow_vertical = Control.GROW_DIRECTION_END
+		var dscroll := ScrollContainer.new()
+		dscroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		dscroll.custom_minimum_size.y = clampf(vp.y * 0.28, 130.0, 240.0)
+		hud.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		dscroll.add_child(hud)
+		drawer.add_child(dscroll)
+		_hud_drawer = drawer
+		add_child(drawer)
+
 		_refresh()
 		return
 
@@ -874,7 +953,7 @@ func _build_game_screen() -> void:
 	left.add_child(log_panel)
 
 	var side_panel := PanelContainer.new()
-	var side_w := clampf((330.0 if settings.touch_controls else 310.0) * s, 260.0, vp.x * 0.42)
+	var side_w := clampf((320.0 if settings.touch_controls else 310.0) * s, 260.0, vp.x * 0.40)
 	side_panel.custom_minimum_size.x = side_w
 	var side := VBoxContainer.new()
 	side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -897,11 +976,20 @@ func _build_game_screen() -> void:
 		_stats_btn = _btn("Stats ▴" if _hud_stats_expanded else "Stats ▾", _toggle_stats_drawer, 74.0 * s)
 		_stats_btn.custom_minimum_size.y = 34.0 * s
 		_stats_btn.focus_mode = Control.FOCUS_NONE
+		_compact_btn(_stats_btn)
 		hdr.add_child(_stats_btn)
 	side.add_child(hdr)
 
 	if settings.touch_controls:
-		side.add_child(_hud_compact)
+		var ctrl_scroll := ScrollContainer.new()
+		ctrl_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		ctrl_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ctrl_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		var ctrl_vb := VBoxContainer.new()
+		ctrl_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ctrl_vb.add_theme_constant_override("separation", 4)
+		ctrl_scroll.add_child(ctrl_vb)
+		ctrl_vb.add_child(_hud_compact)
 		var drawer_l := ScrollContainer.new()
 		drawer_l.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 		drawer_l.custom_minimum_size.y = clampf(vp.y * 0.24, 110.0, 180.0)
@@ -909,15 +997,13 @@ func _build_game_screen() -> void:
 		hud.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		drawer_l.add_child(hud)
 		_hud_drawer = drawer_l
-		side.add_child(drawer_l)
-		side.add_child(_make_quick_bar(s, false))
-		side.add_child(_make_action_grid(3, 44.0 * s, 4, true))
-		var spacer := Control.new()
-		spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		side.add_child(spacer)
-		var cell := clampf(54.0 * s, 46.0, 62.0)
+		ctrl_vb.add_child(drawer_l)
+		ctrl_vb.add_child(_make_quick_bar(s, false))
+		ctrl_vb.add_child(_make_action_grid(4, clampf(36.0 * s, 32.0, 44.0), 3, true, true))
+		side.add_child(ctrl_scroll)
+		var cell := clampf((vp.y - safe.y - safe.w) * 0.068, 40.0, 54.0)
 		var pad_center := CenterContainer.new()
-		pad_center.add_child(_make_dpad(cell, 4))
+		pad_center.add_child(_make_dpad(cell, 3))
 		side.add_child(pad_center)
 	else:
 		var hud_scroll := ScrollContainer.new()
@@ -1268,7 +1354,7 @@ func _autosave() -> void:
 # ================================================================ actions
 
 func _act_dir(dir: Vector2i) -> void:
-	if overlay != null or world.state != World.State.PLAYING:
+	if _overlay_open() or world.state != World.State.PLAYING:
 		return
 	travel.clear()
 	auto.clear()
@@ -1280,13 +1366,13 @@ func _act_dir(dir: Vector2i) -> void:
 
 
 func _act_pickup() -> void:
-	if overlay == null:
+	if not _overlay_open():
 		world.player_pickup()
 		_after_action()
 
 
 func _act_stairs() -> void:
-	if overlay == null:
+	if not _overlay_open():
 		if world.needs_gate_to_descend():
 			_show_gate()
 		else:
@@ -1295,7 +1381,7 @@ func _act_stairs() -> void:
 
 
 func _act_rest() -> void:
-	if overlay == null and world.state == World.State.PLAYING:
+	if not _overlay_open() and world.state == World.State.PLAYING:
 		var r := Assist.rest(world)
 		_after_action()
 		_say(String(r["stop"]))
@@ -1310,7 +1396,7 @@ func _say(text: String) -> void:
 
 
 func _act_explore() -> void:
-	if overlay != null or world.state != World.State.PLAYING:
+	if _overlay_open() or world.state != World.State.PLAYING:
 		return
 	travel.clear()
 	_start_auto({"kind": "explore", "st": Assist.new_state()})
@@ -1370,13 +1456,13 @@ func _stop_auto() -> bool:
 
 
 func _act_search() -> void:
-	if overlay == null:
+	if not _overlay_open():
 		world.player_search()
 		_after_action()
 
 
 func _act_interact() -> void:
-	if overlay != null or world.state != World.State.PLAYING:
+	if _overlay_open() or world.state != World.State.PLAYING:
 		return
 	var m := world.current_floor()
 	var candidates: Array[Vector2i] = [world.player.pos]
@@ -1521,7 +1607,7 @@ func _on_tile_inspected(p: Vector2i) -> void:
 
 
 func _on_tile_tapped(p: Vector2i) -> void:
-	if overlay != null or world.state != World.State.PLAYING:
+	if _overlay_open() or world.state != World.State.PLAYING:
 		return
 	if _stop_auto():
 		return
@@ -1650,12 +1736,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		_finish_capture(k.keycode)
 		return
-	if screen == Screen.GAME and overlay == null and _stop_auto():
+	if screen == Screen.GAME and not _overlay_open() and _stop_auto():
 		get_viewport().set_input_as_handled()
 		return
 	if k.keycode == KEY_ESCAPE:
 		if screen == Screen.GAME:
-			if overlay != null:
+			if _overlay_open():
 				_close_overlay()
 			elif not aim_mode.is_empty():
 				_cancel_aim()
@@ -1673,7 +1759,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_menu_back = Callable()
 			cb.call()
 		return
-	if screen != Screen.GAME or overlay != null or world.state != World.State.PLAYING:
+	if screen != Screen.GAME or _overlay_open() or world.state != World.State.PLAYING:
 		return
 	if not aim_mode.is_empty():
 		get_viewport().set_input_as_handled()

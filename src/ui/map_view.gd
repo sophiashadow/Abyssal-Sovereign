@@ -108,7 +108,7 @@ func _gui_input(event: InputEvent) -> void:
 				tile_tapped.emit(screen_to_tile(mb.position))
 			accept_event()
 	elif event is InputEventMouseMotion and _press_at >= 0.0:
-		if (event as InputEventMouseMotion).position.distance_to(_press_pos) > effective_tile_px():
+		if (event as InputEventMouseMotion).position.distance_to(_press_pos) > maxf(24.0, float(effective_tile_px())):
 			_press_at = -1.0
 
 

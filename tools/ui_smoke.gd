@@ -154,13 +154,24 @@ func _process(_delta: float) -> bool:
 			_check(_find_button(main, "↑") != null or not main.settings.touch_controls, "touch pad follows the setting")
 			var up_b := _find_button(main, "↑")
 			var dn_b := _find_button(main, "↓")
+			var lt_b := _find_button(main, "←")
+			var rt_b := _find_button(main, "→")
 			var bag_b := _find_button(main, "Bag")
 			var vrect := main.get_viewport_rect()
-			if up_b != null and dn_b != null:
-				_check(up_b.get_global_rect().end.y <= vrect.size.y + 1.0, "touch D-pad up fits in viewport")
-				_check(dn_b.get_global_rect().end.y <= vrect.size.y + 1.0, "touch D-pad down fits in viewport (no offscreen clipping)")
-			if bag_b != null:
-				_check(bag_b.get_global_rect().end.y <= vrect.size.y + 1.0, "Bag action button fits in viewport without scrolling")
+			for b_item in [up_b, dn_b, lt_b, rt_b, bag_b]:
+				var b_check := b_item as Button
+				if b_check != null:
+					var gr: Rect2 = b_check.get_global_rect()
+					_check(gr.position.x >= -1.0 and gr.end.x <= vrect.size.x + 1.0, "touch button %s fits horizontally in viewport" % b_check.text)
+					_check(gr.position.y >= -1.0 and gr.end.y <= vrect.size.y + 1.0, "touch button %s fits vertically in viewport" % b_check.text)
+			if _find_button(main, "Stats ▾") != null:
+				_press("Stats ▾")
+				for b_item in [up_b, dn_b, bag_b]:
+					var b_check := b_item as Button
+					if b_check != null:
+						var gr: Rect2 = b_check.get_global_rect()
+						_check(gr.end.y <= vrect.size.y + 1.0, "touch button %s stays onscreen with Stats expanded" % b_check.text)
+				_press("Stats ▴")
 			_shot("game_touch")
 			if _find_button(main, "↑") != null:
 				_press("↑")
