@@ -217,28 +217,27 @@ func _spawn_burst(pos: Vector2i, col: Color, count: int) -> void:
 
 
 func step(delta: float) -> bool:
+	if not has_active():
+		return false
 	var any := false
 	for aid in actor_offsets.keys():
 		var e: Dictionary = actor_offsets[aid]
 		e["ttl"] = float(e["ttl"]) - delta
 		if float(e["ttl"]) <= 0.0:
 			actor_offsets.erase(aid)
-		else:
-			any = true
+		any = true
 	for aid in lunges.keys():
 		var l: Dictionary = lunges[aid]
 		l["ttl"] = float(l["ttl"]) - delta
 		if float(l["ttl"]) <= 0.0:
 			lunges.erase(aid)
-		else:
-			any = true
+		any = true
 	for arr in [slashes, projectiles, rings, popups]:
 		for i in range(arr.size() - 1, -1, -1):
 			arr[i]["ttl"] = float(arr[i]["ttl"]) - delta
 			if float(arr[i]["ttl"]) <= 0.0:
 				arr.remove_at(i)
-			else:
-				any = true
+			any = true
 	for i in range(particles.size() - 1, -1, -1):
 		var pt: Dictionary = particles[i]
 		pt["ttl"] = float(pt["ttl"]) - delta
@@ -246,7 +245,7 @@ func step(delta: float) -> bool:
 			particles.remove_at(i)
 		else:
 			pt["pos"] = Vector2(pt["pos"]) + Vector2(pt["vel"]) * delta * 3.5
-			any = true
+		any = true
 	if shake_ttl > 0.0:
 		shake_ttl = maxf(0.0, shake_ttl - delta)
 		any = true

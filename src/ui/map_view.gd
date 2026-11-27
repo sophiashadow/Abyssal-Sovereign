@@ -38,12 +38,16 @@ func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
 
+func cancel_press() -> void:
+	_press_at = -1.0
+
+
 func _process(delta: float) -> void:
 	# A held press turns into an inspect without waiting for release.
 	if _press_at >= 0.0 and Time.get_ticks_msec() / 1000.0 - _press_at >= LONG_PRESS_SEC:
 		_press_at = -1.0
 		tile_inspected.emit(screen_to_tile(_press_pos))
-	if vfx.step(delta):
+	if vfx.has_active() and vfx.step(delta):
 		queue_redraw()
 
 
