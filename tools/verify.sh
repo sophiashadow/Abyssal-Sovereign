@@ -41,8 +41,19 @@ for res in 1280x720 2340x1080 720x1280; do
   LOG="test-results/smoke_${res}.log"
   $DISPLAY_WRAPPER "$GODOT_BIN" --path . --resolution "$res" --audio-driver Dummy --script res://tools/ui_smoke.gd > "$LOG" 2>&1
   cat "$LOG"
-  if grep -E "FAIL |SCRIPT ERROR|^ERROR:|Parse Error" "$LOG" >/dev/null; then
+  if grep -E "FAIL |SCRIPT ERROR|^ERROR:|Parse Error|ObjectDB instances|resources still in use" "$LOG" >/dev/null; then
     echo "UI smoke errors detected at $res (see $LOG)." >&2
+    exit 1
+  fi
+done
+
+echo "==> 2b. Adversarial UI regression suite (1280x720 and 720x1280)"
+for res in 1280x720 720x1280; do
+  LOG="test-results/adv_${res}.log"
+  $DISPLAY_WRAPPER "$GODOT_BIN" --path . --resolution "$res" --audio-driver Dummy --script res://tools/ui_rc2_adversarial.gd > "$LOG" 2>&1
+  cat "$LOG"
+  if grep -E "FAIL |SCRIPT ERROR|^ERROR:|Parse Error|ObjectDB instances|resources still in use" "$LOG" >/dev/null; then
+    echo "Adversarial UI errors detected at $res (see $LOG)." >&2
     exit 1
   fi
 done
