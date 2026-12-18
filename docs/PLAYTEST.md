@@ -5,18 +5,25 @@ All automated balance figures (`balance/` and `docs/M9_REPORT.md`) come from det
 
 ---
 
-## 1. Downloads, Builds & Installation
+## 1. Downloads, Platform Support & Installation (`v1.0.0-rc.2`)
 
-Check [**GitHub Releases**](https://github.com/sophiashadow/Abyssal-Sovereign/releases) for `v1.0.0-rc.2` archives, or run directly from `main` on Linux (`./tools/export.sh linux` or Godot `4.7.2.stable`) to test the latest UX, control presets, universal hover explanations, SIL OFL fonts, and Google Flow Lyria soundtrack:
+Download prebuilt archives directly from [**GitHub Releases (`v1.0.0-rc.2`)**](https://github.com/sophiashadow/Abyssal-Sovereign/releases/tag/v1.0.0-rc.2) + [`SHA256SUMS.txt`](https://github.com/sophiashadow/Abyssal-Sovereign/releases/download/v1.0.0-rc.2/SHA256SUMS.txt) (**no Godot install or compiling needed**):
 
-| Platform | Package / Binary | Verification Status | Launch & Install |
+**Linux 1-command run:**
+```sh
+curl -fL https://github.com/sophiashadow/Abyssal-Sovereign/releases/download/v1.0.0-rc.2/abyssal-sovereign-v1.0.0-rc.2-linux-x86_64.tar.gz | tar -xz
+cd abyssal-sovereign-v1.0.0-rc.2-linux-x86_64 && ./abyssal-sovereign.x86_64
+```
+*(Or run `./install.sh` inside that folder for a desktop menu icon + `~/.local/bin/abyssal-sovereign` launcher.)*
+
+| Platform | Prebuilt Download | Verification Status | Launch & Install |
 |---|---|---|---|
-| **Linux (x86_64)** | `main` source / `./tools/export.sh linux` (or `v1.0.0-rc.2` tarball) | `231/231` tests (`5149` checks), `ui_smoke` (`39/39`), `ui_rc2_adversarial` (`40/40`), & exported Linux launch passed (`GL Compatibility`) | Clone repo + open in Godot `4.7.2`, or `./tools/export.sh linux` -> `./build/linux/abyssal-sovereign.x86_64` |
-| **Windows (x86_64)** | `abyssal-sovereign-v1.0.0-rc.2-windows-x86_64.zip` | Exported at RC2 — runtime **`NOT_RUN`** on Windows | Extract zip to any folder and launch `abyssal-sovereign.exe` |
-| **Android (ARMv7 / ARM64)** | `abyssal-sovereign-v1.0.0-rc.2-android-debug.apk` | APK exported & leak-free; simulated `480x800`–`2340x1080` passed after UX pass; physical device re-test pending | Enable "Install unknown apps" / sideload debug APK via `adb install abyssal-sovereign-v1.0.0-rc.2-android-debug.apk` |
-| **Web (HTML5 / PWA)** | `abyssal-sovereign-v1.0.0-rc.2-web.zip` | Exported at RC2 — browser & IndexedDB runtime **`NOT_RUN`** | Extract zip and serve over local HTTP (e.g. `python3 -m http.server 8080`), then open `http://localhost:8080/index.html` (avoid `file://`) |
+| **Linux (x86_64)** | [`abyssal-sovereign-v1.0.0-rc.2-linux-x86_64.tar.gz`](https://github.com/sophiashadow/Abyssal-Sovereign/releases/download/v1.0.0-rc.2/abyssal-sovereign-v1.0.0-rc.2-linux-x86_64.tar.gz) | `231/231` tests (`5149` checks), `ui_smoke` (`39/39`), `ui_rc2_adversarial` (`40/40`), & tarball binary smoke passed (`GL Compatibility`) | Extract tarball and run `./abyssal-sovereign.x86_64` (or `./install.sh`) |
+| **Windows (x86_64)** | [`abyssal-sovereign-v1.0.0-rc.2-windows-x86_64.zip`](https://github.com/sophiashadow/Abyssal-Sovereign/releases/download/v1.0.0-rc.2/abyssal-sovereign-v1.0.0-rc.2-windows-x86_64.zip) | Exported — runtime **`NOT_RUN`** on Windows | Extract zip to any folder and launch `abyssal-sovereign.exe` |
+| **Android (ARMv7 / ARM64)** | [`abyssal-sovereign-v1.0.0-rc.2-android-debug.apk`](https://github.com/sophiashadow/Abyssal-Sovereign/releases/download/v1.0.0-rc.2/abyssal-sovereign-v1.0.0-rc.2-android-debug.apk) | APK exported & leak-free; simulated `480x800`–`2340x1080` passed; physical device RC2 re-test pending | Enable "Install unknown apps" / sideload debug APK via `adb install abyssal-sovereign-v1.0.0-rc.2-android-debug.apk` |
+| **Web (HTML5 / PWA)** | [`abyssal-sovereign-v1.0.0-rc.2-web.zip`](https://github.com/sophiashadow/Abyssal-Sovereign/releases/download/v1.0.0-rc.2/abyssal-sovereign-v1.0.0-rc.2-web.zip) | Exported — browser & IndexedDB runtime **`NOT_RUN`** | Extract zip and serve over local HTTP (e.g. `python3 -m http.server 8080`), then open `http://localhost:8080/index.html` (avoid `file://`) |
 
-Full install, uninstall, OS save locations, and upgrade notes live in `docs/INSTALL.md`.
+Full install, uninstall, OS save locations, and upgrade notes live in `docs/INSTALL.md`. *(Contributors wanting to run/modify source can fetch Godot `4.7.2.stable` automatically with `./tools/setup_godot.sh --run`.)*
 
 ---
 

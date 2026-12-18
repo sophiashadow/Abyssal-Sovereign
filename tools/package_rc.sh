@@ -60,6 +60,47 @@ Icon=@ICON@
 Terminal=false
 Categories=Game;RolePlaying;
 EOF
+cat > "$LINUX_DIR/install.sh" <<'EOF'
+#!/usr/bin/env bash
+set -eu
+SRC_DIR="$(cd "$(dirname "$0")" && pwd)"
+INSTALL_DIR="${INSTALL_DIR:-$HOME/.local/opt/abyssal-sovereign}"
+BIN_DIR="${BIN_DIR:-$HOME/.local/bin}"
+DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}"
+APP_DIR="$DATA_DIR/applications"
+ICON_DIR="$DATA_DIR/icons/hicolor/512x512/apps"
+
+mkdir -p "$INSTALL_DIR" "$BIN_DIR" "$APP_DIR" "$ICON_DIR"
+if [ "$SRC_DIR" != "$INSTALL_DIR" ]; then
+  cp -a "$SRC_DIR"/. "$INSTALL_DIR/"
+fi
+chmod +x "$INSTALL_DIR/abyssal-sovereign.x86_64" "$INSTALL_DIR/install.sh" "$INSTALL_DIR/uninstall.sh"
+ln -sf "$INSTALL_DIR/abyssal-sovereign.x86_64" "$BIN_DIR/abyssal-sovereign"
+cp "$INSTALL_DIR/icon_512.png" "$ICON_DIR/abyssal-sovereign.png"
+sed "s|@EXEC@|$INSTALL_DIR/abyssal-sovereign.x86_64|g; s|@ICON@|abyssal-sovereign|g" \
+  "$INSTALL_DIR/abyssal-sovereign.desktop" > "$APP_DIR/abyssal-sovereign.desktop"
+if command -v update-desktop-database >/dev/null 2>&1; then
+  update-desktop-database "$APP_DIR" >/dev/null 2>&1 || true
+fi
+echo "Installed Abyssal Sovereign to $INSTALL_DIR"
+echo "Run: $BIN_DIR/abyssal-sovereign (or launch 'Abyssal Sovereign' from your desktop menu)."
+echo "Uninstall anytime with: $INSTALL_DIR/uninstall.sh"
+EOF
+cat > "$LINUX_DIR/uninstall.sh" <<'EOF'
+#!/usr/bin/env bash
+set -eu
+INSTALL_DIR="${INSTALL_DIR:-$HOME/.local/opt/abyssal-sovereign}"
+BIN_DIR="${BIN_DIR:-$HOME/.local/bin}"
+DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}"
+
+rm -f "$BIN_DIR/abyssal-sovereign" \
+  "$DATA_DIR/applications/abyssal-sovereign.desktop" \
+  "$DATA_DIR/icons/hicolor/512x512/apps/abyssal-sovereign.png"
+rm -rf "$INSTALL_DIR"
+echo "Uninstalled Abyssal Sovereign from $INSTALL_DIR"
+echo "Saves preserved in $DATA_DIR/godot/app_userdata/Abyssal Sovereign/"
+EOF
+chmod +x "$LINUX_DIR/install.sh" "$LINUX_DIR/uninstall.sh"
 copy_docs "$LINUX_DIR"
 tar -C "$STAGE" -czf "$OUT_DIR/$PREFIX-linux-x86_64.tar.gz" "$PREFIX-linux-x86_64"
 

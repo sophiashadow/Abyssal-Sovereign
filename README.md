@@ -4,26 +4,40 @@
 
 Abyssal Sovereign combines classical deterministic dungeon crawling, occult-medieval Gnostic theology, multi-faction contracts, and dual graphical/ASCII presentation — built with Godot `4.7.2` to run **100% offline** with zero accounts, ads, subscriptions, or telemetry.
 
-> **Playtest Build Status (`main` over `v1.0.0-rc.2`):** Builds on `v1.0.0-rc.2` (`build/release/` archives remain the latest cross-platform pre-release snapshots) with the **Quality & Modernization Pass**, full **16-track Google Flow Music (Lyria 4)** liturgical soundtrack integration, and the **Modern Roguelike UX, DCSS/WASD Controls, Universal Hover Explainability & Occult Typography** overhaul (exported locally for Linux; verified with `231/231` tests / `5149` checks). Windows runtime, Web IndexedDB persistence, physical Android RC2+ re-testing, structured external human playtest rounds (`docs/PLAYTEST.md`), and external commissioned artwork (`provisional_m9_asset`) remain open prior to final `v1.0.0`.
+> **Playtest Release Ready (`v1.0.0-rc.2` Pre-Release):** No compiling or Godot install required! Download the prebuilt package below (including the **Quality & Modernization Pass**, **16-track Google Flow Music / Lyria 4** soundtrack, and **Modern Roguelike UX, DCSS/WASD Controls, Universal Hover Explainability & Occult Typography** overhaul; verified with `231/231` tests / `5149` checks). Windows runtime, Web IndexedDB persistence, physical Android RC2 re-testing, structured external human playtest rounds (`docs/PLAYTEST.md`), and external commissioned artwork (`provisional_m9_asset`) remain open prior to final `v1.0.0`.
 
 ---
 
-## Download Builds & Testing from Source
+## Quick Start — Linux (No Build Required)
 
-Check [**GitHub Releases**](https://github.com/sophiashadow/Abyssal-Sovereign/releases) for `v1.0.0-rc.1` / `v1.0.0-rc.2` archives, or run directly from `main` on Linux (`./tools/export.sh linux` or Godot `4.7.2.stable`) to playtest the latest UX, controls, tooltip, typography, and Flow/Lyria soundtrack updates:
+Download the prebuilt Linux `x86_64` tarball (`GL Compatibility`, zero Godot install needed) and run it in one command:
 
-| Platform | Package / Source | Verification Status | Quick Start |
+```sh
+curl -fL https://github.com/sophiashadow/Abyssal-Sovereign/releases/download/v1.0.0-rc.2/abyssal-sovereign-v1.0.0-rc.2-linux-x86_64.tar.gz | tar -xz
+cd abyssal-sovereign-v1.0.0-rc.2-linux-x86_64
+./abyssal-sovereign.x86_64
+```
+
+Optional 1-step desktop menu + CLI install (`~/.local/bin/abyssal-sovereign`): run `./install.sh` inside the extracted folder (and `./uninstall.sh` to remove while keeping saves).
+
+---
+
+## Download Prebuilt Releases (`v1.0.0-rc.2`)
+
+Grab direct files from [**GitHub Releases (`v1.0.0-rc.2`)**](https://github.com/sophiashadow/Abyssal-Sovereign/releases/tag/v1.0.0-rc.2) + [`SHA256SUMS.txt`](https://github.com/sophiashadow/Abyssal-Sovereign/releases/download/v1.0.0-rc.2/SHA256SUMS.txt):
+
+| Platform | Direct Download | Verification Status | Quick Start |
 |---|---|---|---|
-| **Linux (`x86_64`)** | `main` source / `./tools/export.sh linux` (or `v1.0.0-rc.2` tarball) | `231/231` tests (`5149` checks), `ui_smoke` (`39/39`), `ui_rc2_adversarial` (`40/40`), & exported Linux launch passed (`GL Compatibility`) | Clone repo + open in Godot `4.7.2`, or run `./tools/export.sh linux` (`chmod +x abyssal-sovereign.x86_64`) |
-| **Windows (`x86_64`)** | `abyssal-sovereign-v1.0.0-rc.2-windows-x86_64.zip` | Exported at RC2 — Windows runtime **`NOT_RUN`** | Extract zip and launch `abyssal-sovereign.exe` |
-| **Android (`ARMv7`/`ARM64`)** | `abyssal-sovereign-v1.0.0-rc.2-android-debug.apk` | Leak-free RC2 APK exported & debug-signed; simulated `480x800`–`2340x1080` passed after UX pass; physical phone re-test pending | Sideload APK via `adb install` or Android package installer |
-| **Web (`HTML5` / `PWA`)** | `abyssal-sovereign-v1.0.0-rc.2-web.zip` | Exported at RC2 — browser & IndexedDB runtime **`NOT_RUN`** | Extract and serve over HTTP (`python3 -m http.server 8080`), then open `http://localhost:8080/index.html` |
+| **Linux (`x86_64`)** | [`abyssal-sovereign-v1.0.0-rc.2-linux-x86_64.tar.gz`](https://github.com/sophiashadow/Abyssal-Sovereign/releases/download/v1.0.0-rc.2/abyssal-sovereign-v1.0.0-rc.2-linux-x86_64.tar.gz) | `231/231` tests (`5149` checks), `ui_smoke` (`39/39`), `ui_rc2_adversarial` (`40/40`), & tarball binary smoke passed (`GL Compatibility`) | Extract tarball and run `./abyssal-sovereign.x86_64` (or `./install.sh`) |
+| **Windows (`x86_64`)** | [`abyssal-sovereign-v1.0.0-rc.2-windows-x86_64.zip`](https://github.com/sophiashadow/Abyssal-Sovereign/releases/download/v1.0.0-rc.2/abyssal-sovereign-v1.0.0-rc.2-windows-x86_64.zip) | Exported — Windows runtime **`NOT_RUN`** | Extract zip and launch `abyssal-sovereign.exe` |
+| **Android (`ARMv7`/`ARM64`)** | [`abyssal-sovereign-v1.0.0-rc.2-android-debug.apk`](https://github.com/sophiashadow/Abyssal-Sovereign/releases/download/v1.0.0-rc.2/abyssal-sovereign-v1.0.0-rc.2-android-debug.apk) | Leak-free APK exported & debug-signed; simulated `480x800`–`2340x1080` passed; physical phone re-test pending | Sideload APK via `adb install` or Android package installer |
+| **Web (`HTML5` / `PWA`)** | [`abyssal-sovereign-v1.0.0-rc.2-web.zip`](https://github.com/sophiashadow/Abyssal-Sovereign/releases/download/v1.0.0-rc.2/abyssal-sovereign-v1.0.0-rc.2-web.zip) | Exported — browser & IndexedDB runtime **`NOT_RUN`** | Extract and serve over HTTP (`python3 -m http.server 8080`), then open `http://localhost:8080/index.html` |
 
 See [`docs/INSTALL.md`](docs/INSTALL.md) for OS save-directory locations, backup/recovery, upgrades (`v1`–`v12`), and uninstallation.
 
 ---
 
-## What's New (`main` — Post-RC2 Playtest Updates)
+## What's New (`v1.0.0-rc.2`)
 
 - **DCSS & Modern WASD Controls + Live Keycap Buttons:**
   - **Cautious Auto-Fight (`Tab`):** Executes 1 tactical step (melee adjacent threat, fire/throw equipped ranged/projectile, or safely approach) and automatically refuses below `35%` HP, while `entangled`/`bleeding`/impaired, or onto hazards/revealed traps.
@@ -78,11 +92,14 @@ Structured external human playtesting has **not yet been conducted** (following 
 
 ---
 
-## Building, Testing & Packaging from Source (Godot `4.7.2`)
+## Building, Testing & Packaging from Source (Optional — Contributors)
 
-Requires **Godot `4.7.2.stable`** (`GL Compatibility` renderer). All development and test workflows operate completely offline:
+Players do **not** need Godot installed — use the prebuilt releases above. For contributors working from source (Godot `4.7.2.stable`, `GL Compatibility`), a helper script fetches the exact pinned Linux binary into `.tools/godot` automatically:
 
 ```sh
+# Fetch pinned Godot 4.7.2.stable locally into .tools/godot (add --templates for exports, --run to launch)
+./tools/setup_godot.sh --run
+
 # Run the full automated unit, determinism, save-migration, content, audio, asset, UX, & stability suite (231 tests)
 ./tools/test.sh
 

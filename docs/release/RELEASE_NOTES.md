@@ -1,14 +1,16 @@
-# Abyssal Sovereign — Release Notes (`main` over `v1.0.0-rc.2`)
+# Abyssal Sovereign — Release Notes (`v1.0.0-rc.2`)
 
-**Current Baseline:** Post-RC2 Playtest Build on `main` (UX, Controls, Universal Hover Explainability, Occult Typography, & 16-Track Flow/Lyria Soundtrack)  
-**Previous Checkpoints:** `v1.0.0-rc.2` (`431d6df` / `a9e12e2`), `v1.0.0-rc.1` (`483a0d8` Pre-Release)  
+**Pre-Release Tag:** `v1.0.0-rc.2` (includes RC2 Stabilization + Quality & Modernization Pass + 16-Track Flow/Lyria Soundtrack + Modern UI/DCSS Controls/Universal Tooltips/Occult Typography Overhaul)  
+**Previous Checkpoint:** `v1.0.0-rc.1` (`483a0d8` Pre-Release)  
 **Repository:** https://github.com/sophiashadow/Abyssal-Sovereign  
 **Engine:** Godot `4.7.2.stable` (`GL Compatibility`)  
-**Save Compatibility:** `SAVE_VERSION := 12` (automatic migration intact for `v1`–`v12`; RC1/RC2 saves remain compatible)
+**Save Compatibility:** `SAVE_VERSION := 12` (automatic migration intact for `v1`–`v12`; RC1 saves remain compatible)
+
+> **Linux Playtester Quick Start (No Build Required):** Download `abyssal-sovereign-v1.0.0-rc.2-linux-x86_64.tar.gz`, extract, and run `./abyssal-sovereign.x86_64` — or run `./install.sh` inside the extracted folder for one-step desktop menu + `~/.local/bin/abyssal-sovereign` setup (`./uninstall.sh` removes cleanly while preserving saves).
 
 ---
 
-## Post-RC2 Playtest Updates (`main`)
+## Highlights Included Since `v1.0.0-rc.1`
 
 ### 1. Modern Roguelike UI, DCSS/WASD Controls, Universal Explainability & Occult Typography
 - **Occult-Medieval Bundled Typography (`assets/fonts/`, `UiTheme`):** Bundled SIL OFL 1.1 variable fonts — **Cinzel** (display titles, headers, narrative banners), **Alegreya** + **Alegreya Italic** (UI copy, lore, tooltips), and **JetBrains Mono** (tabular stats, keycaps, Classic Glyph mode) — with full Unicode fallbacks.
@@ -30,14 +32,14 @@
 ### 3. Quality & Modernization Pass (`3e0028a`)
 - Extracted centralized `UiTheme`, procedural rotating astrolabe `TitleBackdrop` (respecting `reduced_motion`), directional melee slash & critical VFX (`VfxLayer`), desktop wall-to-floor shadows & hover reticle (`MapView`), tabbed Codex (`Overview | Foes | Places | Armory | Runs`) and Settings (`All | Display | Access | Motion | Audio | Play`), and atomic `.tmp`-then-rename settings writes.
 
-### Verification Status (`main`)
+### Verification Status (`v1.0.0-rc.2`)
 - **`./tools/test.sh`:** **`231/231` tests passed (`5149` checks)** including `test_ux_overhaul` (`5/5`, `77` checks) and `test_modernization` (`5/5`, `34` checks).
 - **UI & Adversarial Bounds:** `tools/ui_smoke.gd` (`39 steps, 0 failures` across `1280x720`, `2340x1080`, `720x1280`) and `tools/ui_rc2_adversarial.gd` (`40 steps, 0 failures` across `1280x720`, `720x1280`, `480x800`).
-- **Linux Export:** Refreshed `./tools/export.sh linux` binary (`abyssal-sovereign.x86_64`) passes `--audio-driver Dummy --quit-after 30` with exit `0`.
+- **Prebuilt Packages & Linux Smoke:** All 4 `v1.0.0-rc.2` packages built via `./tools/package_rc.sh v1.0.0-rc.2`, checked against zero-leak & `SHA256SUMS.txt` verification, and the extracted Linux tarball binary (`abyssal-sovereign.x86_64`) passed `--audio-driver Dummy --quit-after 30` with exit `0`.
 
 ---
 
-## What's Fixed & Improved in `v1.0.0-rc.2`
+## RC2 Audio, Mobile & Stability Fixes (Included)
 
 ### 1. Movement-Control Permanence & Android Orientation Reliability (`RC2-P0-1`, `RC2-P1-5`, `RC2-P1-7`)
 - **Viewport-Locked Movement & Touch Dock:** Portrait `Stats ▾` now opens as a floating overlay panel below the top vital bar instead of displacing the map or bottom D-pad; Landscape touch places secondary HUD/actions inside a `ScrollContainer` above a permanently pinned 3×3 D-pad.
@@ -63,5 +65,5 @@
 ## Remaining Human & Hardware Verification Gates
 
 1. **Human Playtesting (`docs/PLAYTEST.md`):** Needed to validate updated desktop DCSS/WASD controls, keycap legibility, hover explainability, mobile touch ergonomics, Flow/Lyria soundtrack atmosphere, Initiate–Sovereign difficulty pacing, Depth 2 Vault Enumerator pressure, and Occultist/Ophite Binder early starts.
-2. **Physical Device Runtimes (`NOT_RUN`):** Linux desktop binary and simulated `480x800` / `540x1200` / `720x1280` / `1024x600` / `1280x720` / `1600x720` / `2340x1080` viewports passed; physical Android hardware rotation/cutouts/background-suspend, Windows runtime, Web IndexedDB persistence, and fresh multi-platform RC package archives post-UX overhaul remain `NOT_RUN`.
+2. **Physical Device Runtimes (`NOT_RUN`):** Linux desktop binary (extracted tarball smoke) and simulated `480x800` / `540x1200` / `720x1280` / `1024x600` / `1280x720` / `1600x720` / `2340x1080` viewports passed; physical Android hardware rotation/cutouts/background-suspend, Windows runtime, and Web IndexedDB persistence remain `NOT_RUN`.
 3. **Final `v1.0.0` External Gates:** External owner Android release keystore signing, optional future VENEFICA LUX live/studio stem swap, commissioned art backlog (`docs/ASSET_BACKLOG.md`), and `docs/OWNER_CANON_LEDGER.md` review.

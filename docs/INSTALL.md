@@ -7,27 +7,17 @@ Abyssal Sovereign runs **100% offline** with zero external network requests, zer
 
 ## 1. Platform Installation & Launch
 
-### Linux (`x86_64` Portable Tarball)
-1. Verify checksums against `SHA256SUMS.txt`:
+### Linux (`x86_64` Portable Tarball — No Build Required)
+1. Download `abyssal-sovereign-v1.0.0-rc.2-linux-x86_64.tar.gz` (and optionally `SHA256SUMS.txt` to verify with `sha256sum -c SHA256SUMS.txt --ignore-missing`).
+2. Extract and run directly, or run `./install.sh` for a one-step desktop entry + `~/.local/bin/abyssal-sovereign` symlink:
    ```sh
-   sha256sum -c SHA256SUMS.txt --ignore-missing
+   tar -xzf abyssal-sovereign-v1.0.0-rc.2-linux-x86_64.tar.gz
+   cd abyssal-sovereign-v1.0.0-rc.2-linux-x86_64
+   ./abyssal-sovereign.x86_64    # run immediately in portable mode
+   # OR:
+   ./install.sh                  # installs to ~/.local/opt/abyssal-sovereign + desktop menu + ~/.local/bin
    ```
-2. Extract `abyssal-sovereign-v1.0.0-rc.2-linux-x86_64.tar.gz` into your preferred directory (e.g. `~/.local/opt/abyssal-sovereign`):
-   ```sh
-   mkdir -p ~/.local/opt/abyssal-sovereign
-   tar -xzf abyssal-sovereign-v1.0.0-rc.2-linux-x86_64.tar.gz -C ~/.local/opt/abyssal-sovereign
-   cd ~/.local/opt/abyssal-sovereign
-   chmod +x abyssal-sovereign.x86_64
-   ./abyssal-sovereign.x86_64
-   ```
-3. **Optional Desktop Integration:**
-   Copy the bundled `abyssal-sovereign.desktop` and `icon_512.png` to your XDG desktop directories, updating `Exec=` and `Icon=` to match your chosen install folder:
-   ```sh
-   mkdir -p ~/.local/share/applications ~/.local/share/icons/hicolor/512x512/apps
-   cp icon_512.png ~/.local/share/icons/hicolor/512x512/apps/abyssal-sovereign.png
-   sed "s|@EXEC@|$PWD/abyssal-sovereign.x86_64|g; s|@ICON@|abyssal-sovereign|g" abyssal-sovereign.desktop > ~/.local/share/applications/abyssal-sovereign.desktop
-   ```
-4. **Uninstall:** Delete the extracted install folder (and `~/.local/share/applications/abyssal-sovereign.desktop` + `abyssal-sovereign.png` if installed). Your saves remain safely in `~/.local/share/godot/app_userdata/Abyssal Sovereign/` unless you explicitly remove them.
+3. **Uninstall:** If you ran `./install.sh`, run `~/.local/opt/abyssal-sovereign/uninstall.sh` (or `./uninstall.sh` from the extracted folder); otherwise just delete the extracted directory. Your saves remain safely in `~/.local/share/godot/app_userdata/Abyssal Sovereign/` unless you explicitly remove them.
 
 ### Windows (`x86_64` Portable Zip)
 > Note: Windows binary export succeeded on Linux, but **runtime execution on Windows has not yet been tested (`NOT_RUN`)**.
