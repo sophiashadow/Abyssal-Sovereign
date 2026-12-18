@@ -153,11 +153,13 @@ func set_mask_seized_turns(n: int) -> void:
 		flags["mask_seized_turns"] = n
 
 
-func _mod_sum(stat_name: String) -> int:
+func _mod_sum(stat_name: String, excluded_slots: Array = []) -> int:
 	if equipment.is_empty() and statuses.is_empty() and talents.is_empty() and not has_trait("mask_stances"):
 		return 0
 	var total := 0
 	for slot in SLOTS:
+		if slot in excluded_slots:
+			continue
 		var it := equipped(slot)
 		if it != null:
 			total += it.total_mod(db, stat_name)
@@ -181,6 +183,16 @@ func _mod_sum(stat_name: String) -> int:
 	return total
 
 
+## Sums mods from non-weapon sources (armor, amulet, sets, statuses, masks, talents),
+## excluding both "weapon" and "ranged" slots so weapon-specific mods are not leaked or double-counted.
+func non_weapon_mod_sum(stat_name: String) -> int:
+	return _mod_sum(stat_name, ["weapon", "ranged"])
+
+
+func ranged_crit_stat() -> int:
+	return 5 + int(base.get("crit", 0)) + maxi(0, stat("agility")) * 2 + _mod_sum("crit", ["weapon"])
+
+
 func _item_field(slot: String, field: String) -> int:
 	var it := equipped(slot)
 	return int(it.def(db).get(field, 0)) if it != null else 0
@@ -194,7 +206,7 @@ func stat(stat_name: String) -> int:
 			var might_hp := maxi(0, stat("might")) * 2 if is_player else 0
 			return maxi(1, int(base.get("max_hp", 1)) + might_hp + _mod_sum("max_hp"))
 		"accuracy":
-			return int(base.get("accuracy", 0)) + stat("agility") + _item_field("weapon", "accuracy") + _mod_sum("accuracy")
+			return int(base.get("accuracy", 0)) + stat("agility") + _item_field("weapon", "accuracy") + _mod_sum("accuracy", ["ranged"])
 		"evasion":
 			return int(base.get("evasion", 0)) + stat("agility") + _item_field("armor", "evasion") + _mod_sum("evasion")
 		"defense":
@@ -206,9 +218,9 @@ func stat(stat_name: String) -> int:
 				d += 1
 			return maxi(0, d)
 		"damage_bonus":
-			return stat("might") + _mod_sum("damage") + int(base.get("bonus_damage", 0))
+			return stat("might") + _mod_sum("damage", ["ranged"]) + int(base.get("bonus_damage", 0))
 		"crit":
-			return 5 + int(base.get("crit", 0)) + maxi(0, stat("agility")) * 2 + _item_field("weapon", "crit") + _mod_sum("crit")
+			return 5 + int(base.get("crit", 0)) + maxi(0, stat("agility")) * 2 + _item_field("weapon", "crit") + _mod_sum("crit", ["ranged"])
 		"speed":
 			return maxi(25, int(base.get("speed", 100)) + _mod_sum("speed"))
 		"sight":

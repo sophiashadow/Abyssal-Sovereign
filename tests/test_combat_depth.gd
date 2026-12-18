@@ -172,3 +172,89 @@ func test_enemy_specials_elites_and_bosses() -> void:
 	ok(inq.is_elite and inq.name.begins_with("Ironbound"), "elite mutation applied")
 	wt._kill_monster(inq)
 	ok(wt.current_floor().items.size() > items_before, "killing elite drops floor loot")
+
+
+func test_slot_scoped_combat_and_ranged_talents() -> void:
+	var w := TestHelpers.ascii_world([
+		"###########",
+		"#@......g.#",
+		"###########",
+	], {"g": "ghoul"}, "human", "tithe_marksman")
+	var g := TestHelpers.monster(w, "ghoul")
+	g.awake = true
+	var bow := w.player.equipped("ranged")
+	ok(bow != null, "tithe_marksman starts with ranged weapon")
+	var acc_base := w.player.stat("accuracy")
+	var dmg_base := w.player.stat("damage_bonus")
+	var rcrit_base := w.player.ranged_crit_stat()
+	bow.buc = "blessed"
+	bow.mods["accuracy"] = 3
+	bow.mods["damage"] = 4
+	eq(w.player.stat("accuracy"), acc_base, "ranged mods/BUC do not leak into melee accuracy")
+	eq(w.player.stat("damage_bonus"), dmg_base, "ranged mods/BUC do not leak into melee damage_bonus")
+
+	var stiletto := w._new_item("stiletto")
+	stiletto.mods["accuracy"] = 5
+	stiletto.mods["damage"] = 5
+	w.player.equipment["weapon"] = stiletto
+	eq(w.player.ranged_crit_stat(), rcrit_base, "melee weapon crit does not leak into ranged_crit_stat")
+	var r_hit_with_stiletto := Combat.ranged_hit_chance(w.player, g, 3, 0, "physical")
+	w.player.equipment.erase("weapon")
+	var r_hit_without := Combat.ranged_hit_chance(w.player, g, 3, 0, "physical")
+	eq(r_hit_with_stiletto, r_hit_without, "melee weapon accuracy does not leak into ranged_hit_chance")
+
+	# Non-weapon accuracy/damage mods apply to ranged combat without double-counting agility/might.
+	g.base["evasion"] = 10
+	var r_hit_mid := Combat.ranged_hit_chance(w.player, g, 3, 0, "physical")
+	w.player.talents["sinew_draw"] = 1
+	eq(Combat.ranged_hit_chance(w.player, g, 3, 0, "physical"), r_hit_mid + 10, "sinew_draw +2 acc adds +10% ranged hit")
+	w.player.talents["keen_feather"] = 2
+	var flat_bow := w._new_item(bow.template_id)
+	w.player.equipment["ranged"] = flat_bow
+	w.player.base["crit"] = -1000
+	w.player.base["accuracy"] = 50
+	g.base["defense"] = 0
+	var r_res := Combat.resolve_ranged(w.player, g, 2, "1", 0, 0, "physical", Rng.new(11), 0)
+	ok(r_res["hit"], "ranged hit lands")
+	# 1 + agi/2 + keen_feather(2) - defense(0)
+	var expected_r := 1 + maxi(0, w.player.stat("agility") / 2) + 2
+	eq(int(r_res["damage"]), expected_r, "keen_feather +2 damage applies to resolve_ranged")
+
+	# steady_aim does not pierce melee defense.
+	w.player.traits.append("steady_aim")
+	w.player.talents.erase("keen_feather")
+	w.player.base["damage"] = "3"
+	w.player.base["might"] = 0
+	w.player.equipment.clear()
+	g.base["defense"] = 2
+	var m_res := Combat.resolve(w.player, g, Rng.new(3))
+	if m_res["hit"]:
+		eq(int(m_res["damage"]), 1, "steady_aim does not pierce melee defense (3 - 2 = 1)")
+
+	# Ranged active talents: steady_aim extends range to 7, piercing_bolt ignores defense & keeps resist, execution_bolt auto-hits.
+	w.player.equipment["ranged"] = bow
+	w.player.base["crit"] = 0
+	w.player.base["accuracy"] = 30
+	w.player.resource = 20
+	w.player_learn_talent("piercing_bolt")
+	w.player.pos = Vector2i(1, 1)
+	g.pos = Vector2i(8, 1) # distance 7 (base 6 + steady_aim 1)
+	g.hp = 60
+	g.base["defense"] = 10
+	g.base["evasion"] = 0
+	g.resists["fire"] = 50
+	bow.bonus_damage_type = "fire"
+	bow.bonus_status = "burning"
+	w.rng = Rng.new(42)
+	ok(w.player_use_talent("piercing_bolt", g.pos), "steady_aim allows piercing_bolt at range 7")
+	ok(g.hp < 60, "piercing_bolt dealt damage ignoring 10 defense")
+	ok(g.has_status("sundered") and g.has_status("burning"), "piercing_bolt applied sundered and bow bonus_status burning")
+
+	w.player.cooldowns.clear()
+	w.player.resource = 20
+	w.player.talents["execution_bolt"] = 1
+	g.pos = Vector2i(4, 1)
+	g.base["evasion"] = 100
+	var hp_before_exec := g.hp
+	ok(w.player_use_talent("execution_bolt", g.pos), "execution_bolt fires at high-evasion foe")
+	ok(g.hp < hp_before_exec, "execution_bolt auto-hit and dealt damage")

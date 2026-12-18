@@ -836,14 +836,14 @@ func player_fire(target_pos: Vector2i = Vector2i(-1, -1)) -> bool:
 		telemetry.on_action(self, "ranged")
 	var dtype := w.effective_damage_type(db)
 	var res := Combat.resolve_ranged(player, foe, Grid.chebyshev(player.pos, foe.pos),
-		String(d["damage"]), int(d.get("accuracy", 0)) + w.total_mod(db, "accuracy"), int(d.get("crit", 0)), dtype, rng)
+		String(d["damage"]), int(d.get("accuracy", 0)) + w.total_mod(db, "accuracy"), int(d.get("crit", 0)), dtype, rng, w.total_mod(db, "damage"))
 	foe.awake = true
 	_remember_player(foe)
 	if not res["hit"]:
 		_emit_event("ranged_shot", {"from": player.pos, "to": foe.pos, "hit": false, "dmg_type": dtype})
 		log_msg("Your shot misses the %s." % foe.name, "combat")
 		return _finish_player_action(COST_ATTACK)
-	var dmg := 0 if int(res["damage"]) == 0 else maxi(1, int(res["damage"]) + w.total_mod(db, "damage"))
+	var dmg := int(res["damage"])
 	_emit_event("ranged_shot", {"from": player.pos, "to": foe.pos, "hit": true, "dmg_type": dtype, "amount": dmg})
 	var note := _combat_note(res)
 	log_msg("You shoot the %s for %d%s." % [foe.name, dmg, note], "combat")
@@ -1551,7 +1551,10 @@ func player_use_talent(tid: String, target_pos: Vector2i = Vector2i(-1, -1)) -> 
 	if player.resource < cost:
 		log_msg("Not enough %s for %s." % [player.resource_label().to_lower(), td["name"]], "danger")
 		return false
+	var eff_name := String(td.get("effect", tid))
 	var rng_max := int(td.get("range", 0))
+	if rng_max > 0 and player.has_trait("steady_aim") and eff_name in ["piercing_bolt", "barbed_quarrel", "beacon_shot", "execution_bolt", "twin_quarrel", "crippling_shot"]:
+		rng_max += 1
 	var targeting := String(td.get("targeting", "enemy" if rng_max > 0 else "self"))
 	var target: Actor = null
 	if targeting == "enemy" and rng_max > 0:
@@ -1566,14 +1569,13 @@ func player_use_talent(tid: String, target_pos: Vector2i = Vector2i(-1, -1)) -> 
 	_tel("talent_used", tid)
 	if telemetry != null:
 		telemetry.on_action(self, "talent")
-	var action_cost := _run_talent_effect(String(td.get("effect", tid)), td, target, target_pos)
+	var action_cost := _run_talent_effect(eff_name, td, target, target_pos)
 	if action_cost < 0:
 		return false
 	player.resource -= cost
 	var max_cd := int(td.get("cooldown", 0))
 	if max_cd > 0:
 		player.cooldowns[tid] = max_cd
-	var eff_name := String(td.get("effect", tid))
 	if player.has_trait("chain_binder") and eff_name in ["hex_sigil", "chain_shackle", "unmake_record", "crippling_shot", "warden_challenge", "alchemical_bomb", "frost_tincture", "pinning_volley", "sunder_strike"]:
 		subjugation = maxi(0, subjugation - 1)
 	return _finish_player_action(action_cost)
@@ -1777,7 +1779,7 @@ func _run_talent_effect(eff: String, td: Dictionary, target: Actor, target_pos: 
 			update_fov()
 			return COST_ATTACK
 		"crippling_shot":
-			var max_r := int(td.get("range", 6))
+			var max_r := int(td.get("range", 6)) + (1 if player.has_trait("steady_aim") else 0)
 			var tr := projectile_trace(player.pos, target.pos, max_r)
 			var hit_foe: Actor = tr["hit_actor"]
 			if tr["blocked"] and hit_foe == null:
@@ -1787,11 +1789,12 @@ func _run_talent_effect(eff: String, td: Dictionary, target: Actor, target_pos: 
 			var w := player.equipped("ranged")
 			var wd := w.def(db) if w != null else {}
 			var dice := String(wd.get("damage", "1d6"))
-			var acc := int(wd.get("accuracy", 2)) + 2
+			var acc := int(wd.get("accuracy", 2)) + 2 + (w.total_mod(db, "accuracy") if w != null else 0)
+			var item_dmg := w.total_mod(db, "damage") if w != null else 0
 			var crit_b := int(wd.get("crit", 5))
-			var s_dtype := String(wd.get("damage_type", "physical"))
+			var s_dtype := w.effective_damage_type(db) if w != null else "physical"
 			var was_awake := foe.awake
-			var res := Combat.resolve_ranged(player, foe, Grid.chebyshev(player.pos, foe.pos), dice, acc, crit_b, s_dtype, rng)
+			var res := Combat.resolve_ranged(player, foe, Grid.chebyshev(player.pos, foe.pos), dice, acc, crit_b, s_dtype, rng, item_dmg)
 			foe.awake = true
 			_remember_player(foe)
 			if not res["hit"]:
@@ -1802,8 +1805,9 @@ func _run_talent_effect(eff: String, td: Dictionary, target: Actor, target_pos: 
 			apply_damage(foe, dmg, player.name, s_dtype)
 			if foe.is_alive():
 				apply_status(foe, "chilled" if was_awake else "pinned")
-				if not wd.is_empty() and wd.has("status") and foe.is_alive():
-					apply_status(foe, String(wd["status"]))
+				var w_st := w.effective_status(db) if w != null else ""
+				if w_st != "" and foe.is_alive():
+					apply_status(foe, w_st)
 			return COST_ATTACK
 		"arterial_cut":
 			_attack(player, target)
@@ -1916,19 +1920,19 @@ func _run_talent_effect(eff: String, td: Dictionary, target: Actor, target_pos: 
 			var w := player.equipped("ranged")
 			var wd := w.def(db) if w != null else {}
 			var dice := String(wd.get("damage", "1d6"))
-			var acc := int(wd.get("accuracy", 1)) + 2
+			var acc := int(wd.get("accuracy", 1)) + 2 + (w.total_mod(db, "accuracy") if w != null else 0)
+			var item_dmg := w.total_mod(db, "damage") if w != null else 0
 			var crit_b := int(wd.get("crit", 5)) + (100 if eff == "execution_bolt" else 0)
-			var s_dtype := dtype if eff == "beacon_shot" else String(wd.get("damage_type", "physical"))
-			var res := Combat.resolve_ranged(player, foe, Grid.chebyshev(player.pos, foe.pos), dice, acc, crit_b, s_dtype, rng)
+			var s_dtype := dtype if eff == "beacon_shot" else (w.effective_damage_type(db) if w != null else "physical")
+			var pierce_b := foe.stat("defense") if eff == "piercing_bolt" else 0
+			var res := Combat.resolve_ranged(player, foe, Grid.chebyshev(player.pos, foe.pos), dice, acc, crit_b, s_dtype, rng, item_dmg, pierce_b, eff == "execution_bolt")
 			foe.awake = true
 			_remember_player(foe)
 			if not res["hit"]:
 				log_msg("%s misses the %s." % [td["name"], foe.name], "combat")
 				return COST_ATTACK
 			var dmg := int(res["damage"])
-			if eff == "piercing_bolt":
-				dmg = maxi(dmg, Dice.roll(dice, rng) + maxi(0, player.stat("agility") / 2))
-			elif eff == "barbed_quarrel":
+			if eff == "barbed_quarrel":
 				dmg += 2
 			elif eff == "execution_bolt" and (foe.has_status("bleeding") or foe.has_status("sundered") or foe.has_status("chilled")):
 				dmg += 4
@@ -1938,22 +1942,30 @@ func _run_talent_effect(eff: String, td: Dictionary, target: Actor, target_pos: 
 				var st_map := {"piercing_bolt": "sundered", "barbed_quarrel": "bleeding", "beacon_shot": "exposure"}
 				if st_map.has(eff):
 					apply_status(foe, String(st_map[eff]))
+				var w_st := w.effective_status(db) if w != null else ""
+				if w_st != "" and foe.is_alive():
+					apply_status(foe, w_st)
 			return COST_ATTACK
 		"twin_quarrel":
 			var w := player.equipped("ranged")
 			var wd := w.def(db) if w != null else {}
 			var dice := String(wd.get("damage", "1d6"))
-			var s_dtype := String(wd.get("damage_type", "physical"))
+			var acc := int(wd.get("accuracy", 1)) + (w.total_mod(db, "accuracy") if w != null else 0)
+			var item_dmg := w.total_mod(db, "damage") if w != null else 0
+			var s_dtype := w.effective_damage_type(db) if w != null else "physical"
+			var w_st := w.effective_status(db) if w != null else ""
 			for _shot in 2:
 				if not target.is_alive():
 					break
-				var res := Combat.resolve_ranged(player, target, Grid.chebyshev(player.pos, target.pos), dice, int(wd.get("accuracy", 1)), int(wd.get("crit", 0)), s_dtype, rng)
+				var res := Combat.resolve_ranged(player, target, Grid.chebyshev(player.pos, target.pos), dice, acc, int(wd.get("crit", 0)), s_dtype, rng, item_dmg)
 				target.awake = true
 				_remember_player(target)
 				if res["hit"]:
 					var dmg := int(res["damage"])
-					log_msg("Twin Quarrel hits the %s for %d." % [target.name, dmg], "combat")
+					log_msg("Twin Quarrel hits the %s for %d%s." % [target.name, dmg, _combat_note(res)], "combat")
 					apply_damage(target, dmg, player.name, s_dtype)
+					if w_st != "" and target.is_alive():
+						apply_status(target, w_st)
 				else:
 					log_msg("Twin Quarrel misses the %s." % target.name, "combat")
 			return COST_ATTACK

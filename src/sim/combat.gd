@@ -19,7 +19,7 @@ static func hit_chance(attacker: Actor, defender: Actor) -> int:
 
 static func ranged_hit_chance(attacker: Actor, defender: Actor, dist: int, item_acc: int, dmg_type: String) -> int:
 	var attr := attacker.stat("will") if dmg_type != "physical" else attacker.stat("agility")
-	var acc := int(attacker.base.get("accuracy", 0)) + attr + item_acc - maxi(0, dist - 3)
+	var acc := int(attacker.base.get("accuracy", 0)) + attr + attacker.non_weapon_mod_sum("accuracy") + item_acc - maxi(0, dist - 3)
 	if attacker.has_trait("steady_aim"):
 		acc += 2
 	var pct := BASE_HIT + HIT_PER_POINT * (acc - defender.stat("evasion"))
@@ -69,7 +69,7 @@ static func resolve(attacker: Actor, defender: Actor, rng: Rng) -> Dictionary:
 		raw += 2 * wb_rank
 	if dtype == "fire" and attacker.has_trait("cinder_born"):
 		raw += 1
-	var pierce := (1 if attacker.has_trait("infernal_blood") else 0) + (1 if attacker.has_trait("steady_aim") else 0)
+	var pierce := 1 if attacker.has_trait("infernal_blood") else 0
 	var mit := mitigate(raw, defender, dtype, pierce)
 	result["damage"] = int(mit["damage"])
 	result["resist"] = int(mit["resist"])
@@ -77,14 +77,15 @@ static func resolve(attacker: Actor, defender: Actor, rng: Rng) -> Dictionary:
 
 
 static func resolve_ranged(attacker: Actor, defender: Actor, dist: int, dice: String,
-		item_acc: int, item_crit: int, dmg_type: String, rng: Rng) -> Dictionary:
+		item_acc: int, item_crit: int, dmg_type: String, rng: Rng,
+		item_dmg: int = 0, pierce_bonus: int = 0, always_hit: bool = false) -> Dictionary:
 	var result := {"hit": false, "crit": false, "damage": 0, "type": dmg_type, "resist": 0, "sneak": false}
 	var sneak := attacker.has_trait("sneak_attack") and not defender.is_player and not defender.awake and dist <= 4
 	result["sneak"] = sneak
-	if not sneak and rng.d100() > ranged_hit_chance(attacker, defender, dist, item_acc, dmg_type):
+	if not sneak and not always_hit and rng.d100() > ranged_hit_chance(attacker, defender, dist, item_acc, dmg_type):
 		return result
 	result["hit"] = true
-	var crit_pct := attacker.stat("crit") + item_crit + (50 if sneak else 0)
+	var crit_pct := attacker.ranged_crit_stat() + item_crit + (50 if sneak else 0)
 	var exec_rank := attacker.talent_rank("executioners_vow")
 	if exec_rank > 0 and defender.hp * 2 < defender.stat("max_hp"):
 		crit_pct += 5 * exec_rank
@@ -93,7 +94,7 @@ static func resolve_ranged(attacker: Actor, defender: Actor, dist: int, dice: St
 	var raw := Dice.roll(dice, rng)
 	if crit:
 		raw += Dice.roll(dice, rng)
-	raw += maxi(0, attacker.stat("will")) if dmg_type != "physical" else maxi(0, attacker.stat("agility") / 2)
+	raw += (maxi(0, attacker.stat("will")) if dmg_type != "physical" else maxi(0, attacker.stat("agility") / 2)) + attacker.non_weapon_mod_sum("damage") + item_dmg
 	if sneak:
 		raw += 2 * attacker.talent_rank("unseen_edge")
 	if exec_rank > 0 and defender.hp * 2 < defender.stat("max_hp"):
@@ -103,7 +104,7 @@ static func resolve_ranged(attacker: Actor, defender: Actor, dist: int, dice: St
 		raw += 2 * wb_rank
 	if dmg_type == "fire" and attacker.has_trait("cinder_born"):
 		raw += 1
-	var pierce := (1 if attacker.has_trait("infernal_blood") else 0) + (1 if attacker.has_trait("steady_aim") else 0)
+	var pierce := (1 if attacker.has_trait("infernal_blood") else 0) + (1 if attacker.has_trait("steady_aim") else 0) + pierce_bonus
 	var mit := mitigate(raw, defender, dmg_type, pierce)
 	result["damage"] = int(mit["damage"])
 	result["resist"] = int(mit["resist"])
