@@ -64,7 +64,7 @@ The candidate metaphysics tracked during M1 have been implemented in M2–M5.5 (
 ## Open candidate questions (not settled without owner decision)
 
 - Whether the Architect knows anything is above it (the Serpent's account vs. Wisdom's account vs. the Unsaid) remains explicitly ambiguous in play.
-- Proposed M6 expansions (branches, monster archetypes, new origins/callings, PR #300 people/factions/threads) remain tagged **Proposed** pending owner canon review.
+- Proposed M6 expansions (branches, monster archetypes, new origins/callings, PR #300 people/factions/threads) remained tagged **Proposed** pending owner canon review until the owner canon sign-off of 2026-12-18 (see **Owner decisions**).
 
 ## Owner decisions
 
@@ -73,6 +73,20 @@ Resolved (2026-11-26):
 1. **An "apotheosis" victory:** Owner confirmed Apotheosis can be a win. Follows the shape of EXODUS's "By Decree" and rulebook §10.4 ("a smaller Rex Mundi wearing your face")—a hollow victory rather than a triumphant ascension.
 2. **The Unwritten Door:** Owner confirmed it is canon.
 3. **Origins (species) and callings (classes):** Owner confirmed they are canon.
+
+Resolved (2026-12-18), owner canon sign-off of the remaining review items in `docs/OWNER_CANON_LEDGER.md` Section 2. Each was previously tagged `Proposed`, `Provisional` or `Canon-derived` as noted:
+
+4. **M6.3 Origins (5)** and **M6.3 Callings (5):** owner-signed `Canon` (previously `Proposed`).
+5. **M6.1 Regional Sub-Floors (21):** owner-signed `Canon`; underground placement beneath the PR #300 districts confirmed (previously `Canon-derived` / `Proposed`).
+6. **M6.2 Named Bosses & Bestiary** (15 bosses / 76 archetypes): owner-signed `Canon` (previously `Proposed`).
+7. **M6.4 Relics & Unique Artifacts** (10 relics / 22 artifacts): owner-signed `Canon`; PR #300 relic bindings confirmed (previously `Proposed`).
+8. **M6.5 People & Institutions** (18 NPCs / 8 factions): owner-signed `Canon` (previously `Proposed`).
+9. **M6.6 World Threads (24):** owner-signed `Canon` (previously `Proposed`).
+10. **M7.8 Descent Profiles** (`Initiate`, `Exile`, `Adversary`, `Sovereign`): profile names owner-signed `Canon` (previously `Provisional`). Numerical tuning remains open to human playtest.
+11. **M8.9 Presentation Frames (12):** owner-signed `Canon`; banner prose and ambiguity preservation confirmed (previously `Canon-derived`).
+12. **M8.8 Soundtrack Contexts (16 titles):** `approved_flow_lyria` stems and titles owner-signed `Canon`. An optional future VENEFICA LUX studio stem swap remains at the owner's discretion.
+
+This sign-off records these elements as `Canon` for Abyssal Sovereign by owner decision, in the same way as the 2026-11-26 decisions above. It does not settle the deliberate ambiguities listed above, and the Excluded material stays excluded. Elements not in the ledger's Section 2 (for example the M6.7 room archetypes and emergent sites, and earlier `Proposed (in game)` mechanics) keep their existing tags.
 
 ## Excluded
 
@@ -150,4 +164,4 @@ Surface locations from FALSE LIGHT PR #300 (`BREADTH_PASS.md`) inform undergroun
 ## M6.9 Portable Worldbuilding Manifest
 
 - Exported structured setting manifest at `content/lore/world_manifest.json` (`schema_version: 1`, documented in `docs/WORLD_MANIFEST.md`), separating shared canon/derived/proposed FALSE LIGHT worldbuilding (`cosmology`, `28` places, `8` institutions, `18` people, `16` relics, `24` threads, and typed `relationships`) from Abyssal Sovereign mechanics (`game_ref`).
-- Proposed additions—including PR #300 people/places/institutions—remain tagged `proposed` inside the manifest and are never promoted to shared canon automatically.
+- Proposed additions—including PR #300 people/places/institutions—were tagged `proposed` inside the manifest and are never promoted to shared canon automatically. After the owner canon sign-off of 2026-12-18, the manifest's places, institutions, people, relics and threads formerly tagged `proposed` are tagged `canon`; relationship edges keep their original tags, and `proposed` remains a valid provenance level for future content.

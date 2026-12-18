@@ -67,7 +67,7 @@ func manifest_contexts() -> Dictionary:
 
 ## Web only: browsers start the AudioContext suspended until a user
 ## gesture, and streams begun before that unlock can stay silent even
-## though Godot reports them playing. On the first click/keypress,
+## though Godot reports them playing. On the first click, keypress or touch,
 ## restart the active music/ambience decks so they actually sound.
 func _input(event: InputEvent) -> void:
 	if _web_unlocked or not OS.has_feature("web"):
@@ -77,6 +77,8 @@ func _input(event: InputEvent) -> void:
 		gesture = (event as InputEventMouseButton).pressed
 	elif event is InputEventKey:
 		gesture = (event as InputEventKey).pressed
+	elif event is InputEventScreenTouch:
+		gesture = (event as InputEventScreenTouch).pressed
 	if not gesture:
 		return
 	_web_unlocked = true

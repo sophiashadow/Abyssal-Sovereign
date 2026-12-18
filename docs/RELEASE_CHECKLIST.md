@@ -1,4 +1,6 @@
-# Abyssal Sovereign (`v1.0.0-rc.2`) — Release Candidate Checklist
+# Abyssal Sovereign (`v1.0.0-rc.3`, `main` after `rc.3`) — Release Candidate Checklist
+
+**Current state (2026-12-18):** `v1.0.0-rc.3` is the latest published GitHub Pre-Release, with Linux, Windows, Web and Android debug packages plus `SHA256SUMS.txt`. `main` has 14 commits after the `v1.0.0-rc.3` tag (Dungeon Map, sim-audit parity fixes, difficulty pass, UX clarity / web-audio pass), and GitHub Pages serves `main`. The open gates in section 2 still apply to current `main`.
 
 ## 1. Automated Engineering & Stabilization Gates (Verified on `main`)
 
@@ -30,9 +32,11 @@
 
 - [ ] **Human Playtest Execution (`docs/PLAYTEST.md`):** Collect external human feedback across accessibility modes, touch portrait/landscape, desktop keyboard/mouse, difficulty profiles (Initiate–Sovereign), Depth 2 Vault Enumerator pressure, and Occultist/Ophite Binder early frailty.
 - [ ] **Windows Runtime Verification (`NOT_RUN`):** Execute `abyssal-sovereign.exe` on physical Windows `x86_64`, verifying GL Compatibility rendering, audio buses, and `%APPDATA%` save persistence/recovery.
-- [ ] **Web Browser & PWA Verification (`NOT_RUN`):** Serve `abyssal-sovereign-v1.0.0-rc.2-web.zip` over HTTP/HTTPS, verify Chromium/Firefox WebGL2 playback, touch emulation, and IndexedDB save persistence across reloads.
-- [ ] **Android Device Verification (`NOT_RUN`):** Install `abyssal-sovereign-v1.0.0-rc.2-android-debug.apk` on physical Android hardware; verify adaptive launcher icons, display cutout/safe areas, back button routing, audio focus, and OS pause/resume autosave.
+- [ ] **Web Browser & PWA Verification (`NOT_RUN`):** Serve `abyssal-sovereign-v1.0.0-rc.3-web.zip` (or the live GitHub Pages build of current `main`) over HTTP/HTTPS, verify Chromium/Firefox WebGL2 playback, touch emulation, and IndexedDB save persistence across reloads.
+- [ ] **Web Audio Audible Retest (`NOT_RUN`):** 2026-12-18 diagnosis: the live Pages build was silent because single-threaded Godot 4.7.2 web exports disconnect Master from the browser output when buses are added at runtime with `AudioServer.add_bus()` (Godot issue #119026). Fix on local branch `hygiene-ci-doc-sync`: `default_bus_layout.tres` declares all six buses at startup so `ensure_buses()` never calls `add_bus()`. Local headless-Chrome level checks of the fixed export are non-zero on desktop click and mobile tap, but a human audible check in a real desktop and mobile browser is `NOT_RUN` until Lux tests a deployed build.
+- [ ] **Android Device Verification (`NOT_RUN`):** Install `abyssal-sovereign-v1.0.0-rc.3-android-debug.apk` (or a current-`main` build) on physical Android hardware; verify adaptive launcher icons, display cutout/safe areas, back button routing, audio focus, and OS pause/resume autosave.
 - [ ] **Release Android Keystore Signing (External):** Create release keystore outside the repo (`docs/INSTALL.md`) and verify signed release APK with `apksigner verify --verbose`.
 - [x] **Liturgical Music Stems (Google Flow / Lyria 4):** Replaced all 16 `placeholder_liturgical_temp` music stems in `content/presentation/soundtrack_manifest.json` with owner-generated `approved_flow_lyria` recordings (`tools/import_soundtrack.py`). *(Optional future live/studio VENEFICA LUX stem swap remains at owner discretion.)*
 - [ ] **Commissioned Key Art Replacement:** Replace `provisional_m9_asset` sprites prioritized in `docs/ASSET_BACKLOG.md` (title crest, bosses, portraits, emblems) if commissioned for `1.0`.
-- [ ] **Owner Canon & Legal Sign-Off:** Review open lore items in `docs/OWNER_CANON_LEDGER.md` (`Proposed` M6 entities, difficulty profile names) and approve distribution channels, pricing/license terms, and git push/tag/release authorization.
+- [x] **Owner Canon Sign-Off:** Completed 2026-12-18 across all 10 categories in `docs/OWNER_CANON_LEDGER.md` (Section 1 deliberate ambiguities and Section 3 exclusions preserved).
+- [ ] **Legal, Distribution & Release Sign-Off:** Approve distribution channels, pricing/license terms, and git push/tag/release authorization.

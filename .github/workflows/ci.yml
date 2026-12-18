@@ -30,5 +30,16 @@ jobs:
       - name: Import project resources
         run: ./.tools/godot --headless --path . --import
 
-      - name: Run full automated test suite
-        run: ./tools/test.sh
+      - name: Install xvfb for the UI smoke suites
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb
+
+      - name: Run regression verification (headless tests, UI smoke, adversarial UI)
+        run: ./tools/verify.sh
+
+      - name: Upload UI smoke logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-smoke-logs
+          path: test-results/
+          if-no-files-found: ignore

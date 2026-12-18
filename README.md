@@ -117,7 +117,7 @@ Players do **not** need Godot installed — use the prebuilt releases above. For
 ```
 
 GitHub Actions automation (`.github/workflows/`):
-- `ci.yml` runs `./tools/test.sh` automatically on every push/PR to `main`.
+- `ci.yml` runs `./tools/verify.sh` automatically on every push/PR to `main`: the headless test suite, the UI smoke at three viewports, and the adversarial UI suite (under xvfb).
 - `pages.yml` builds and deploys the HTML5 WebGL2 build to GitHub Pages on `main` pushes.
 - `release.yml` automatically runs tests, packages all 4 platforms + `SHA256SUMS.txt`, smoke-tests the Linux tarball, and publishes a GitHub Release whenever a `v*` tag is pushed (or runs as a dry-run via `workflow_dispatch`).
 
