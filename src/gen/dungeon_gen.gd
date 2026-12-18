@@ -11,7 +11,7 @@ const ROOM_ATTEMPTS := 400
 const LOOP_CHANCE_PCT := 18
 
 
-static func generate(floor_def: Dictionary, seed_value: int, extra_portals: Array = []) -> FloorMap:
+static func generate(floor_def: Dictionary, seed_value: int, extra_portals: Array = [], monster_roles: Dictionary = {}) -> FloorMap:
 	var rng := Rng.new(seed_value)
 	var m := FloorMap.new()
 	m.floor_id = String(floor_def["id"])
@@ -132,18 +132,33 @@ static func generate(floor_def: Dictionary, seed_value: int, extra_portals: Arra
 	var regular_spawns: Array[int] = []
 	var n_monsters := rng.range_i(int(floor_def["monsters_min"]), int(floor_def["monsters_max"]))
 	var last_room := -1
+	var squad_roles: Array = []
 	for i in n_monsters:
 		# Group ~40% of encounters into multi-role squads inside the same room.
-		var r_idx := last_room if (last_room >= 0 and i % 3 == 1 and rng.chance_pct(int(floor_def.get("group_pct", 75)))) else int(rng.pick(monster_rooms))
+		# From depth 3 the second squad member complements the first's role
+		# (difficulty pass: ranged behind a frontline, support screened by
+		# attackers) instead of an independent weighted pick. Weights still
+		# apply within the chosen role; counts are unchanged.
+		var grouped := last_room >= 0 and i % 3 == 1 and rng.chance_pct(int(floor_def.get("group_pct", 75)))
+		var r_idx := last_room if grouped else int(rng.pick(monster_rooms))
 		last_room = r_idx
 		var p := _free_spot(m, m.rooms[r_idx], occupied, rng)
 		if p.x < 0:
 			continue
 		occupied[p] = true
 		regular_spawns.append(m.spawns.size())
-		m.spawns.append({"kind": "monster", "id": rng.pick_weighted(floor_def["monster_table"]), "pos": p})
+		var mid := rng.pick_weighted(floor_def["monster_table"])
+		if grouped and m.depth >= 3 and not monster_roles.is_empty() and not squad_roles.is_empty():
+			mid = _squad_pick(floor_def["monster_table"], monster_roles, squad_roles, rng)
+			squad_roles.append(String(monster_roles.get(mid, "melee")))
+		else:
+			squad_roles = [String(monster_roles.get(mid, "melee"))] if not monster_roles.is_empty() else []
+		m.spawns.append({"kind": "monster", "id": mid, "pos": p})
 	if m.depth >= 2 and not regular_spawns.is_empty():
-		var elite_count := maxi(0, (2 if m.depth >= 4 and regular_spawns.size() >= 4 else 1) + int(floor_def.get("elite_delta", 0)))
+		# Elite ramp (difficulty pass): 1 at D2-D3, 2 at D4-D6, 3 at D7+,
+		# plus the run profile's elite_delta. Was flat 1/2 from D4 on.
+		var base_elites := 1 + (1 if m.depth >= 4 else 0) + (1 if m.depth >= 7 else 0)
+		var elite_count := maxi(0, base_elites + int(floor_def.get("elite_delta", 0)))
 		var pool := regular_spawns.duplicate()
 		for i in range(pool.size() - 1, 0, -1):
 			var j := rng.range_i(0, i)
@@ -316,6 +331,37 @@ static func _guard_spot(m: FloorMap, door: Vector2i, dist: PackedInt32Array) -> 
 			best = n
 			best_d = dist[m.idx(n)]
 	return best
+
+
+## Complementary second pick for a same-room squad. Prefers the role that
+## makes the pair tactically awkward (screened ranged/support, supported
+## frontline), then any role not already in the squad, then the full table.
+## Weights apply within whichever filtered table is used.
+static func _squad_pick(table: Array, roles: Dictionary, squad: Array, rng: Rng) -> String:
+	var want := ""
+	if squad.has("ranged") and not squad.has("frontline"):
+		want = "frontline"
+	elif squad.has("support") and not squad.has("frontline"):
+		want = "frontline"
+	elif squad.has("frontline") or squad.has("melee"):
+		want = "support" if squad.has("ranged") else "ranged"
+	elif squad.has("ranged"):
+		want = "support"
+	else:
+		want = "frontline"
+	var preferred: Array = []
+	var fresh: Array = []
+	for row in table:
+		var r := String(roles.get(String(row["id"]), "melee"))
+		if r == want:
+			preferred.append(row)
+		elif not squad.has(r):
+			fresh.append(row)
+	if not preferred.is_empty():
+		return rng.pick_weighted(preferred)
+	if not fresh.is_empty():
+		return rng.pick_weighted(fresh)
+	return rng.pick_weighted(table)
 
 
 static func _free_spot(m: FloorMap, r: Rect2i, occupied: Dictionary, rng: Rng) -> Vector2i:
