@@ -153,3 +153,32 @@ func test_every_calling_has_a_signature_tree_with_a_first_talent() -> void:
 		var tree := String(db().get_def("classes", cl).get("signature_tree", ""))
 		ok(tree != "", "%s names a signature tree" % cl)
 		ok(Hints.first_talent(db(), cl) != "", "%s has a first talent in %s" % [cl, tree])
+
+
+func test_adversary_and_sovereign_scale_spawned_foes() -> void:
+	var we := World.new_run(db(), 777, "human", "fallen_knight", "Ex", "exile")
+	var wa := World.new_run(db(), 777, "human", "fallen_knight", "Ad", "adversary")
+	var ws := World.new_run(db(), 777, "human", "fallen_knight", "Sv", "sovereign")
+	we._enter_floor(3, true)
+	wa._enter_floor(3, true)
+	ws._enter_floor(3, true)
+	var me: Actor = null
+	var ma: Actor = null
+	var ms: Actor = null
+	for a in we.current_floor().actors:
+		if not a.is_player and not a.is_elite and a.template_id != "":
+			me = a
+			break
+	for a in wa.current_floor().actors:
+		if not a.is_player and not a.is_elite and a.template_id == me.template_id:
+			ma = a
+			break
+	for a in ws.current_floor().actors:
+		if not a.is_player and not a.is_elite and a.template_id == me.template_id:
+			ms = a
+			break
+	ok(me != null and ma != null and ms != null, "found matching non-elite foe at depth 3")
+	if me != null and ma != null and ms != null:
+		ok(ma.stat("max_hp") > me.stat("max_hp"), "adversary boosts foe HP")
+		ok(ms.stat("max_hp") > ma.stat("max_hp"), "sovereign boosts foe HP beyond adversary")
+		ok(int(ms.base.get("bonus_damage", 0)) >= 1, "sovereign adds foe bonus damage")

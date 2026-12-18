@@ -458,6 +458,7 @@ func _build_floor_by_id(fid: String) -> FloorMap:
 			var mon := _new_monster(String(s["id"]), s["pos"])
 			if s.has("elite"):
 				_apply_elite(mon, String(s["elite"]))
+			_apply_difficulty_scaling(mon, d)
 			mon.next_time = time + rng.range_i(0, 99)
 			m.actors.append(mon)
 		else:
@@ -472,6 +473,22 @@ func _build_floor_by_id(fid: String) -> FloorMap:
 	m.spawns.clear()
 	_place_floor_npcs(m, fd)
 	return m
+
+
+func _apply_difficulty_scaling(mon: Actor, d: int) -> void:
+	if difficulty == "adversary":
+		var bhp := maxi(2, mon.hp * 15 / 100)
+		mon.base["max_hp"] = int(mon.base["max_hp"]) + bhp
+		mon.hp = int(mon.base["max_hp"])
+		if d >= 3:
+			mon.base["accuracy"] = int(mon.base.get("accuracy", 0)) + 1
+	elif difficulty == "sovereign":
+		var bhp := maxi(4, mon.hp * 30 / 100)
+		mon.base["max_hp"] = int(mon.base["max_hp"]) + bhp
+		mon.hp = int(mon.base["max_hp"])
+		mon.base["accuracy"] = int(mon.base.get("accuracy", 0)) + (2 if d >= 3 else 1)
+		if d >= 2:
+			mon.base["bonus_damage"] = int(mon.base.get("bonus_damage", 0)) + (2 if d >= 5 else 1)
 
 
 func _free_npc_spot(m: FloorMap, nrng: Rng) -> Vector2i:
@@ -3773,8 +3790,8 @@ func gain_xp(amount: int) -> void:
 		player.talent_points += 1
 		if player.has_trait("adaptable") and (player.level == 3 or player.level == 6):
 			player.talent_points += 1
-		player.resource = player.max_resource()
-		player.hp = mini(player.stat("max_hp"), player.hp + gain + player.stat("max_hp") / 4)
+		player.resource = mini(player.max_resource(), player.resource + maxi(2, player.max_resource() / 2))
+		player.hp = mini(player.stat("max_hp"), player.hp + gain)
 		_emit_event("level_up", {"level": player.level, "pos": player.pos})
 		log_msg("You reach level %d. (+%d max health%s, +1 stat, +1 talent)" % [player.level, gain, ", +1 accuracy" if player.level % 2 == 1 else ""], "good")
 
