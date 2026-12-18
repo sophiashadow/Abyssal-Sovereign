@@ -176,6 +176,23 @@ func test_pinned_advance_turn_flow() -> void:
 	ok(not w.player.has_status("pinned"), "waiting/advancing turns clears pinned shackle cleanly")
 
 
+func test_dungeon_map_shortcut_explain_and_points_of_interest() -> void:
+	var gs := GameSettings.new()
+	eq(gs.key_for("dungeon_map"), KEY_MASK_SHIFT | KEY_M, "Shift+M bound to Dungeon map")
+	ok(String(Explain.action("dungeon_map", gs).get("body", "")) != "", "Explain.action explains dungeon_map")
+	var w := TestHelpers.ascii_world(["#####", "#@.>#", "#####"])
+	var fm := w.current_floor()
+	fm.down_pos = w.player.pos + Vector2i(2, 0)
+	fm.explored[fm.idx(fm.down_pos)] = 1
+	fm.features.append({"x": w.player.pos.x + 1, "y": w.player.pos.y, "kind": "sanctuary_hearth", "revealed": true, "used": false})
+	fm.explored[fm.idx(w.player.pos + Vector2i(1, 0))] = 1
+	var rng_before := w.rng.get_state_string()
+	var pois := MinimapView.points_of_interest(w)
+	eq(w.rng.get_state_string(), rng_before, "MinimapView.points_of_interest preserves RNG")
+	ok(pois.size() >= 2, "finds stairs down and hearth POIs")
+	eq(String(pois[0]["kind"]), "stairs_down", "stairs_down listed as POI")
+
+
 func test_bundled_occult_fonts_load_and_clear_cleanly() -> void:
 	ok(UiTheme.font_display() != null, "Cinzel display font loads")
 	ok(UiTheme.font_body() != null, "Alegreya body font loads")

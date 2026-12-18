@@ -54,6 +54,7 @@ Full install, uninstall, OS save locations, and upgrade notes live in `docs/INST
 | Use / Interact (`Use`) | `E` | `N` | Open vaults/gates, read caches, speak with NPCs, trade, witness shrines |
 | Descend / Ascend (`Stairs`) | `>` / `<` or `Stairs` button | `>` / `<` or `Stairs` button | Traverse stairs/branch portals when standing on them |
 | Masks (Mask-stance callings) | `M` | `M` | Switch active Mask stance; highlights when False Light risk is high |
+| Dungeon Floor Map (`Map ⤢`) | `Shift+M` | `Shift+M` | Full-floor explored map with legend, hover inspect, & 1-click POIs (right-click minimap also opens) |
 | Atlas / People / Threads / Codex | `Shift+O` / `P` / `T` / `Z` | `Shift+O` / `P` / `T` (`K` Codex) | Track Seven Spheres, NPCs/institutions, narrative threads, codex |
 | Controls & Legend Help (`Help`) | `?` | `?` | Quick keybind & glyph/status legend modal |
 | Log Filter / Pause / Back | `Ctrl+L` / `Esc` | `Ctrl+L` / `Esc` | `Ctrl+L` or log pills filter (`All/Combat/Dangers/Story`); `Esc` closes/cancels/pauses |

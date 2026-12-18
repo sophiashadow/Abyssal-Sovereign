@@ -169,6 +169,14 @@ static func action(id: String, settings: GameSettings, world: World = null) -> D
 				"0 turns · Right-click or long-press any tile to inspect directly.",
 				Palette.SILVER
 			)
+		"dungeon_map", "Map":
+			return make(
+				"Dungeon Floor Map",
+				"Open a full-floor view of explored rooms, stairs, branch passages, hazards, loot, unused shrines, visible threats, and 1-click points of interest.",
+				_k(settings, "dungeon_map"),
+				"0 turns to inspect · Click any explored floor tile or POI to travel safely.",
+				Palette.GOLD
+			)
 		"atlas", "Atlas":
 			return make(
 				"Atlas of Terra Tenebrae",

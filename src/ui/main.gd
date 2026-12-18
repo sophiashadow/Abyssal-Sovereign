@@ -1389,10 +1389,24 @@ func _build_game_screen() -> void:
 		vbars.add_child(_subj_bar)
 		side.add_child(vbars)
 
+		var map_hdr := HBoxContainer.new()
+		map_hdr.add_theme_constant_override("separation", 4)
+		var m_lbl := _label("Floor Map", Palette.GOLD, 0.72)
+		UiTheme.style_title_label(m_lbl, clampi(_fs(0.74), 12, 14))
+		m_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		map_hdr.add_child(m_lbl)
+		var m_exp := _btn("Map ⤢", _show_dungeon_map)
+		m_exp.focus_mode = Control.FOCUS_NONE
+		_compact_btn(m_exp, clampi(_fs(0.68), 10, 12))
+		UiTheme.attach_keycap(m_exp, GameSettings.key_display(settings.key_for("dungeon_map")), 10)
+		_bind_explain(m_exp, Explain.action("dungeon_map", settings, world))
+		map_hdr.add_child(m_exp)
+		side.add_child(map_hdr)
 		_minimap = MinimapView.new()
 		_minimap.world = world
 		_minimap.custom_minimum_size = Vector2(0.0, clampf(86.0 * minf(s, 1.15), 76.0, 108.0))
 		_minimap.tile_tapped.connect(_on_tile_tapped)
+		_minimap.expand_requested.connect(_show_dungeon_map)
 		_bind_explain(_minimap, Explain.action("Minimap", settings))
 		side.add_child(_minimap)
 
@@ -2728,6 +2742,7 @@ func _run_shortcut(action: String) -> void:
 		"search": _act_search()
 		"interact": _act_interact()
 		"masks": _show_masks()
+		"dungeon_map": _show_dungeon_map()
 		"atlas": _show_atlas()
 		"people": _show_people()
 		"threads": _show_threads()
@@ -3273,10 +3288,77 @@ func _close_overlay() -> void:
 		_refresh()
 
 
+func _show_dungeon_map() -> void:
+	if world == null or world.state != World.State.PLAYING:
+		return
+	var fd := world.current_floor_def()
+	var col := _open_overlay("Dungeon Map — %s (Sphere %d)" % [String(fd.get("name", world.floor_id)), world.depth], Palette.FALSE_SUN)
+	var vp_h := get_viewport_rect().size.y
+	var portrait := get_viewport_rect().size.x < get_viewport_rect().size.y
+	var dmap := MinimapView.new()
+	dmap.expanded = true
+	dmap.world = world
+	dmap.color_mode = settings.color_mode
+	dmap.high_contrast = settings.high_contrast
+	dmap.custom_minimum_size = Vector2(0.0, clampf(vp_h * (0.38 if portrait else 0.46), 210.0, 420.0))
+	col.add_child(dmap)
+
+	var hover_lbl := _label("Hover a tile to inspect · Click any explored floor tile to travel safely.", Palette.RECORD, 0.84)
+	col.add_child(hover_lbl)
+	dmap.tile_hovered.connect(func(p: Vector2i) -> void:
+		if p == Vector2i(-1, -1):
+			hover_lbl.text = "Hover a tile to inspect · Click any explored floor tile to travel safely."
+		else:
+			hover_lbl.text = Explain.format_inline(Explain.tile(world, db, p, settings)))
+	dmap.tile_tapped.connect(func(p: Vector2i) -> void:
+		_close_overlay()
+		_on_tile_tapped(p))
+
+	var legend := _label("@ You   >/< Stairs   ◇ Branch   ✦ Feature   • Loot   ◆ NPC   ● Foe   ~ Hazard", Palette.TEXT_DIM, 0.78)
+	UiTheme.style_mono_label(legend)
+	col.add_child(legend)
+
+	var pois := MinimapView.points_of_interest(world)
+	if not pois.is_empty():
+		col.add_child(UiTheme.make_section_header("Discovered Points of Interest (Click to Travel)", Palette.GOLD, _fs(0.95)))
+		var pgrid := GridContainer.new()
+		pgrid.columns = 1 if portrait else 2
+		pgrid.add_theme_constant_override("h_separation", 8)
+		pgrid.add_theme_constant_override("v_separation", 6)
+		for i in pois.size():
+			var poi: Dictionary = pois[i]
+			var dest: Vector2i = poi["pos"]
+			var pb := _btn(String(poi["label"]), func() -> void:
+				_close_overlay()
+				_on_tile_tapped(dest))
+			pb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			pb.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			pb.add_theme_color_override("font_color", Color(poi.get("color", Palette.TEXT)))
+			_reg_hotkey(i, pb)
+			_overlay_bind(pb, Explain.tile(world, db, dest, settings))
+			pgrid.add_child(pb)
+		col.add_child(pgrid)
+
+	var foot := HBoxContainer.new()
+	foot.add_theme_constant_override("separation", 8)
+	var abtn := _btn("Seven Spheres Atlas (%s)" % GameSettings.key_display(settings.key_for("atlas")), _show_atlas)
+	abtn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_overlay_bind(abtn, Explain.action("atlas", settings))
+	foot.add_child(abtn)
+	var close := _btn("Close", _close_overlay)
+	close.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	foot.add_child(close)
+	col.add_child(foot)
+	close.call_deferred("grab_focus")
+
+
 func _show_atlas() -> void:
 	if world == null or world.state != World.State.PLAYING:
 		return
 	var col := _open_overlay("Atlas of Terra Tenebrae", Palette.FALSE_SUN)
+	var fmap_btn := _btn("Open Current Floor Map (%s)" % GameSettings.key_display(settings.key_for("dungeon_map")), _show_dungeon_map)
+	_overlay_bind(fmap_btn, Explain.action("dungeon_map", settings))
+	col.add_child(fmap_btn)
 	col.add_child(_label("Discovered places (%d visited). Unwalked branches remain hidden." % world.visited_floors.size(), Palette.TEXT_DIM, 0.85))
 	for d in range(1, db.max_depth() + 1):
 		var sid := db.spine_floor_id(d)
@@ -3579,6 +3661,7 @@ func _show_pause() -> void:
 	col.add_child(_label("%s. Seed %d. Descent: %s." % [fd.get("name", ""), world.run_seed, String(Difficulty.profile(db, world.difficulty).get("name", "Exile"))], Palette.TEXT_DIM, 0.85))
 	var pause_items: Array = [
 		["Resume", _close_overlay, Explain.make("Resume", "Return to the dungeon.", "Esc")],
+		["Dungeon Map", _show_dungeon_map, Explain.action("dungeon_map", settings)],
 		["Atlas", _show_atlas, Explain.action("atlas", settings)],
 		["People & Institutions", _show_people, Explain.action("people", settings)],
 		["Threads", _show_threads, Explain.action("threads", settings)],

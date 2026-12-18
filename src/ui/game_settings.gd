@@ -81,7 +81,7 @@ const LOG_FILTERS: Array = [
 const SHORTCUT_ORDER: Array[String] = [
 	"autofight", "explore", "pickup", "inventory", "quickuse", "drop",
 	"rest", "look", "build", "abilities", "fire", "search", "interact",
-	"masks", "atlas", "people", "threads", "codex", "help", "logfilter",
+	"masks", "dungeon_map", "atlas", "people", "threads", "codex", "help", "logfilter",
 ]
 const SHORTCUT_DEFAULTS := {
 	"autofight": ["Auto-fight", KEY_TAB],
@@ -98,6 +98,7 @@ const SHORTCUT_DEFAULTS := {
 	"search": ["Search", KEY_MASK_SHIFT | KEY_X],
 	"interact": ["Use feature", KEY_E],
 	"masks": ["Masks", KEY_M],
+	"dungeon_map": ["Dungeon map", KEY_MASK_SHIFT | KEY_M],
 	"atlas": ["Atlas", KEY_MASK_SHIFT | KEY_O],
 	"people": ["People", KEY_P],
 	"threads": ["Threads", KEY_T],
