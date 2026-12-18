@@ -3942,7 +3942,7 @@ static func _migrate(d: Dictionary) -> Dictionary:
 					out["player"]["traits"].append("mask_stances")
 		if typeof(out.get("floors")) == TYPE_DICTIONARY:
 			for k in out["floors"]:
-				var fl = out["floors"][k]
+				var fl: Variant = out["floors"][k]
 				if typeof(fl) == TYPE_DICTIONARY and typeof(fl.get("actors")) == TYPE_ARRAY:
 					for a in fl["actors"]:
 						if typeof(a) == TYPE_DICTIONARY:
@@ -3969,7 +3969,7 @@ static func _migrate(d: Dictionary) -> Dictionary:
 					p["traits"].append("adaptable")
 		if typeof(out.get("floors")) == TYPE_DICTIONARY:
 			for k in out["floors"]:
-				var fl = out["floors"][k]
+				var fl: Variant = out["floors"][k]
 				if typeof(fl) == TYPE_DICTIONARY and typeof(fl.get("actors")) == TYPE_ARRAY:
 					for a in fl["actors"]:
 						if typeof(a) == TYPE_DICTIONARY:
@@ -3988,7 +3988,7 @@ static func _migrate(d: Dictionary) -> Dictionary:
 			p["elite"] = bool(p.get("elite", false))
 		if typeof(out.get("floors")) == TYPE_DICTIONARY:
 			for k in out["floors"]:
-				var fl = out["floors"][k]
+				var fl: Variant = out["floors"][k]
 				if typeof(fl) == TYPE_DICTIONARY and typeof(fl.get("actors")) == TYPE_ARRAY:
 					for a in fl["actors"]:
 						if typeof(a) == TYPE_DICTIONARY:
@@ -4005,7 +4005,7 @@ static func _migrate(d: Dictionary) -> Dictionary:
 			_migrate_actor_items_v6(out["player"])
 		if typeof(out.get("floors")) == TYPE_DICTIONARY:
 			for k in out["floors"]:
-				var fl = out["floors"][k]
+				var fl: Variant = out["floors"][k]
 				if typeof(fl) == TYPE_DICTIONARY:
 					if typeof(fl.get("items")) == TYPE_ARRAY:
 						for it in fl["items"]:
@@ -4018,7 +4018,7 @@ static func _migrate(d: Dictionary) -> Dictionary:
 		out["save_version"] = 7
 		if typeof(out.get("floors")) == TYPE_DICTIONARY:
 			for k in out["floors"]:
-				var fl = out["floors"][k]
+				var fl: Variant = out["floors"][k]
 				if typeof(fl) == TYPE_DICTIONARY and not fl.has("features"):
 					fl["features"] = []
 		ver = 7
@@ -4040,7 +4040,7 @@ static func _migrate(d: Dictionary) -> Dictionary:
 		if typeof(out.get("floors")) == TYPE_DICTIONARY:
 			var new_floors := {}
 			for k in out["floors"]:
-				var fl = out["floors"][k]
+				var fl: Variant = out["floors"][k]
 				var fid := String(_LEGACY_SPINE_IDS.get(String(k), String(k)))
 				if typeof(fl) == TYPE_DICTIONARY:
 					fl["floor_id"] = String(fl.get("floor_id", fid))

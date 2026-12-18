@@ -7,6 +7,7 @@ extends Control
 
 signal tile_tapped(pos: Vector2i)
 signal tile_inspected(pos: Vector2i)
+signal tile_hovered(pos: Vector2i)
 signal zoom_changed(new_zoom: float)
 
 const LONG_PRESS_SEC := 0.45
@@ -18,6 +19,7 @@ var render_mode: String = "tiles" ## "tiles" or "glyph"
 var integer_scale: bool = true
 var camera_zoom: float = 1.0
 var decorative_lighting: bool = true
+var minimap_enabled: bool = true
 var color_mode: int = 0
 var high_contrast: bool = false
 ## Highlighted tile (look mode, travel target); (-1, -1) for none.
@@ -28,6 +30,10 @@ var _event_serial: int = 0
 var _font: Font
 var _press_at := -1.0
 var _press_pos := Vector2.ZERO
+var _hover_tile := Vector2i(-1, -1)
+var _minimap_rect := Rect2()
+var _draw_items: Dictionary = {}
+var _draw_actors: Dictionary = {}
 
 
 func _ready() -> void:
@@ -40,6 +46,17 @@ func _ready() -> void:
 
 func cancel_press() -> void:
 	_press_at = -1.0
+	if _hover_tile != Vector2i(-1, -1):
+		_hover_tile = Vector2i(-1, -1)
+		tile_hovered.emit(_hover_tile)
+		queue_redraw()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_MOUSE_EXIT and _hover_tile != Vector2i(-1, -1):
+		_hover_tile = Vector2i(-1, -1)
+		tile_hovered.emit(_hover_tile)
+		queue_redraw()
 
 
 func _process(delta: float) -> void:
@@ -105,15 +122,24 @@ func _gui_input(event: InputEvent) -> void:
 			accept_event()
 		elif mb.button_index == MOUSE_BUTTON_LEFT:
 			if mb.pressed:
+				if minimap_enabled and _minimap_rect.has_point(mb.position):
+					accept_event()
+					return
 				_press_at = Time.get_ticks_msec() / 1000.0
 				_press_pos = mb.position
 			elif _press_at >= 0.0:
 				_press_at = -1.0
 				tile_tapped.emit(screen_to_tile(mb.position))
 			accept_event()
-	elif event is InputEventMouseMotion and _press_at >= 0.0:
-		if (event as InputEventMouseMotion).position.distance_to(_press_pos) > maxf(24.0, float(effective_tile_px())):
+	elif event is InputEventMouseMotion:
+		var mm := event as InputEventMouseMotion
+		if _press_at >= 0.0 and mm.position.distance_to(_press_pos) > maxf(24.0, float(effective_tile_px())):
 			_press_at = -1.0
+		var next_hover := Vector2i(-1, -1) if (minimap_enabled and _minimap_rect.has_point(mm.position)) else screen_to_tile(mm.position)
+		if next_hover != _hover_tile:
+			_hover_tile = next_hover
+			tile_hovered.emit(_hover_tile)
+			queue_redraw()
 
 
 ## Pure spatial hash for cosmetic tile variants; never touches World.rng.
@@ -125,6 +151,7 @@ static func _tile_variant(p: Vector2i, floor_hash: int) -> int:
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Palette.VOID)
 	if world == null:
+		_minimap_rect = Rect2()
 		return
 	var m := world.current_floor()
 	var px := effective_tile_px()
@@ -139,13 +166,17 @@ func _draw() -> void:
 	var use_tiles := render_mode == "tiles" and registry != null
 	var sight := maxi(2, world.player.stat("sight"))
 
-	var items := {}
+	_draw_items.clear()
 	for it in m.items:
-		items[it.pos] = it
-	var actors := {}
+		var ip: Vector2i = it.pos
+		if ip.x >= o.x and ip.x < o.x + cols and ip.y >= o.y and ip.y < o.y + rows:
+			_draw_items[ip] = it
+	_draw_actors.clear()
 	for a in m.actors:
 		if a.is_alive():
-			actors[a.pos] = a
+			var ap: Vector2i = a.pos
+			if ap.x >= o.x and ap.x < o.x + cols and ap.y >= o.y and ap.y < o.y + rows:
+				_draw_actors[ap] = a
 
 	for cy in rows:
 		for cx in cols:
@@ -176,6 +207,11 @@ func _draw() -> void:
 				var treg := registry.tile_region(world.depth, tile_id, _tile_variant(p, floor_hash))
 				if not treg.is_empty():
 					draw_texture_rect_region(treg["texture"], rect, treg["rect"], shade)
+					if tile_id != Tiles.WALL:
+						var north := p + Vector2i(0, -1)
+						if m.in_bounds(north) and m.get_tile(north) == Tiles.WALL:
+							var sh_h := clampf(float(px) * 0.14, 2.0, 6.0)
+							draw_rect(Rect2(cell, Vector2(px, sh_h)), Color(Palette.VOID, 0.36 if vis else 0.22))
 					_draw_hazard_pattern(rect, tile_id, vis)
 					var drew_top := false
 					if not feat.is_empty():
@@ -193,16 +229,16 @@ func _draw() -> void:
 								draw_texture_rect_region(freg["texture"], rect, freg["rect"], shade)
 								if vis and Ecology.is_interactive(feat) and not bool(feat.get("used", false)):
 									_draw_interactable_pip(rect)
-					if items.has(p) and not actors.has(p):
-						var it: Item = items[p]
+					if _draw_items.has(p) and not _draw_actors.has(p):
+						var it: Item = _draw_items[p]
 						var ireg := registry.item_region(it, world.db)
 						if not ireg.is_empty():
 							var item_mod := Color.WHITE if vis else shade
 							draw_texture_rect_region(ireg["texture"], rect, ireg["rect"], item_mod)
 							_draw_item_frame(rect, it, vis)
 							drew_top = true
-					if vis and actors.has(p):
-						var a: Actor = actors[p]
+					if vis and _draw_actors.has(p):
+						var a: Actor = _draw_actors[p]
 						var arect := Rect2(rect.position + vfx.actor_tile_offset(a.id) * px, rect.size)
 						if a.is_player:
 							var layers := registry.player_layers(a)
@@ -220,7 +256,7 @@ func _draw() -> void:
 								drew_top = true
 					if decorative_lighting and vis:
 						_queue_or_draw_tile_glow(rect, tile_id, feat)
-					if drew_top or feat.is_empty() or not actors.has(p):
+					if drew_top or feat.is_empty() or not _draw_actors.has(p):
 						continue
 				# Fall through to glyph fallback if any atlas/region is missing.
 
@@ -236,13 +272,13 @@ func _draw() -> void:
 				role = "danger"
 			elif tile_id in [Tiles.DOOR_OPEN, Tiles.BRANCH_IN, Tiles.BRANCH_OUT]:
 				role = "good"
-			if vis and actors.has(p):
-				var a: Actor = actors[p]
+			if vis and _draw_actors.has(p):
+				var a: Actor = _draw_actors[p]
 				glyph = a.glyph
 				col = Color(a.color)
 				role = "player" if a.is_player else "hostile"
-			elif items.has(p):
-				var it: Item = items[p]
+			elif _draw_items.has(p):
+				var it: Item = _draw_items[p]
 				var d := it.def(world.db)
 				glyph = String(d["glyph"])
 				col = Color(it.effective_color(world.db)) if world.is_item_identified(it) else Color(String(d["color"]))
@@ -256,9 +292,9 @@ func _draw() -> void:
 			col = Palette.color_for_mode(col, role, color_mode, high_contrast)
 			if not vis:
 				col = Palette.remembered_hc(col, high_contrast)
-			if vis and actors.has(p) and actors[p] != world.player:
+			if vis and _draw_actors.has(p) and _draw_actors[p] != world.player:
 				draw_rect(rect, Color(col, 0.18))
-				if (actors[p] as Actor).tags.has("boss") or (actors[p] as Actor).is_elite:
+				if (_draw_actors[p] as Actor).tags.has("boss") or (_draw_actors[p] as Actor).is_elite:
 					draw_rect(rect, Palette.color_for_mode(Palette.FALSE_SUN, "gold", color_mode, high_contrast), false, 1.5)
 			_glyph(cell, glyph, col, fsize, px)
 
@@ -269,13 +305,30 @@ func _draw() -> void:
 				var ac := off + Vector2(ap - o) * px
 				draw_rect(Rect2(ac, Vector2(px, px)), Color(aim_col, 0.24))
 				draw_rect(Rect2(ac + Vector2(3, 3), Vector2(px - 6, px - 6)), Color(aim_col, 0.65), false, 1.0)
+	if _hover_tile != Vector2i(-1, -1) and m.in_bounds(_hover_tile) and m.is_explored(_hover_tile) and _hover_tile != marker:
+		var hc := off + Vector2(_hover_tile - o) * px
+		var hcol := Color(Palette.IVORY, 0.55)
+		var arm := clampf(float(px) * 0.24, 4.0, 8.0)
+		draw_line(hc, hc + Vector2(arm, 0), hcol, 1.2)
+		draw_line(hc, hc + Vector2(0, arm), hcol, 1.2)
+		draw_line(hc + Vector2(px, 0), hc + Vector2(px - arm, 0), hcol, 1.2)
+		draw_line(hc + Vector2(px, 0), hc + Vector2(px, arm), hcol, 1.2)
+		draw_line(hc + Vector2(0, px), hc + Vector2(arm, px), hcol, 1.2)
+		draw_line(hc + Vector2(0, px), hc + Vector2(0, px - arm), hcol, 1.2)
+		draw_line(hc + Vector2(px, px), hc + Vector2(px - arm, px), hcol, 1.2)
+		draw_line(hc + Vector2(px, px), hc + Vector2(px, px - arm), hcol, 1.2)
 	if m.in_bounds(marker):
 		var mc := off + Vector2(marker - o) * px
 		var mcol := Palette.color_for_mode(Palette.FALSE_SUN, "gold", color_mode, high_contrast)
 		draw_rect(Rect2(mc, Vector2(px, px)), mcol, false, 2.0)
 	if decorative_lighting:
 		_draw_player_lantern(o, off, px, sight)
+		_draw_vignette()
 	vfx.draw_effects(self, o, off, px, _font, fsize, size)
+	if minimap_enabled and size.x >= 340.0 and size.y >= 220.0:
+		_draw_minimap(m)
+	else:
+		_minimap_rect = Rect2()
 
 
 func _draw_hazard_pattern(rect: Rect2, tile_id: int, vis: bool) -> void:
@@ -387,6 +440,91 @@ func _draw_player_lantern(origin: Vector2i, off: Vector2, px: int, sight: int) -
 	draw_circle(pctr, rad, Color(Palette.GOLD, 0.032))
 	draw_circle(pctr, rad * 0.62, Color(Palette.FALSE_SUN, 0.042))
 	draw_circle(pctr, rad * 0.30, Color(Palette.IVORY, 0.035))
+
+
+func _draw_vignette() -> void:
+	if size.x < 120.0 or size.y < 120.0:
+		return
+	var band := clampf(minf(size.x, size.y) * 0.06, 12.0, 32.0)
+	var c1 := Color(Palette.VOID, 0.38)
+	var c2 := Color(Palette.VOID, 0.16)
+	draw_rect(Rect2(0, 0, size.x, band * 0.5), c1)
+	draw_rect(Rect2(0, band * 0.5, size.x, band * 0.5), c2)
+	draw_rect(Rect2(0, size.y - band * 0.5, size.x, band * 0.5), c1)
+	draw_rect(Rect2(0, size.y - band, size.x, band * 0.5), c2)
+	draw_rect(Rect2(0, 0, band * 0.5, size.y), c1)
+	draw_rect(Rect2(band * 0.5, 0, band * 0.5, size.y), c2)
+	draw_rect(Rect2(size.x - band * 0.5, 0, band * 0.5, size.y), c1)
+	draw_rect(Rect2(size.x - band, 0, band * 0.5, size.y), c2)
+
+
+func _draw_minimap(m: FloorMap) -> void:
+	if m.width <= 0 or m.height <= 0:
+		_minimap_rect = Rect2()
+		return
+	var cell := 2.0 if (m.width * 3 > 152 or m.height * 3 > 104) else 3.0
+	var mw := float(m.width) * cell
+	var mh := float(m.height) * cell
+	var frame := Rect2(8.0, 8.0, mw + 8.0, mh + 18.0)
+	_minimap_rect = frame
+	draw_rect(frame, Color(Palette.PANEL, 0.86))
+	var edge := Palette.RECORD if high_contrast else Color(Palette.GOLD, 0.55)
+	draw_rect(frame, edge, false, 1.0)
+	var ox := frame.position.x + 4.0
+	var oy := frame.position.y + 4.0
+	var wall_col := Color(Palette.PANEL_EDGE, 0.85)
+	var floor_mem := Color(Palette.PORPHYRY_LIGHT, 0.80)
+	var floor_vis := Palette.IRON.lightened(0.18)
+	var stairs_col := Palette.color_for_mode(Palette.FALSE_SUN, "gold", color_mode, high_contrast)
+	var branch_col := Palette.color_for_mode(Palette.GOOD, "good", color_mode, high_contrast)
+	var explored_cnt := 0
+	var open_cnt := 0
+	for y in m.height:
+		for x in m.width:
+			var p := Vector2i(x, y)
+			var t := m.get_tile(p)
+			if t != Tiles.WALL:
+				open_cnt += 1
+			if not m.is_explored(p):
+				continue
+			if t != Tiles.WALL:
+				explored_cnt += 1
+			var c := wall_col
+			if t == Tiles.STAIRS_DOWN or t == Tiles.STAIRS_UP:
+				c = stairs_col
+			elif t == Tiles.BRANCH_IN or t == Tiles.BRANCH_OUT or t == Tiles.DOOR_OPEN:
+				c = branch_col
+			elif t == Tiles.DOOR_SEALED:
+				c = Palette.LUX
+			elif t != Tiles.WALL:
+				c = floor_vis if m.is_visible(p) else floor_mem
+			draw_rect(Rect2(ox + float(x) * cell, oy + float(y) * cell, cell, cell), c)
+	var feat_col := Palette.color_for_mode(Palette.GOLD, "gold", color_mode, high_contrast)
+	var npc_col := Palette.color_for_mode(Palette.GOOD, "friendly", color_mode, high_contrast)
+	for feat in m.features:
+		var fp := Vector2i(int(feat.get("x", -1)), int(feat.get("y", -1)))
+		if not m.in_bounds(fp) or not m.is_explored(fp):
+			continue
+		if bool(feat.get("hidden", false)) or bool(feat.get("used", false)):
+			continue
+		var fk := String(feat.get("kind", ""))
+		if fk == "npc":
+			if m.is_visible(fp):
+				draw_rect(Rect2(ox + float(fp.x) * cell, oy + float(fp.y) * cell, cell, cell), npc_col)
+		elif Ecology.is_interactive(feat):
+			draw_rect(Rect2(ox + float(fp.x) * cell, oy + float(fp.y) * cell, cell, cell), feat_col)
+	var foe_col := Palette.color_for_mode(Palette.ALERT, "hostile", color_mode, high_contrast)
+	for a in m.actors:
+		if a.is_alive() and not a.is_player and m.is_visible(a.pos):
+			draw_rect(Rect2(ox + float(a.pos.x) * cell, oy + float(a.pos.y) * cell, cell, cell), foe_col)
+	var pp := world.player.pos
+	var pr := Rect2(ox + float(pp.x) * cell - 0.5, oy + float(pp.y) * cell - 0.5, cell + 1.0, cell + 1.0)
+	draw_rect(pr, Palette.LUX)
+	draw_rect(Rect2(ox + float(pp.x) * cell, oy + float(pp.y) * cell, maxf(1.0, cell - 0.5), maxf(1.0, cell - 0.5)), Palette.IVORY)
+	var pct := int(round(100.0 * float(explored_cnt) / float(maxi(1, open_cnt))))
+	var txt := "%d%%" % clampi(pct, 0, 100)
+	var tpos := Vector2(frame.position.x + frame.size.x - 28.0, frame.position.y + frame.size.y - 3.0)
+	draw_string(_font, tpos, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Palette.TEXT_DIM)
 
 
 func _glyph(cell: Vector2, glyph: String, col: Color, fsize: int, px: int) -> void:

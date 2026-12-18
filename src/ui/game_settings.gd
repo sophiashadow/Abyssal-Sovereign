@@ -18,6 +18,7 @@ var render_mode: String = "tiles" ## "tiles" or "glyph"
 var integer_scale: bool = true
 var camera_zoom: float = 1.0
 var decorative_lighting: bool = true
+var minimap_enabled: bool = true
 var color_mode: int = 0 ## 0=Standard, 1=R/G-safe, 2=B/Y-safe
 var high_contrast: bool = false
 var left_handed: bool = false
@@ -184,6 +185,7 @@ func load_from_path(path: String) -> void:
 	integer_scale = _cfg_bool(cfg, "display", "integer_scale", integer_scale)
 	camera_zoom = clampf(_cfg_float(cfg, "display", "camera_zoom", camera_zoom), 0.75, 2.0)
 	decorative_lighting = _cfg_bool(cfg, "display", "decorative_lighting", decorative_lighting)
+	minimap_enabled = _cfg_bool(cfg, "display", "minimap_enabled", minimap_enabled)
 	color_mode = clampi(_cfg_int(cfg, "accessibility", "color_mode", color_mode), 0, COLOR_MODES.size() - 1)
 	high_contrast = _cfg_bool(cfg, "accessibility", "high_contrast", high_contrast)
 	left_handed = _cfg_bool(cfg, "accessibility", "left_handed", left_handed)
@@ -245,6 +247,7 @@ func save_to_path(path: String) -> void:
 	cfg.set_value("display", "integer_scale", integer_scale)
 	cfg.set_value("display", "camera_zoom", camera_zoom)
 	cfg.set_value("display", "decorative_lighting", decorative_lighting)
+	cfg.set_value("display", "minimap_enabled", minimap_enabled)
 	cfg.set_value("accessibility", "color_mode", color_mode)
 	cfg.set_value("accessibility", "high_contrast", high_contrast)
 	cfg.set_value("accessibility", "left_handed", left_handed)
@@ -278,4 +281,11 @@ func save_to_path(path: String) -> void:
 	cfg.set_value("assist", "inv_filter_index", inv_filter_index)
 	for a in shortcuts:
 		cfg.set_value("shortcuts", String(a), int(shortcuts[a]))
-	cfg.save(path)
+	var tmp := path + ".tmp"
+	var dir := DirAccess.open(path.get_base_dir())
+	if dir != null and cfg.save(tmp) == OK:
+		if dir.rename(tmp.get_file(), path.get_file()) != OK:
+			dir.remove(tmp.get_file())
+			cfg.save(path)
+	else:
+		cfg.save(path)

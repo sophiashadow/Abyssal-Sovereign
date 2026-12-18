@@ -14,6 +14,7 @@ var provenance: Dictionary = {}
 var _atlases: Dictionary = {} ## atlas_id -> Texture2D or null
 var _region_cache: Dictionary = {} ## "section|key" -> cached region Dict
 var _tile_cache: Dictionary = {} ## (sp << 12) | (tile_id << 4) | variant -> cached region Dict
+var _atlas_tex_cache: Dictionary = {} ## "atlas|rect" -> AtlasTexture
 var _load_errors: Array[String] = []
 
 
@@ -25,6 +26,7 @@ func clear_cache() -> void:
 	_atlases.clear()
 	_region_cache.clear()
 	_tile_cache.clear()
+	_atlas_tex_cache.clear()
 
 
 func load_manifests(reg_path: String = REGISTRY_PATH, prov_path: String = PROVENANCE_PATH) -> void:
@@ -237,6 +239,29 @@ func icon_region(icon_id: String) -> Dictionary:
 	return _region_entry("icons", icon_id)
 
 
+func monster_region(template_id: String) -> Dictionary:
+	var r := _region_entry("monsters", template_id)
+	return r if not r.is_empty() else _region_entry("monsters", "default")
+
+
+func item_template_region(template_id: String, db: ContentDB = null) -> Dictionary:
+	var direct := _region_entry("items", template_id)
+	if not direct.is_empty():
+		return direct
+	if db != null and db.has("items", template_id):
+		var d := db.get_def("items", template_id)
+		var kind := String(d.get("kind", ""))
+		var eff := String(d.get("effect", ""))
+		if eff != "":
+			var er := _region_entry("items", "kind:%s:%s" % [kind, eff])
+			if not er.is_empty():
+				return er
+		var kr := _region_entry("items", "kind:" + kind)
+		if not kr.is_empty():
+			return kr
+	return _region_entry("items", "default")
+
+
 func emblem_region(emblem_id: String) -> Dictionary:
 	return _region_entry("emblems", emblem_id)
 
@@ -247,9 +272,16 @@ func make_atlas_texture(entry: Dictionary) -> AtlasTexture:
 	var tex := entry.get("texture") as Texture2D
 	if tex == null:
 		return null
+	var rect: Rect2 = entry["rect"]
+	var cache_key := "%s|%s" % [String(entry.get("atlas", "")), str(rect)]
+	if _atlas_tex_cache.has(cache_key):
+		var cached := _atlas_tex_cache[cache_key] as AtlasTexture
+		if cached != null and cached.atlas == tex:
+			return cached
 	var at := AtlasTexture.new()
 	at.atlas = tex
-	at.region = entry["rect"]
+	at.region = rect
+	_atlas_tex_cache[cache_key] = at
 	return at
 
 

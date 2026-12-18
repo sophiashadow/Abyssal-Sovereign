@@ -102,7 +102,9 @@ func _handle_event(ev: Dictionary) -> void:
 				if aid > 0:
 					_add_lunge(aid, from_p, to_p)
 				var dur := _dur(0.14)
-				slashes.append({"from": from_p, "to": to_p, "color": col, "ttl": dur, "dur": dur})
+				slashes.append({"from": from_p, "to": to_p, "color": col, "crit": crit, "ttl": dur, "dur": dur})
+				if crit:
+					rings.append({"pos": to_p, "color": Palette.FALSE_SUN if is_p else col, "radius": 0.78, "ttl": _dur(0.18), "dur": _dur(0.18)})
 				if screen_shake and (crit or not is_p):
 					_trigger_shake(4.5 if crit else 2.5)
 				_spawn_burst(to_p, col, 6 if crit else 3)
@@ -282,9 +284,23 @@ func draw_effects(canvas: CanvasItem, origin: Vector2i, offset: Vector2, px: int
 	for sl in slashes:
 		var t := clampf(float(sl["ttl"]) / maxf(0.001, float(sl["dur"])), 0.0, 1.0)
 		var c := Color(sl["color"], t)
-		var p1 := offset + (Vector2(Vector2i(sl["to"]) - origin) + Vector2(0.2, 0.2)) * px
-		var p2 := offset + (Vector2(Vector2i(sl["to"]) - origin) + Vector2(0.8, 0.8)) * px
-		canvas.draw_line(p1, p2, c, 2.5)
+		var to_tile := Vector2i(sl["to"])
+		var from_tile := Vector2i(sl["from"])
+		var dir := Vector2(to_tile - from_tile)
+		if dir.length_squared() <= 0.001:
+			dir = Vector2(1.0, 1.0)
+		else:
+			dir = dir.normalized()
+		var perp := Vector2(-dir.y, dir.x)
+		var ctr := offset + (Vector2(to_tile - origin) + Vector2(0.5, 0.5)) * px
+		var span := float(px) * (0.44 if bool(sl.get("crit", false)) else 0.36)
+		var p1 := ctr - (perp * 0.85 + dir * 0.25) * span
+		var p2 := ctr + (perp * 0.85 + dir * 0.25) * span
+		canvas.draw_line(p1, p2, c, 3.0 if bool(sl.get("crit", false)) else 2.4)
+		if bool(sl.get("crit", false)):
+			var q1 := ctr - (dir * 0.8 - perp * 0.35) * span
+			var q2 := ctr + (dir * 0.8 - perp * 0.35) * span
+			canvas.draw_line(q1, q2, Color(Palette.FALSE_SUN, t), 2.2)
 	for pr in projectiles:
 		var t := 1.0 - clampf(float(pr["ttl"]) / maxf(0.001, float(pr["dur"])), 0.0, 1.0)
 		var a := offset + (Vector2(Vector2i(pr["from"]) - origin) + Vector2(0.5, 0.5)) * px

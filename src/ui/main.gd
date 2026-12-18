@@ -36,6 +36,9 @@ var _seen_spheres: Dictionary = {}
 var _seen_bosses: Dictionary = {}
 var log_view: RichTextLabel
 var look_label: Label
+var _look_icon: TextureRect
+var _status_strip: HFlowContainer
+var _quick_talents_box: HFlowContainer
 var _mode_bar: HBoxContainer
 var _action_btns: Dictionary = {}
 var overlay: Control
@@ -48,6 +51,9 @@ var _last_save_turn := 0
 var _last_sphere_icon_depth := -1
 var _settings_scroll_y: int = 0
 var _settings_scroll: ScrollContainer
+var _settings_tab: String = "all"
+var _codex_tab: String = "overview"
+var _hover_active: bool = false
 var _last_layout_vp := Vector2.ZERO
 var _last_layout_portrait := false
 
@@ -169,31 +175,7 @@ func _fs(mult: float = 1.0) -> int:
 
 
 func _apply_theme() -> void:
-	var t := Theme.new()
-	t.default_font_size = _fs()
-	var edge_col := Palette.RECORD if settings.high_contrast else Palette.PANEL_EDGE
-	var panel_bg := Color("#1a141d") if settings.high_contrast else Palette.PANEL
-	var normal := _box(panel_bg, edge_col)
-	var hover := _box(panel_bg.lightened(0.1), Palette.GOLD)
-	var pressed := _box(Palette.PORPHYRY_LIGHT, Palette.FALSE_SUN)
-	var focus := _box(Color(0, 0, 0, 0), Palette.FALSE_SUN)
-	for state in ["normal", "disabled"]:
-		t.set_stylebox(state, "Button", normal)
-	t.set_stylebox("hover", "Button", hover)
-	t.set_stylebox("pressed", "Button", pressed)
-	t.set_stylebox("hover_pressed", "Button", pressed)
-	t.set_stylebox("focus", "Button", focus)
-	t.set_color("font_color", "Button", Palette.TEXT)
-	t.set_color("font_hover_color", "Button", Palette.FALSE_SUN)
-	t.set_color("font_pressed_color", "Button", Palette.FALSE_SUN)
-	t.set_color("font_disabled_color", "Button", Palette.TEXT_DIM.darkened(0.3))
-	t.set_color("font_color", "Label", Palette.TEXT)
-	t.set_color("default_color", "RichTextLabel", Palette.TEXT)
-	t.set_stylebox("panel", "PanelContainer", _box(panel_bg, edge_col))
-	t.set_stylebox("normal", "LineEdit", _box(Palette.VOID, edge_col))
-	t.set_stylebox("focus", "LineEdit", _box(Palette.VOID, Palette.FALSE_SUN))
-	t.set_color("font_color", "LineEdit", Palette.TEXT)
-	theme = t
+	theme = UiTheme.build_theme(settings, _fs())
 
 
 func _sprite_rect(entry: Dictionary, px_size: float) -> TextureRect:
@@ -265,13 +247,7 @@ func _safe_margins() -> Vector4:
 
 
 func _box(bg: Color, edge: Color, pad: int = -1) -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = bg
-	s.border_color = edge
-	s.set_border_width_all(2)
-	s.set_corner_radius_all(4)
-	s.set_content_margin_all(pad if pad >= 0 else int(8 * settings.text_scale()))
-	return s
+	return UiTheme.box(bg, edge, pad if pad >= 0 else int(8 * settings.text_scale()), 5, 2, false)
 
 
 func _compact_btn(b: Button, font_px: int = -1) -> void:
@@ -327,6 +303,10 @@ func _clear() -> void:
 	_banner_ttl = 0.0
 	log_view = null
 	look_label = null
+	_look_icon = null
+	_status_strip = null
+	_quick_talents_box = null
+	_hover_active = false
 	_mode_bar = null
 	_action_btns.clear()
 	overlay = null
@@ -394,31 +374,48 @@ func _show_title() -> void:
 	_menu_back = Callable()
 	screen = Screen.TITLE
 	_sync_audio_context()
-	var col := _menu_column(540.0)
-	var crest := _emblem_rect("title_crest", 72.0 * settings.text_scale())
+	var col := _menu_column(560.0)
+	var backdrop := TitleBackdrop.new()
+	backdrop.reduced_motion = settings.reduced_motion
+	add_child(backdrop)
+	move_child(backdrop, 1)
+	var card := PanelContainer.new()
+	UiTheme.style_card(card, settings, Palette.GOLD if settings.high_contrast else Palette.PANEL_EDGE, int(18 * settings.text_scale()))
+	col.add_child(card)
+	var inner := VBoxContainer.new()
+	inner.add_theme_constant_override("separation", int(10 * settings.text_scale()))
+	card.add_child(inner)
+	var crest := _emblem_rect("title_crest", 88.0 * settings.text_scale())
 	if crest != null:
 		var cc := CenterContainer.new()
 		cc.add_child(crest)
-		col.add_child(cc)
+		inner.add_child(cc)
 	var title := _label("ABYSSAL SOVEREIGN", Palette.LUX, 2.2)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	col.add_child(title)
+	inner.add_child(title)
 	var sub := _label("A descent beneath Terra Tenebrae", Palette.RECORD, 1.0)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	col.add_child(sub)
-	col.add_child(_label(""))
-	if SaveIO.exists():
+	inner.add_child(sub)
+	var rule := ColorRect.new()
+	rule.color = Color(Palette.GOLD, 0.42)
+	rule.custom_minimum_size = Vector2(0.0, 1.0)
+	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	inner.add_child(rule)
+	var has_save := SaveIO.exists()
+	if has_save:
 		var cont := _btn("Continue", _continue_run)
-		col.add_child(cont)
+		UiTheme.style_primary_button(cont, settings)
+		inner.add_child(cont)
 		cont.call_deferred("grab_focus")
 	var nb := _btn("New Run", _show_create)
-	col.add_child(nb)
-	if not SaveIO.exists():
+	if not has_save:
+		UiTheme.style_primary_button(nb, settings)
 		nb.call_deferred("grab_focus")
-	col.add_child(_btn("Codex", func() -> void: _show_codex(_show_title)))
-	col.add_child(_btn("Settings", func() -> void: _show_settings(_show_title)))
+	inner.add_child(nb)
+	inner.add_child(_btn("Codex", func() -> void: _show_codex(_show_title)))
+	inner.add_child(_btn("Settings", func() -> void: _show_settings(_show_title)))
 	if not OS.has_feature("web"):
-		col.add_child(_btn("Quit", func() -> void: get_tree().quit()))
+		inner.add_child(_btn("Quit", func() -> void: get_tree().quit()))
 	var mode_tag := "Tiles 32x32" if settings.render_mode == "tiles" else "Classic Glyph"
 	var foot := _label("Set in the world of FALSE LIGHT · v%s (%s)" % [APP_VERSION, mode_tag], Palette.TEXT_DIM, 0.75)
 	foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -465,9 +462,17 @@ func _show_create() -> void:
 		_pick_class = db.ids("classes")[0]
 	if _pick_profile == "":
 		_pick_profile = Difficulty.normalise(db, settings.last_profile)
+	var s := settings.text_scale()
 	var col := _menu_column(1080.0)
-	col.add_theme_constant_override("separation", int(8 * settings.text_scale()))
+	col.add_theme_constant_override("separation", int(8 * s))
 	col.add_child(_label("Who descends?", Palette.LUX, 1.4))
+
+	var build_chip := _label("", Palette.FALSE_SUN, 0.85)
+	var update_chip := func() -> void:
+		var sp_name := String(db.get_def("species", _pick_species).get("name", _pick_species))
+		var cl_name := String(db.get_def("classes", _pick_class).get("name", _pick_class))
+		var pf_name := String(db.get_def("difficulty", _pick_profile).get("name", _pick_profile))
+		build_chip.text = "%s %s · %s" % [sp_name, cl_name, pf_name]
 
 	var top_bar := HBoxContainer.new()
 	top_bar.add_theme_constant_override("separation", 12)
@@ -475,35 +480,59 @@ func _show_create() -> void:
 	var rebuild_preview := func() -> void:
 		for c in preview_holder.get_children():
 			c.queue_free()
-		preview_holder.add_child(_avatar_preview_box(64.0 * settings.text_scale()))
+		preview_holder.add_child(_avatar_preview_box(64.0 * s))
+		update_chip.call()
 	rebuild_preview.call()
 	top_bar.add_child(preview_holder)
+	var name_col := VBoxContainer.new()
+	name_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name_col.add_theme_constant_override("separation", 4)
 	var name_edit := LineEdit.new()
 	name_edit.placeholder_text = "Name (optional)"
 	name_edit.max_length = 24
 	name_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	name_edit.custom_minimum_size.y = 48.0 * settings.text_scale()
-	top_bar.add_child(name_edit)
+	name_edit.custom_minimum_size.y = 48.0 * s
+	name_col.add_child(name_edit)
+	name_col.add_child(build_chip)
+	top_bar.add_child(name_col)
 	col.add_child(top_bar)
 
-	col.add_child(_label("Origin", Palette.GOLD, 1.05))
+	var origin_card := PanelContainer.new()
+	UiTheme.style_card(origin_card, settings, Palette.PANEL_EDGE, int(10 * s))
+	var origin_vb := VBoxContainer.new()
+	origin_vb.add_theme_constant_override("separation", int(6 * s))
+	origin_card.add_child(origin_vb)
+	origin_vb.add_child(UiTheme.make_section_header("Origin", Palette.GOLD, _fs(1.05)))
 	var sp_desc := _label("", Palette.TEXT_DIM, 0.85)
-	col.add_child(_choice_row("species", sp_desc, rebuild_preview))
-	col.add_child(sp_desc)
+	origin_vb.add_child(_choice_row("species", sp_desc, rebuild_preview))
+	origin_vb.add_child(sp_desc)
+	col.add_child(origin_card)
 
-	col.add_child(_label("Calling", Palette.GOLD, 1.05))
+	var calling_card := PanelContainer.new()
+	UiTheme.style_card(calling_card, settings, Palette.PANEL_EDGE, int(10 * s))
+	var calling_vb := VBoxContainer.new()
+	calling_vb.add_theme_constant_override("separation", int(6 * s))
+	calling_card.add_child(calling_vb)
+	calling_vb.add_child(UiTheme.make_section_header("Calling", Palette.GOLD, _fs(1.05)))
 	var cl_desc := _label("", Palette.TEXT_DIM, 0.85)
-	col.add_child(_choice_row("classes", cl_desc, rebuild_preview))
-	col.add_child(cl_desc)
+	calling_vb.add_child(_choice_row("classes", cl_desc, rebuild_preview))
+	calling_vb.add_child(cl_desc)
+	col.add_child(calling_card)
 
-	col.add_child(_label("Descent", Palette.GOLD, 1.05))
+	var descent_card := PanelContainer.new()
+	UiTheme.style_card(descent_card, settings, Palette.PANEL_EDGE, int(10 * s))
+	var descent_vb := VBoxContainer.new()
+	descent_vb.add_theme_constant_override("separation", int(6 * s))
+	descent_card.add_child(descent_vb)
+	descent_vb.add_child(UiTheme.make_section_header("Descent", Palette.GOLD, _fs(1.05)))
 	var pf_desc := _label("", Palette.TEXT_DIM, 0.85)
-	col.add_child(_profile_row(pf_desc))
-	col.add_child(pf_desc)
+	descent_vb.add_child(_profile_row(pf_desc, update_chip))
+	descent_vb.add_child(pf_desc)
+	col.add_child(descent_card)
 
 	var seed_edit := LineEdit.new()
 	seed_edit.placeholder_text = "Seed (blank for random)"
-	seed_edit.custom_minimum_size.y = 44.0 * settings.text_scale()
+	seed_edit.custom_minimum_size.y = 44.0 * s
 	col.add_child(seed_edit)
 
 	var row := HBoxContainer.new()
@@ -517,8 +546,9 @@ func _show_create() -> void:
 		settings.save_to_disk()
 		_start_game(World.new_run(db, seed_value, _pick_species, _pick_class, name_edit.text, _pick_profile)))
 	begin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	UiTheme.style_primary_button(begin, settings)
 	row.add_child(begin)
-	row.add_child(_btn("Back", _show_title, 140.0 * settings.text_scale()))
+	row.add_child(_btn("Back", _show_title, 140.0 * s))
 	col.add_child(row)
 	begin.call_deferred("grab_focus")
 
@@ -553,7 +583,7 @@ func _choice_row(kind: String, desc: Label, on_pick: Callable = Callable()) -> C
 
 
 ## Run profile picker (M7.8). Permadeath is the same in every profile.
-func _profile_row(desc: Label) -> Control:
+func _profile_row(desc: Label, on_pick: Callable = Callable()) -> Control:
 	var flow := HFlowContainer.new()
 	flow.add_theme_constant_override("h_separation", 8)
 	flow.add_theme_constant_override("v_separation", 8)
@@ -568,7 +598,9 @@ func _profile_row(desc: Label) -> Control:
 		b.toggled.connect(func(on: bool) -> void:
 			if on:
 				_pick_profile = id
-				desc.text = Difficulty.summary(db, id))
+				desc.text = Difficulty.summary(db, id)
+				if on_pick.is_valid():
+					on_pick.call())
 		flow.add_child(b)
 	desc.text = Difficulty.summary(db, _pick_profile)
 	return flow
@@ -625,6 +657,16 @@ func _start_game(w: World) -> void:
 	_sync_audio_context()
 	_seen_spheres.clear()
 	_seen_bosses.clear()
+	var sp := clampi(int(world.current_floor_def().get("sphere", 1)), 1, 7)
+	_seen_spheres[sp] = true
+	if world.turns == 0:
+		var op := frames.opening_frame()
+		if not op.is_empty():
+			_show_banner("ABYSSAL SOVEREIGN", String(op.get("title", "")), String(op.get("subtitle", "")), "sphere_%d" % sp, Palette.LUX)
+	else:
+		var sf := frames.sphere_frame(sp)
+		if not sf.is_empty():
+			_show_banner("SPHERE %d" % sp, String(sf.get("title", "")), String(sf.get("subtitle", "")), "sphere_%d" % sp, Palette.FALSE_SUN)
 
 
 func _reset_layout_and_view() -> void:
@@ -645,16 +687,6 @@ func _reset_layout_and_view() -> void:
 		_close_overlay()
 		_build_game_screen()
 		_say("View recentered.")
-	var sp := clampi(int(world.current_floor_def().get("sphere", 1)), 1, 7)
-	_seen_spheres[sp] = true
-	if world.turns == 0:
-		var op := frames.opening_frame()
-		if not op.is_empty():
-			_show_banner("ABYSSAL SOVEREIGN", String(op.get("title", "")), String(op.get("subtitle", "")), "sphere_%d" % sp, Palette.LUX)
-	else:
-		var sf := frames.sphere_frame(sp)
-		if not sf.is_empty():
-			_show_banner("SPHERE %d" % sp, String(sf.get("title", "")), String(sf.get("subtitle", "")), "sphere_%d" % sp, Palette.FALSE_SUN)
 
 
 func _dismiss_banner() -> void:
@@ -855,6 +887,7 @@ func _build_game_screen() -> void:
 	map.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	map.tile_tapped.connect(_on_tile_tapped)
 	map.tile_inspected.connect(_on_tile_inspected)
+	map.tile_hovered.connect(_on_tile_hovered)
 	_sync_map_settings()
 
 	var log_panel := PanelContainer.new()
@@ -865,10 +898,22 @@ func _build_game_screen() -> void:
 	var log_box := VBoxContainer.new()
 	log_box.add_theme_constant_override("separation", 3)
 	log_panel.add_child(log_box)
+	var look_row := HBoxContainer.new()
+	look_row.add_theme_constant_override("separation", 6)
+	_look_icon = TextureRect.new()
+	_look_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_look_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_look_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_look_icon.custom_minimum_size = Vector2(22.0 * minf(s, 1.2), 22.0 * minf(s, 1.2))
+	_look_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_look_icon.visible = false
+	look_row.add_child(_look_icon)
 	look_label = _label("", Palette.FALSE_SUN, 0.84)
+	look_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	look_label.max_lines_visible = 2 if portrait else 4
 	look_label.visible = false
-	log_box.add_child(look_label)
+	look_row.add_child(look_label)
+	log_box.add_child(look_row)
 	_mode_bar = HBoxContainer.new()
 	_mode_bar.add_theme_constant_override("separation", 6)
 	_mode_bar.visible = false
@@ -898,6 +943,27 @@ func _build_game_screen() -> void:
 	hud.scroll_active = false
 	hud.add_theme_font_size_override("normal_font_size", _fs(0.83))
 	hud.add_theme_font_size_override("bold_font_size", _fs(0.94))
+
+	_status_strip = HFlowContainer.new()
+	_status_strip.add_theme_constant_override("h_separation", 4)
+	_status_strip.add_theme_constant_override("v_separation", 4)
+	_status_strip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_status_strip.visible = false
+
+	_quick_talents_box = HFlowContainer.new()
+	_quick_talents_box.add_theme_constant_override("h_separation", 4)
+	_quick_talents_box.add_theme_constant_override("v_separation", 4)
+	_quick_talents_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_quick_talents_box.visible = false
+
+	var hud_box := VBoxContainer.new()
+	hud_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hud_box.add_theme_constant_override("separation", 4)
+	hud.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hud_box.add_child(hud)
+	hud_box.add_child(_status_strip)
+	if portrait or not settings.touch_controls:
+		hud_box.add_child(_quick_talents_box)
 
 	if portrait:
 		var edge_col := Palette.RECORD if settings.high_contrast else Palette.PANEL_EDGE
@@ -984,8 +1050,7 @@ func _build_game_screen() -> void:
 		var dscroll := ScrollContainer.new()
 		dscroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 		dscroll.custom_minimum_size.y = clampf(vp.y * 0.28, 130.0, 240.0)
-		hud.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		dscroll.add_child(hud)
+		dscroll.add_child(hud_box)
 		drawer.add_child(dscroll)
 		_hud_drawer = drawer
 		add_child(drawer)
@@ -1050,10 +1115,10 @@ func _build_game_screen() -> void:
 		drawer_l.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 		drawer_l.custom_minimum_size.y = clampf(vp.y * 0.24, 110.0, 180.0)
 		drawer_l.visible = _hud_stats_expanded
-		hud.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		drawer_l.add_child(hud)
+		drawer_l.add_child(hud_box)
 		_hud_drawer = drawer_l
 		ctrl_vb.add_child(drawer_l)
+		ctrl_vb.add_child(_quick_talents_box)
 		ctrl_vb.add_child(_make_quick_bar(s, false, side_fs))
 		ctrl_vb.add_child(_make_action_grid(4 if side_w >= 290.0 else 3, clampf(34.0 * minf(s, 1.15), 32.0, 42.0), 3, true, true, side_fs))
 		side.add_child(ctrl_scroll)
@@ -1065,8 +1130,7 @@ func _build_game_screen() -> void:
 		var hud_scroll := ScrollContainer.new()
 		hud_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 		hud_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		hud.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		hud_scroll.add_child(hud)
+		hud_scroll.add_child(hud_box)
 		side.add_child(hud_scroll)
 		side.add_child(_make_quick_bar(s, false, side_fs))
 		side.add_child(_make_action_grid(3, clampf(34.0 * minf(s, 1.2), 32.0, 42.0), 3, true, true, side_fs))
@@ -1110,7 +1174,7 @@ func _sync_audio_context() -> void:
 		audio.set_ambience_sphere(sp)
 		var ctx := "sphere_" + AudioManager.SPHERE_NAMES[sp]
 		var fl := world.current_floor()
-		if fl != null and fl.get_tile(world.player.pos) == Tiles.SANCTUARY_FLOOR:
+		if (fl != null and fl.get_tile(world.player.pos) == Tiles.SANCTUARY_FLOOR) or String(fd.get("region_kind", "")) == "sanctuary":
 			ctx = "sanctuaries"
 		else:
 			for foe in world.visible_hostiles():
@@ -1150,6 +1214,7 @@ func _sync_map_settings() -> void:
 	map.integer_scale = settings.integer_scale
 	map.camera_zoom = settings.camera_zoom
 	map.decorative_lighting = settings.decorative_lighting
+	map.minimap_enabled = settings.minimap_enabled
 	map.color_mode = settings.color_mode
 	map.high_contrast = settings.high_contrast
 	map.vfx.anim_speed = settings.anim_speed
@@ -1271,7 +1336,64 @@ func _update_hud() -> void:
 		t.append("[color=#%s]In view: %d[/color]" % [Palette.ALERT.to_html(false), foes.size()])
 	t.append("[color=#%s]Turn %d[/color]" % [Palette.TEXT_DIM.to_html(false), world.turns])
 	hud.text = "\n".join(t)
+	_update_status_strip(p)
+	_update_quick_talents(p)
 	_update_action_highlights()
+
+
+func _update_status_strip(p: Actor) -> void:
+	if _status_strip == null or not is_instance_valid(_status_strip):
+		return
+	for c in _status_strip.get_children():
+		c.queue_free()
+	var sc := minf(settings.text_scale(), 1.25)
+	var pfs := clampi(_fs(0.68), 11, 15)
+	if p.has_trait("mask_stances"):
+		var m_entry := registry.player_layers(p)[-1] if (registry != null and p.mask != "" and p.mask != "bare_face" and not registry.player_layers(p).is_empty()) else {}
+		var m_icon := _sprite_rect(m_entry, 16.0 * sc) if not m_entry.is_empty() else null
+		var m_col := Color(Masks.color(p.mask))
+		var m_tip := "%s (Mask risk %d/%d)" % [Masks.label(p.mask), p.mask_risk, World.MASK_RISK_MAX]
+		_status_strip.add_child(UiTheme.make_status_pill(m_icon, "%s %d/%d" % [Masks.label(p.mask).left(8), p.mask_risk, World.MASK_RISK_MAX], m_col, m_tip, pfs))
+	if world.contract != "":
+		var cdef: Dictionary = db.get_def("contracts", world.contract)
+		var c_icon := _sprite_rect(registry.icon_region("contract:" + world.contract), 16.0 * sc) if registry != null else null
+		var c_name := String(cdef.get("name", world.contract))
+		var c_tip := "%s (%d/%d): %s" % [c_name, world.contract_progress, int(cdef.get("floors", 2)), String(cdef.get("oath_text", ""))]
+		_status_strip.add_child(UiTheme.make_status_pill(c_icon, "%s %d/%d" % [c_name.left(10), world.contract_progress, int(cdef.get("floors", 2))], Color("#c77dff"), c_tip, pfs))
+	for s in p.statuses:
+		var sid := String(s["id"])
+		var sd := db.get_def("statuses", sid)
+		var s_icon := _sprite_rect(registry.status_region(sid), 16.0 * sc) if registry != null else null
+		var s_col := Color(String(sd.get("color", "#eee5d3")))
+		var s_name := String(sd.get("name", sid))
+		var s_tip := "%s (%d turns): %s" % [s_name, int(s["turns"]), String(sd.get("description", ""))]
+		_status_strip.add_child(UiTheme.make_status_pill(s_icon, "%s %dt" % [s_name.left(9), int(s["turns"])], s_col, s_tip, pfs))
+	_status_strip.visible = _status_strip.get_child_count() > 0
+
+
+func _update_quick_talents(p: Actor) -> void:
+	if _quick_talents_box == null or not is_instance_valid(_quick_talents_box):
+		return
+	for c in _quick_talents_box.get_children():
+		c.queue_free()
+	var acts := world.learned_active_talents()
+	var sc := minf(settings.text_scale(), 1.15)
+	var tfs := clampi(_fs(0.70), 11, 15)
+	for i in mini(acts.size(), 6):
+		var tid: String = acts[i]
+		var td := db.get_def("talents", tid)
+		var cost := int(td.get("cost", 0))
+		var cd := p.cooldown(tid)
+		var short_name := String(td["name"]).left(11)
+		var lbl := "[%d] %s%s" % [i + 1, short_name, " (%d)" % cd if cd > 0 else ""]
+		var b := _btn(lbl, func() -> void: _activate_talent(tid))
+		b.custom_minimum_size = Vector2(0.0, 28.0 * sc)
+		b.focus_mode = Control.FOCUS_NONE
+		b.disabled = cd > 0 or p.resource < cost
+		b.tooltip_text = "%s (%d %s, %dcd): %s" % [td["name"], cost, p.resource_label(), int(td.get("cooldown", 0)), td["description"]]
+		_compact_btn(b, tfs)
+		_quick_talents_box.add_child(b)
+	_quick_talents_box.visible = _quick_talents_box.get_child_count() > 0
 
 
 func _set_btn_accent(key: String, active: bool, col: Color = Palette.FALSE_SUN) -> void:
@@ -1362,7 +1484,11 @@ func _sync_mode_bar() -> void:
 ## Called after any player action: redraw, autosave, and end-of-run screens.
 func _after_action() -> void:
 	aim_mode.clear()
+	_hover_active = false
 	look_label.visible = false
+	if _look_icon != null:
+		_look_icon.visible = false
+		_look_icon.texture = null
 	if map != null:
 		map.aim_path = []
 		map.marker = Vector2i(-1, -1) if travel.is_empty() else travel[travel.size() - 1]
@@ -1453,8 +1579,12 @@ func _act_rest() -> void:
 func _say(text: String) -> void:
 	if look_label == null:
 		return
+	_hover_active = false
 	look_label.text = text
 	look_label.visible = text != ""
+	if _look_icon != null:
+		_look_icon.visible = false
+		_look_icon.texture = null
 
 
 func _act_explore() -> void:
@@ -1647,25 +1777,89 @@ func _confirm_aim() -> void:
 		_refresh()
 
 
+func _update_inspect_readout(p: Vector2i) -> void:
+	if world == null or look_label == null:
+		return
+	var fm := world.current_floor()
+	var text := world.describe_at(p)
+	var foe := fm.actor_at(p) if fm != null else null
+	if foe != null and not foe.is_player and fm.is_visible(p):
+		text += " " + Assist.inspect_actor(world, foe)
+	look_label.text = text
+	look_label.visible = text != ""
+	if _look_icon != null:
+		var entry := {}
+		if registry != null and fm != null and fm.is_explored(p):
+			if fm.is_visible(p) and foe != null:
+				if foe.is_player:
+					var layers := registry.player_layers(foe)
+					if not layers.is_empty():
+						entry = layers[0]
+				else:
+					entry = registry.actor_region(foe, db)
+			else:
+				var feat := fm.revealed_feature_at(p)
+				if fm.is_visible(p) and String(feat.get("kind", "")) == "npc":
+					entry = registry.npc_region(String(feat.get("sub", "")))
+				else:
+					var items := fm.items_at(p)
+					if not items.is_empty():
+						entry = registry.item_region(items[0], db)
+		var tex := registry.make_atlas_texture(entry) if (registry != null and not entry.is_empty()) else null
+		_look_icon.texture = tex
+		_look_icon.visible = tex != null
+
+
 func _toggle_look() -> void:
 	_cancel_aim()
+	_hover_active = false
 	look_mode = not look_mode
-	look_label.visible = look_mode
-	look_label.text = "Look: tap a tile to inspect it." if look_mode else ""
+	if look_mode and world != null:
+		if map != null:
+			map.marker = world.player.pos
+			map.queue_redraw()
+		look_label.text = "Look: arrows/tap to inspect, Esc to exit."
+		look_label.visible = true
+	else:
+		if map != null:
+			map.marker = Vector2i(-1, -1)
+			map.queue_redraw()
+		look_label.text = ""
+		look_label.visible = false
+		if _look_icon != null:
+			_look_icon.visible = false
+			_look_icon.texture = null
 	_sync_mode_bar()
 
 
 func _on_tile_inspected(p: Vector2i) -> void:
 	look_mode = false
+	_hover_active = false
 	map.marker = p
-	var text := world.describe_at(p)
-	var foe := world.current_floor().actor_at(p)
-	if foe != null and not foe.is_player and world.current_floor().is_visible(p):
-		text += " " + Assist.inspect_actor(world, foe)
-	look_label.text = text
-	look_label.visible = true
+	_update_inspect_readout(p)
 	map.queue_redraw()
 	_sync_mode_bar()
+
+
+func _on_tile_hovered(p: Vector2i) -> void:
+	if world == null or screen != Screen.GAME or _overlay_open() or world.state != World.State.PLAYING:
+		return
+	if look_mode or not aim_mode.is_empty() or not travel.is_empty() or not auto.is_empty():
+		return
+	var fm := world.current_floor()
+	if fm == null or not fm.in_bounds(p) or not fm.is_explored(p):
+		if _hover_active:
+			_say("")
+		return
+	var foe := fm.actor_at(p)
+	var feat := fm.revealed_feature_at(p)
+	var items := fm.items_at(p)
+	var interesting := (fm.is_visible(p) and foe != null and not foe.is_player) or not items.is_empty() or (not feat.is_empty() and Ecology.is_interactive(feat))
+	if interesting:
+		_update_inspect_readout(p)
+		_hover_active = true
+	elif _hover_active:
+		_say("")
 
 
 func _on_tile_tapped(p: Vector2i) -> void:
@@ -1794,12 +1988,15 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventKey) or not event.is_pressed():
 		return
 	var k := event as InputEventKey
+	var vp := get_viewport()
 	if _capture_action != "":
-		get_viewport().set_input_as_handled()
+		if vp != null:
+			vp.set_input_as_handled()
 		_finish_capture(k.keycode)
 		return
 	if screen == Screen.GAME and not _overlay_open() and _stop_auto():
-		get_viewport().set_input_as_handled()
+		if vp != null:
+			vp.set_input_as_handled()
 		return
 	if k.keycode == KEY_ESCAPE:
 		if screen == Screen.GAME:
@@ -1813,7 +2010,8 @@ func _unhandled_input(event: InputEvent) -> void:
 					_toggle_look()
 			else:
 				_show_pause()
-			get_viewport().set_input_as_handled()
+			if vp != null:
+				vp.set_input_as_handled()
 		elif screen == Screen.CREATE or screen == Screen.END:
 			_show_title()
 		elif screen == Screen.TITLE and _menu_back.is_valid():
@@ -1824,13 +2022,39 @@ func _unhandled_input(event: InputEvent) -> void:
 	if screen != Screen.GAME or _overlay_open() or world.state != World.State.PLAYING:
 		return
 	if not aim_mode.is_empty():
-		get_viewport().set_input_as_handled()
+		if vp != null:
+			vp.set_input_as_handled()
 		if k.keycode == KEY_TAB:
 			_cycle_aim()
 		elif k.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_F]:
 			_confirm_aim()
+		elif KEY_DIRS.has(k.keycode):
+			var fm := world.current_floor()
+			var cur: Vector2i = aim_mode.get("target", world.player.pos)
+			var step_dir: Vector2i = KEY_DIRS[k.keycode]
+			var cand: Vector2i = cur + step_dir
+			var max_r := int(aim_mode.get("range", 5))
+			if fm != null and fm.in_bounds(cand) and Grid.chebyshev(world.player.pos, cand) <= max_r:
+				aim_mode["target"] = cand
+				_update_aim_visual()
 		return
-	get_viewport().set_input_as_handled()
+	if look_mode:
+		if vp != null:
+			vp.set_input_as_handled()
+		if KEY_DIRS.has(k.keycode):
+			var fm := world.current_floor()
+			var base: Vector2i = map.marker if (map != null and fm != null and fm.in_bounds(map.marker)) else world.player.pos
+			var step_dir: Vector2i = KEY_DIRS[k.keycode]
+			var cand: Vector2i = base + step_dir
+			if fm != null and fm.in_bounds(cand):
+				map.marker = cand
+				_update_inspect_readout(cand)
+				map.queue_redraw()
+		elif k.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE] or settings.action_for(k.keycode) == "look":
+			_toggle_look()
+		return
+	if vp != null:
+		vp.set_input_as_handled()
 	if k.unicode == 62 or k.unicode == 60 or k.keycode == KEY_ENTER or k.keycode == KEY_KP_ENTER:
 		_act_stairs()
 	elif KEY_DIRS.has(k.keycode):
@@ -1844,8 +2068,21 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif k.keycode >= KEY_1 and k.keycode <= KEY_6:
 		var idx := k.keycode - KEY_1
 		var acts := world.learned_active_talents()
-		if idx < acts.size() and world.player_use_talent(acts[idx]):
-			_after_action()
+		if idx < acts.size():
+			_activate_talent(acts[idx])
+
+
+func _activate_talent(tid: String) -> void:
+	if world == null or world.state != World.State.PLAYING:
+		return
+	var td := db.get_def("talents", tid)
+	var p := world.player
+	if p.cooldown(tid) <= 0 and p.resource >= int(td.get("cost", 0)) and String(td.get("targeting", "")) == "tile":
+		_start_aim("talent", {"tid": tid, "range": int(td.get("range", 4)), "name": String(td["name"]), "targeting": "tile"})
+	elif world.player_use_talent(tid):
+		_after_action()
+	else:
+		_refresh()
 
 
 func _run_shortcut(action: String) -> void:
@@ -1910,7 +2147,8 @@ func _show_build() -> void:
 	if not res_parts.is_empty():
 		col.add_child(_label("Resists: " + ", ".join(res_parts), Palette.RECORD, 0.85))
 	for st in p.statuses:
-		var sd := db.get_def("statuses", String(st["id"]))
+		var sid := String(st["id"])
+		var sd := db.get_def("statuses", sid)
 		var fx: PackedStringArray = []
 		for mk in sd.get("mods", {}):
 			fx.append("%s %+d" % [String(mk).replace("_", " "), int(sd["mods"][mk])])
@@ -1918,7 +2156,16 @@ func _show_build() -> void:
 			fx.append("%+d health a turn" % int(sd["regen"]))
 		var tail := (" (" + ", ".join(fx) + ")") if not fx.is_empty() else ""
 		var then := ", then %s" % String(db.get_def("statuses", String(sd["on_expire"]))["name"]) if sd.has("on_expire") and db.has("statuses", String(sd["on_expire"])) else ""
-		col.add_child(_label("%s, %d turns%s%s: %s" % [sd["name"], int(st["turns"]), then, tail, sd.get("description", "")], Color(String(sd.get("color", "#eee5d3"))).lerp(Palette.TEXT, 0.3), 0.82))
+		var srow := HBoxContainer.new()
+		srow.add_theme_constant_override("separation", 6)
+		var sicon := _sprite_rect(registry.status_region(sid), 18.0 * settings.text_scale()) if registry != null else null
+		if sicon != null:
+			sicon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			srow.add_child(sicon)
+		var slbl := _label("%s, %d turns%s%s: %s" % [sd["name"], int(st["turns"]), then, tail, sd.get("description", "")], Color(String(sd.get("color", "#eee5d3"))).lerp(Palette.TEXT, 0.3), 0.82)
+		slbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		srow.add_child(slbl)
+		col.add_child(srow)
 	for sline in ItemSets.summaries(p, db):
 		col.add_child(_label("Set: " + sline, Palette.GOOD, 0.85))
 	var attr_row := HBoxContainer.new()
@@ -1944,7 +2191,8 @@ func _show_build() -> void:
 			by_tree[tname] = []
 		by_tree[tname].append(td)
 	for tname in by_tree:
-		col.add_child(_label(String(tname), Palette.GOLD, 1.0))
+		var tree_icon := _sprite_rect(registry.tree_icon_region(String(tname)), 20.0 * settings.text_scale()) if registry != null else null
+		col.add_child(UiTheme.make_section_header(String(tname), Palette.GOLD, _fs(1.0), tree_icon))
 		var list: Array = by_tree[tname]
 		list.sort_custom(func(a, b): return int(a["tier"]) < int(b["tier"]))
 		for td in list:
@@ -1952,8 +2200,9 @@ func _show_build() -> void:
 			var rank := p.talent_rank(tid)
 			var max_r := int(td["max_rank"])
 			var reason := world.can_learn_talent(tid)
+			var pips := "●".repeat(rank) + "○".repeat(maxi(0, max_r - rank))
 			var tag := "Active (%d %s, %dcd)" % [int(td.get("cost", 0)), p.resource_label(), int(td.get("cooldown", 0))] if String(td["kind"]) == "active" else "Passive"
-			var label_txt := "%s [%d/%d] — %s" % [td["name"], rank, max_r, tag]
+			var label_txt := "%s %s [%d/%d] — %s" % [td["name"], pips, rank, max_r, tag]
 			var b := _btn(label_txt, func() -> void:
 				if world.player_learn_talent(tid):
 					_refresh()
@@ -1983,10 +2232,7 @@ func _show_abilities() -> void:
 		var status_tag := "CD %d" % cd if cd > 0 else ("%d %s" % [cost, p.resource_label()])
 		var b := _btn("%s%s (%s)" % [key_tag, td["name"], status_tag], func() -> void:
 			_close_overlay()
-			if String(td.get("targeting", "")) == "tile":
-				_start_aim("talent", {"tid": tid, "range": int(td.get("range", 4)), "name": String(td["name"]), "targeting": "tile"})
-			elif world.player_use_talent(tid):
-				_after_action())
+			_activate_talent(tid))
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.disabled = cd > 0 or p.resource < cost
 		col.add_child(b)
@@ -2518,44 +2764,143 @@ func _show_codex(back: Callable = Callable()) -> void:
 		col = _menu_column(720.0)
 		_subscreen_header(col, "Codex of Terra Tenebrae", Palette.FALSE_SUN, back)
 	col.add_child(_label("Knowledge only — grants no power; unseen entries stay unrecorded.", Palette.TEXT_DIM, 0.84))
-	col.add_child(_label("Atlas Places: %d / %d   Creatures: %d / %d   Armory & Relics: %d / %d" % [
-		codex.floors.size(), db.ids("floors").size(),
-		codex.creatures.size(), db.ids("monsters").size(),
-		codex.items.size(), db.ids("items").size(),
-	], Palette.GOLD, 0.88))
-	col.add_child(_label("People: %d / %d   Institutions: %d / %d   Threads: %d / %d" % [
-		codex.npcs.size(), db.ids("npcs").size(),
-		codex.factions.size(), db.ids("factions").size(),
-		codex.threads.size(), db.ids("threads").size(),
-	], Palette.GOLD, 0.88))
-	if not codex.creatures.is_empty():
-		var cnames: PackedStringArray = []
-		var ckeys := codex.creatures.keys()
-		ckeys.sort()
-		for cid in ckeys:
-			if db.has("monsters", String(cid)):
-				cnames.append(String(db.get_def("monsters", String(cid))["name"]))
-		col.add_child(_label("Encountered foes: " + ", ".join(cnames.slice(0, 12)) + (" ..." if cnames.size() > 12 else ""), Palette.TEXT, 0.8))
-	if not codex.floors.is_empty():
-		var fnames: PackedStringArray = []
-		var fkeys := codex.floors.keys()
-		fkeys.sort()
-		for fid in fkeys:
-			if db.has("floors", String(fid)):
-				fnames.append(String(db.get_def("floors", String(fid))["name"]))
-		col.add_child(_label("Walked regions: " + ", ".join(fnames), Palette.TEXT, 0.8))
-	col.add_child(_label("Run History (%d recorded):" % codex.runs.size(), Palette.FALSE_SUN, 0.9))
-	if codex.runs.is_empty():
-		col.add_child(_label("  No completed descents yet.", Palette.TEXT_DIM, 0.82))
-	else:
-		for r in codex.runs.slice(0, 8):
-			var line := "  %s (%s %s, %s) — %s at depth %d (%d turns, %d threads)" % [
-				String(r.get("hero", "?")), String(r.get("species", "")), String(r.get("class_id", "")),
-				String(Difficulty.profile(db, String(r.get("difficulty", "exile"))).get("name", "Exile")),
-				String(r.get("title", r.get("outcome", ""))), int(r.get("depth", 1)), int(r.get("turns", 0)), int(r.get("threads_settled", 0))
-			]
-			col.add_child(_label(line, Palette.GOOD if String(r.get("outcome", "")) == "victory" else Palette.TEXT_DIM, 0.8))
+	var s := settings.text_scale()
+	var tabs := HFlowContainer.new()
+	tabs.add_theme_constant_override("h_separation", 6)
+	tabs.add_theme_constant_override("v_separation", 6)
+	for tspec in [["overview", "Overview"], ["foes", "Foes"], ["places", "Places"], ["armory", "Armory"], ["runs", "Runs"]]:
+		var tid: String = tspec[0]
+		var tb := _btn(String(tspec[1]), func() -> void:
+			_codex_tab = tid
+			_show_codex(back))
+		tb.custom_minimum_size = Vector2(0.0, 36.0 * minf(s, 1.2))
+		tb.focus_mode = Control.FOCUS_NONE
+		_compact_btn(tb, clampi(_fs(0.78), 13, 19))
+		if _codex_tab == tid:
+			UiTheme.style_primary_button(tb, settings)
+		tabs.add_child(tb)
+	col.add_child(tabs)
+
+	if _codex_tab == "overview":
+		col.add_child(_label("Atlas Places: %d / %d   Creatures: %d / %d   Armory & Relics: %d / %d" % [
+			codex.floors.size(), db.ids("floors").size(),
+			codex.creatures.size(), db.ids("monsters").size(),
+			codex.items.size(), db.ids("items").size(),
+		], Palette.GOLD, 0.88))
+		col.add_child(_label("People: %d / %d   Institutions: %d / %d   Threads: %d / %d" % [
+			codex.npcs.size(), db.ids("npcs").size(),
+			codex.factions.size(), db.ids("factions").size(),
+			codex.threads.size(), db.ids("threads").size(),
+		], Palette.GOLD, 0.88))
+		if not codex.creatures.is_empty():
+			var cnames: PackedStringArray = []
+			var ckeys := codex.creatures.keys()
+			ckeys.sort()
+			for cid in ckeys:
+				if db.has("monsters", String(cid)):
+					cnames.append(String(db.get_def("monsters", String(cid))["name"]))
+			col.add_child(_label("Encountered foes: " + ", ".join(cnames.slice(0, 12)) + (" ..." if cnames.size() > 12 else ""), Palette.TEXT, 0.8))
+		if not codex.floors.is_empty():
+			var fnames: PackedStringArray = []
+			var fkeys := codex.floors.keys()
+			fkeys.sort()
+			for fid in fkeys:
+				if db.has("floors", String(fid)):
+					fnames.append(String(db.get_def("floors", String(fid))["name"]))
+			col.add_child(_label("Walked regions: " + ", ".join(fnames), Palette.TEXT, 0.8))
+		col.add_child(_label("Run History (%d recorded):" % codex.runs.size(), Palette.FALSE_SUN, 0.9))
+		if codex.runs.is_empty():
+			col.add_child(_label("  No completed descents yet.", Palette.TEXT_DIM, 0.82))
+		else:
+			for r in codex.runs.slice(0, 8):
+				var line := "  %s (%s %s, %s) — %s at depth %d (%d turns, %d threads)" % [
+					String(r.get("hero", "?")), String(r.get("species", "")), String(r.get("class_id", "")),
+					String(Difficulty.profile(db, String(r.get("difficulty", "exile"))).get("name", "Exile")),
+					String(r.get("title", r.get("outcome", ""))), int(r.get("depth", 1)), int(r.get("turns", 0)), int(r.get("threads_settled", 0))
+				]
+				col.add_child(_label(line, Palette.GOOD if String(r.get("outcome", "")) == "victory" else Palette.TEXT_DIM, 0.8))
+	elif _codex_tab == "foes":
+		col.add_child(UiTheme.make_section_header("Encountered Foes (%d / %d)" % [codex.creatures.size(), db.ids("monsters").size()], Palette.GOLD, _fs(0.95)))
+		if codex.creatures.is_empty():
+			col.add_child(_label("No creatures recorded yet.", Palette.TEXT_DIM, 0.84))
+		else:
+			var ckeys := codex.creatures.keys()
+			ckeys.sort()
+			for cid in ckeys:
+				var sid := String(cid)
+				if not db.has("monsters", sid):
+					continue
+				var md := db.get_def("monsters", sid)
+				var row := HBoxContainer.new()
+				row.add_theme_constant_override("separation", 8)
+				var sp := _sprite_rect(registry.monster_region(sid), 28.0 * s) if registry != null else null
+				if sp != null:
+					sp.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+					row.add_child(sp)
+				var desc := String(md.get("description", ""))
+				var lbl := _label("%s (HP %d) — %s" % [String(md["name"]), int(md.get("hp", 0)), desc], Palette.TEXT, 0.82)
+				lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				row.add_child(lbl)
+				col.add_child(row)
+	elif _codex_tab == "places":
+		col.add_child(UiTheme.make_section_header("Walked Regions (%d / %d)" % [codex.floors.size(), db.ids("floors").size()], Palette.GOLD, _fs(0.95)))
+		if codex.floors.is_empty():
+			col.add_child(_label("No regions walked yet.", Palette.TEXT_DIM, 0.84))
+		else:
+			var fkeys := codex.floors.keys()
+			fkeys.sort()
+			for fid in fkeys:
+				var sid := String(fid)
+				if not db.has("floors", sid):
+					continue
+				var fd := db.get_def("floors", sid)
+				var sp_num := clampi(int(fd.get("depth", 1)), 1, 7)
+				var row := HBoxContainer.new()
+				row.add_theme_constant_override("separation", 8)
+				var em := _emblem_rect("sphere_%d" % sp_num, 22.0 * s)
+				if em != null:
+					em.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+					row.add_child(em)
+				var lbl := _label("%s — Sphere %d (%s)" % [String(fd["name"]), int(fd.get("depth", 1)), String(fd.get("sphere", ""))], Palette.TEXT, 0.84)
+				lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				row.add_child(lbl)
+				col.add_child(row)
+	elif _codex_tab == "armory":
+		col.add_child(UiTheme.make_section_header("Armory & Relics (%d / %d)" % [codex.items.size(), db.ids("items").size()], Palette.GOLD, _fs(0.95)))
+		if codex.items.is_empty():
+			col.add_child(_label("No articles recorded yet.", Palette.TEXT_DIM, 0.84))
+		else:
+			var ikeys := codex.items.keys()
+			ikeys.sort()
+			for iid in ikeys:
+				var sid := String(iid)
+				if not db.has("items", sid):
+					continue
+				var it_d := db.get_def("items", sid)
+				var row := HBoxContainer.new()
+				row.add_theme_constant_override("separation", 8)
+				var isp := _sprite_rect(registry.item_template_region(sid, db), 28.0 * s) if registry != null else null
+				if isp != null:
+					isp.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+					row.add_child(isp)
+				var lbl := _label("%s (%s) — %s" % [String(it_d["name"]), String(it_d.get("kind", "")), String(it_d.get("description", ""))], Color(String(it_d.get("color", "#eee5d3"))).lerp(Palette.TEXT, 0.35), 0.82)
+				lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				row.add_child(lbl)
+				col.add_child(row)
+	elif _codex_tab == "runs":
+		col.add_child(UiTheme.make_section_header("Run History (%d recorded)" % codex.runs.size(), Palette.FALSE_SUN, _fs(0.95)))
+		if codex.runs.is_empty():
+			col.add_child(_label("  No completed descents yet.", Palette.TEXT_DIM, 0.82))
+		else:
+			for r in codex.runs:
+				var line := "%s (%s %s, %s) — %s at depth %d (%d turns, %d threads)" % [
+					String(r.get("hero", "?")), String(r.get("species", "")), String(r.get("class_id", "")),
+					String(Difficulty.profile(db, String(r.get("difficulty", "exile"))).get("name", "Exile")),
+					String(r.get("title", r.get("outcome", ""))), int(r.get("depth", 1)), int(r.get("turns", 0)), int(r.get("threads_settled", 0))
+				]
+				col.add_child(_label(line, Palette.GOOD if String(r.get("outcome", "")) == "victory" else Palette.TEXT_DIM, 0.82))
 	var close := _btn("Close", func() -> void:
+		_codex_tab = "overview"
 		if back.is_valid():
 			back.call()
 		else:
@@ -2571,6 +2916,7 @@ func _show_pause() -> void:
 	var fd := world.current_floor_def()
 	col.add_child(_label("%s. Seed %d. Descent: %s." % [fd.get("name", ""), world.run_seed, String(Difficulty.profile(db, world.difficulty).get("name", "Exile"))], Palette.TEXT_DIM, 0.85))
 	var resume := _btn("Resume", _close_overlay)
+	UiTheme.style_primary_button(resume, settings)
 	col.add_child(resume)
 	col.add_child(_btn("Atlas", _show_atlas))
 	col.add_child(_btn("People & Institutions", _show_people))
@@ -2591,6 +2937,7 @@ func _show_settings(back: Callable) -> void:
 		_apply_theme()
 		_sync_audio_settings()
 		_settings_scroll_y = 0
+		_settings_tab = "all"
 		if screen == Screen.GAME:
 			_close_overlay()
 		back.call()
@@ -2610,145 +2957,181 @@ func _show_settings(back: Callable) -> void:
 		settings.save_to_disk()
 		_apply_theme()
 		_show_settings(back)
-	col.add_child(_stepper("Text size", "%d%%" % int(round(settings.text_scale() * 100)),
-		func(d: int) -> void:
-			settings.text_scale_index = clampi(settings.text_scale_index + d, 0, GameSettings.TEXT_SCALES.size() - 1)
-			rebuild.call()))
-	col.add_child(_stepper("Map tile size", "%d px" % settings.tile_size(),
-		func(d: int) -> void:
-			settings.tile_size_index = clampi(settings.tile_size_index + d, 0, GameSettings.TILE_SIZES.size() - 1)
-			rebuild.call()))
-	col.add_child(_btn("Renderer: %s" % ("Tiles (32x32)" if settings.render_mode == "tiles" else "Classic Glyph"), func() -> void:
-		settings.render_mode = "glyph" if settings.render_mode == "tiles" else "tiles"
-		_sync_map_settings()
-		rebuild.call()))
-	col.add_child(_stepper("Camera zoom", "%d%%" % int(round(settings.camera_zoom * 100)),
-		func(d: int) -> void:
-			var idx := GameSettings.ZOOM_LEVELS.find(settings.camera_zoom)
-			if idx < 0:
-				idx = 1
-			settings.camera_zoom = GameSettings.ZOOM_LEVELS[clampi(idx + d, 0, GameSettings.ZOOM_LEVELS.size() - 1)]
-			_sync_map_settings()
-			rebuild.call()))
-	col.add_child(_btn("Integer tile scaling: %s" % ("on" if settings.integer_scale else "off"), func() -> void:
-		settings.integer_scale = not settings.integer_scale
-		_sync_map_settings()
-		rebuild.call()))
-	col.add_child(_btn("Decorative lighting: %s" % ("on" if settings.decorative_lighting else "off"), func() -> void:
-		settings.decorative_lighting = not settings.decorative_lighting
-		_sync_map_settings()
-		rebuild.call()))
-	col.add_child(_stepper("Color palette", GameSettings.COLOR_MODES[settings.color_mode],
-		func(d: int) -> void:
-			var n := GameSettings.COLOR_MODES.size()
-			settings.color_mode = (settings.color_mode + d + n) % n
-			_sync_map_settings()
-			rebuild.call()))
-	col.add_child(_btn("High contrast: %s" % ("on" if settings.high_contrast else "off"), func() -> void:
-		settings.high_contrast = not settings.high_contrast
-		_sync_map_settings()
-		rebuild.call()))
-	col.add_child(_btn("Narrative framing: %s" % ("on" if settings.narrative_banners else "off"), func() -> void:
-		settings.narrative_banners = not settings.narrative_banners
-		rebuild.call()))
-	col.add_child(_stepper("Animation speed", "%.1fx" % settings.anim_speed,
-		func(d: int) -> void:
-			var idx := GameSettings.ANIM_SPEEDS.find(settings.anim_speed)
-			if idx < 0:
-				idx = 1
-			settings.anim_speed = GameSettings.ANIM_SPEEDS[clampi(idx + d, 0, GameSettings.ANIM_SPEEDS.size() - 1)]
-			_sync_map_settings()
-			rebuild.call()))
-	col.add_child(_btn("Instant actions: %s" % ("on" if settings.instant_actions else "off"), func() -> void:
-		settings.instant_actions = not settings.instant_actions
-		_sync_map_settings()
-		rebuild.call()))
-	col.add_child(_btn("Reduced motion: %s" % ("on" if settings.reduced_motion else "off"), func() -> void:
-		settings.reduced_motion = not settings.reduced_motion
-		_sync_map_settings()
-		rebuild.call()))
-	col.add_child(_btn("Screen shake: %s" % ("on" if settings.screen_shake else "off"), func() -> void:
-		settings.screen_shake = not settings.screen_shake
-		_sync_map_settings()
-		rebuild.call()))
-	col.add_child(_btn("Particles: %s" % ("on" if settings.particles else "off"), func() -> void:
-		settings.particles = not settings.particles
-		_sync_map_settings()
-		rebuild.call()))
-	col.add_child(_btn("Floating combat text: %s" % ("on" if settings.floating_text else "off"), func() -> void:
-		settings.floating_text = not settings.floating_text
-		_sync_map_settings()
-		rebuild.call()))
-	col.add_child(_stepper("Flash intensity", "%d%%" % int(round(settings.flash_intensity * 100)),
-		func(d: int) -> void:
-			var idx := GameSettings.FLASH_LEVELS.find(settings.flash_intensity)
-			if idx < 0:
-				idx = 2
-			settings.flash_intensity = GameSettings.FLASH_LEVELS[clampi(idx + d, 0, GameSettings.FLASH_LEVELS.size() - 1)]
-			_sync_map_settings()
-			rebuild.call()))
-	col.add_child(_btn("Audio enabled: %s" % ("on" if settings.audio_enabled else "off"), func() -> void:
-		settings.audio_enabled = not settings.audio_enabled
-		_sync_audio_settings()
-		_sync_audio_context()
-		rebuild.call()))
-	col.add_child(_btn("Footstep sounds: %s" % ("on" if settings.footstep_sounds else "off"), func() -> void:
-		settings.footstep_sounds = not settings.footstep_sounds
-		_sync_audio_settings()
-		rebuild.call()))
-	var vol_row := func(lbl: String, getter: Callable, setter: Callable) -> Control:
-		var val := float(getter.call())
-		return _stepper(lbl, "%d%%" % int(round(val * 100.0)), func(d: int) -> void:
-			setter.call(clampf(roundf((float(getter.call()) + d * 0.1) * 10.0) / 10.0, 0.0, 1.0))
-			_sync_audio_settings()
-			rebuild.call())
-	col.add_child(vol_row.call("Master volume", func() -> float: return settings.vol_master, func(v: float) -> void: settings.vol_master = v))
-	col.add_child(vol_row.call("Music volume", func() -> float: return settings.vol_music, func(v: float) -> void: settings.vol_music = v))
-	col.add_child(vol_row.call("Ambience volume", func() -> float: return settings.vol_ambience, func(v: float) -> void: settings.vol_ambience = v))
-	col.add_child(vol_row.call("Combat SFX", func() -> float: return settings.vol_combat, func(v: float) -> void: settings.vol_combat = v))
-	col.add_child(vol_row.call("Interface SFX", func() -> float: return settings.vol_interface, func(v: float) -> void: settings.vol_interface = v))
-	col.add_child(vol_row.call("Narrative SFX", func() -> float: return settings.vol_narrative, func(v: float) -> void: settings.vol_narrative = v))
-	col.add_child(_stepper("Travel speed", "%d steps/s" % settings.travel_speed,
-		func(d: int) -> void:
-			settings.travel_speed = clampi(settings.travel_speed + d * 5, 5, 60)
-			rebuild.call()))
-	var touch := _btn("On-screen controls: %s" % ("on" if settings.touch_controls else "off"), func() -> void:
-		settings.touch_controls = not settings.touch_controls
-		rebuild.call())
-	col.add_child(touch)
-	col.add_child(_btn("Left-handed layout: %s" % ("on" if settings.left_handed else "off"), func() -> void:
-		settings.left_handed = not settings.left_handed
-		rebuild.call()))
-	col.add_child(_btn("Auto-explore and travel: %s" % ("instant" if settings.instant_auto else "animated"), func() -> void:
-		settings.instant_auto = not settings.instant_auto
-		rebuild.call()))
-	col.add_child(_btn("Onboarding hints: %s" % ("on" if settings.hints_on else "off"), func() -> void:
-		settings.hints_on = not settings.hints_on
-		rebuild.call()))
-	col.add_child(_btn("Show hints again", func() -> void:
-		settings.hints_seen.clear()
-		settings.hints_on = true
-		rebuild.call()))
-	col.add_child(_btn("Gate advisories: %s" % ("on" if settings.warn_descent else "off"), func() -> void:
-		settings.warn_descent = not settings.warn_descent
-		rebuild.call()))
-	col.add_child(_btn("Confirm irreversible choices: %s" % ("on" if settings.confirm_destructive else "off"), func() -> void:
-		settings.confirm_destructive = not settings.confirm_destructive
-		rebuild.call()))
-	col.add_child(_stepper("Message log", settings.log_filter_name(),
-		func(d: int) -> void:
-			var n := GameSettings.LOG_FILTERS.size()
-			settings.log_filter_index = (settings.log_filter_index + d + n) % n
-			_log_seen = -1
-			rebuild.call()))
-	if not settings.touch_controls:
-		col.add_child(_btn("Keyboard shortcuts...", func() -> void:
-			settings.save_to_disk()
+	var tabs := HFlowContainer.new()
+	tabs.add_theme_constant_override("h_separation", 6)
+	tabs.add_theme_constant_override("v_separation", 6)
+	for tspec in [["all", "All"], ["display", "Display"], ["access", "Access"], ["motion", "Motion"], ["audio", "Audio"], ["play", "Play"]]:
+		var tid: String = tspec[0]
+		var tb := _btn(String(tspec[1]), func() -> void:
+			_settings_tab = tid
 			_settings_scroll_y = 0
-			_show_controls(back)))
+			_show_settings(back))
+		tb.custom_minimum_size = Vector2(0.0, 34.0 * minf(settings.text_scale(), 1.2))
+		tb.focus_mode = Control.FOCUS_NONE
+		_compact_btn(tb, clampi(_fs(0.76), 13, 18))
+		if _settings_tab == tid:
+			UiTheme.style_primary_button(tb, settings)
+		tabs.add_child(tb)
+	col.add_child(tabs)
+
+	if _settings_tab in ["all", "display"]:
+		col.add_child(UiTheme.make_section_header("Display & Renderer", Palette.GOLD, _fs(0.95)))
+		col.add_child(_stepper("Text size", "%d%%" % int(round(settings.text_scale() * 100)),
+			func(d: int) -> void:
+				settings.text_scale_index = clampi(settings.text_scale_index + d, 0, GameSettings.TEXT_SCALES.size() - 1)
+				rebuild.call()))
+		col.add_child(_stepper("Map tile size", "%d px" % settings.tile_size(),
+			func(d: int) -> void:
+				settings.tile_size_index = clampi(settings.tile_size_index + d, 0, GameSettings.TILE_SIZES.size() - 1)
+				rebuild.call()))
+		col.add_child(_btn("Renderer: %s" % ("Tiles (32x32)" if settings.render_mode == "tiles" else "Classic Glyph"), func() -> void:
+			settings.render_mode = "glyph" if settings.render_mode == "tiles" else "tiles"
+			_sync_map_settings()
+			rebuild.call()))
+		col.add_child(_stepper("Camera zoom", "%d%%" % int(round(settings.camera_zoom * 100)),
+			func(d: int) -> void:
+				var idx := GameSettings.ZOOM_LEVELS.find(settings.camera_zoom)
+				if idx < 0:
+					idx = 1
+				settings.camera_zoom = GameSettings.ZOOM_LEVELS[clampi(idx + d, 0, GameSettings.ZOOM_LEVELS.size() - 1)]
+				_sync_map_settings()
+				rebuild.call()))
+		col.add_child(_btn("Integer tile scaling: %s" % ("on" if settings.integer_scale else "off"), func() -> void:
+			settings.integer_scale = not settings.integer_scale
+			_sync_map_settings()
+			rebuild.call()))
+		col.add_child(_btn("Decorative lighting: %s" % ("on" if settings.decorative_lighting else "off"), func() -> void:
+			settings.decorative_lighting = not settings.decorative_lighting
+			_sync_map_settings()
+			rebuild.call()))
+		col.add_child(_btn("Minimap: %s" % ("on" if settings.minimap_enabled else "off"), func() -> void:
+			settings.minimap_enabled = not settings.minimap_enabled
+			_sync_map_settings()
+			rebuild.call()))
+
+	if _settings_tab in ["all", "access"]:
+		col.add_child(UiTheme.make_section_header("Accessibility", Palette.GOLD, _fs(0.95)))
+		col.add_child(_stepper("Color palette", GameSettings.COLOR_MODES[settings.color_mode],
+			func(d: int) -> void:
+				var n := GameSettings.COLOR_MODES.size()
+				settings.color_mode = (settings.color_mode + d + n) % n
+				_sync_map_settings()
+				rebuild.call()))
+		col.add_child(_btn("High contrast: %s" % ("on" if settings.high_contrast else "off"), func() -> void:
+			settings.high_contrast = not settings.high_contrast
+			_sync_map_settings()
+			rebuild.call()))
+		col.add_child(_btn("Narrative framing: %s" % ("on" if settings.narrative_banners else "off"), func() -> void:
+			settings.narrative_banners = not settings.narrative_banners
+			rebuild.call()))
+
+	if _settings_tab in ["all", "motion"]:
+		col.add_child(UiTheme.make_section_header("Motion & Feedback", Palette.GOLD, _fs(0.95)))
+		col.add_child(_stepper("Animation speed", "%.1fx" % settings.anim_speed,
+			func(d: int) -> void:
+				var idx := GameSettings.ANIM_SPEEDS.find(settings.anim_speed)
+				if idx < 0:
+					idx = 1
+				settings.anim_speed = GameSettings.ANIM_SPEEDS[clampi(idx + d, 0, GameSettings.ANIM_SPEEDS.size() - 1)]
+				_sync_map_settings()
+				rebuild.call()))
+		col.add_child(_btn("Instant actions: %s" % ("on" if settings.instant_actions else "off"), func() -> void:
+			settings.instant_actions = not settings.instant_actions
+			_sync_map_settings()
+			rebuild.call()))
+		col.add_child(_btn("Reduced motion: %s" % ("on" if settings.reduced_motion else "off"), func() -> void:
+			settings.reduced_motion = not settings.reduced_motion
+			_sync_map_settings()
+			rebuild.call()))
+		col.add_child(_btn("Screen shake: %s" % ("on" if settings.screen_shake else "off"), func() -> void:
+			settings.screen_shake = not settings.screen_shake
+			_sync_map_settings()
+			rebuild.call()))
+		col.add_child(_btn("Particles: %s" % ("on" if settings.particles else "off"), func() -> void:
+			settings.particles = not settings.particles
+			_sync_map_settings()
+			rebuild.call()))
+		col.add_child(_btn("Floating combat text: %s" % ("on" if settings.floating_text else "off"), func() -> void:
+			settings.floating_text = not settings.floating_text
+			_sync_map_settings()
+			rebuild.call()))
+		col.add_child(_stepper("Flash intensity", "%d%%" % int(round(settings.flash_intensity * 100)),
+			func(d: int) -> void:
+				var idx := GameSettings.FLASH_LEVELS.find(settings.flash_intensity)
+				if idx < 0:
+					idx = 2
+				settings.flash_intensity = GameSettings.FLASH_LEVELS[clampi(idx + d, 0, GameSettings.FLASH_LEVELS.size() - 1)]
+				_sync_map_settings()
+				rebuild.call()))
+
+	if _settings_tab in ["all", "audio"]:
+		col.add_child(UiTheme.make_section_header("Audio", Palette.GOLD, _fs(0.95)))
+		col.add_child(_btn("Audio enabled: %s" % ("on" if settings.audio_enabled else "off"), func() -> void:
+			settings.audio_enabled = not settings.audio_enabled
+			_sync_audio_settings()
+			_sync_audio_context()
+			rebuild.call()))
+		col.add_child(_btn("Footstep sounds: %s" % ("on" if settings.footstep_sounds else "off"), func() -> void:
+			settings.footstep_sounds = not settings.footstep_sounds
+			_sync_audio_settings()
+			rebuild.call()))
+		var vol_row := func(lbl: String, getter: Callable, setter: Callable) -> Control:
+			var val := float(getter.call())
+			return _stepper(lbl, "%d%%" % int(round(val * 100.0)), func(d: int) -> void:
+				setter.call(clampf(roundf((float(getter.call()) + d * 0.1) * 10.0) / 10.0, 0.0, 1.0))
+				_sync_audio_settings()
+				rebuild.call())
+		col.add_child(vol_row.call("Master volume", func() -> float: return settings.vol_master, func(v: float) -> void: settings.vol_master = v))
+		col.add_child(vol_row.call("Music volume", func() -> float: return settings.vol_music, func(v: float) -> void: settings.vol_music = v))
+		col.add_child(vol_row.call("Ambience volume", func() -> float: return settings.vol_ambience, func(v: float) -> void: settings.vol_ambience = v))
+		col.add_child(vol_row.call("Combat SFX", func() -> float: return settings.vol_combat, func(v: float) -> void: settings.vol_combat = v))
+		col.add_child(vol_row.call("Interface SFX", func() -> float: return settings.vol_interface, func(v: float) -> void: settings.vol_interface = v))
+		col.add_child(vol_row.call("Narrative SFX", func() -> float: return settings.vol_narrative, func(v: float) -> void: settings.vol_narrative = v))
+
+	if _settings_tab in ["all", "play"]:
+		col.add_child(UiTheme.make_section_header("Controls & Gameplay", Palette.GOLD, _fs(0.95)))
+		col.add_child(_stepper("Travel speed", "%d steps/s" % settings.travel_speed,
+			func(d: int) -> void:
+				settings.travel_speed = clampi(settings.travel_speed + d * 5, 5, 60)
+				rebuild.call()))
+		var touch := _btn("On-screen controls: %s" % ("on" if settings.touch_controls else "off"), func() -> void:
+			settings.touch_controls = not settings.touch_controls
+			rebuild.call())
+		col.add_child(touch)
+		col.add_child(_btn("Left-handed layout: %s" % ("on" if settings.left_handed else "off"), func() -> void:
+			settings.left_handed = not settings.left_handed
+			rebuild.call()))
+		col.add_child(_btn("Auto-explore and travel: %s" % ("instant" if settings.instant_auto else "animated"), func() -> void:
+			settings.instant_auto = not settings.instant_auto
+			rebuild.call()))
+		col.add_child(_btn("Onboarding hints: %s" % ("on" if settings.hints_on else "off"), func() -> void:
+			settings.hints_on = not settings.hints_on
+			rebuild.call()))
+		col.add_child(_btn("Show hints again", func() -> void:
+			settings.hints_seen.clear()
+			settings.hints_on = true
+			rebuild.call()))
+		col.add_child(_btn("Gate advisories: %s" % ("on" if settings.warn_descent else "off"), func() -> void:
+			settings.warn_descent = not settings.warn_descent
+			rebuild.call()))
+		col.add_child(_btn("Confirm irreversible choices: %s" % ("on" if settings.confirm_destructive else "off"), func() -> void:
+			settings.confirm_destructive = not settings.confirm_destructive
+			rebuild.call()))
+		col.add_child(_stepper("Message log", settings.log_filter_name(),
+			func(d: int) -> void:
+				var n := GameSettings.LOG_FILTERS.size()
+				settings.log_filter_index = (settings.log_filter_index + d + n) % n
+				_log_seen = -1
+				rebuild.call()))
+		if not settings.touch_controls:
+			col.add_child(_btn("Keyboard shortcuts...", func() -> void:
+				settings.save_to_disk()
+				_settings_scroll_y = 0
+				_show_controls(back)))
 	if screen == Screen.GAME:
 		col.add_child(_btn("Reset layout & view", _reset_layout_and_view))
 	var done := _btn("Done", finish)
+	UiTheme.style_primary_button(done, settings)
 	col.add_child(done)
 	if _settings_scroll_y > 0 and parent_scroll != null:
 		var restore_y := _settings_scroll_y
@@ -2832,19 +3215,34 @@ func _show_inventory() -> void:
 	var p := world.player
 	var col := _open_overlay("Pack (%d/%d)" % [p.inventory.size(), Actor.INVENTORY_LIMIT])
 	var first: Button = null
-	col.add_child(_label("Equipped", Palette.GOLD, 1.0))
+	col.add_child(UiTheme.make_section_header("Equipped", Palette.GOLD, _fs(1.0)))
 	for slot in Actor.SLOTS:
 		var it := p.equipped(slot)
-		var text := "%s: %s" % [slot.capitalize(), world.item_name(it) if it != null else "nothing"]
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 6)
+		var eq_icon := _sprite_rect(registry.item_region(it, db), 28.0 * settings.text_scale()) if (it != null and registry != null) else null
+		if eq_icon != null:
+			row.add_child(eq_icon)
+		var eq_tag := ""
+		if it != null and world.is_item_identified(it):
+			if it.buc == "blessed":
+				eq_tag = " [✦]"
+			elif it.buc == "cursed":
+				eq_tag = " [☠]"
+		var text := "%s: %s%s" % [slot.capitalize(), world.item_name(it) if it != null else "nothing", eq_tag]
 		var b := _btn(text, func() -> void: _show_item(it, -1, slot))
 		b.disabled = it == null
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		col.add_child(b)
+		if it != null:
+			var tint := Color(it.effective_color(db)) if world.is_item_identified(it) else Color(String(it.def(db)["color"]))
+			b.add_theme_color_override("font_color", tint.lerp(Palette.TEXT, 0.35))
+		row.add_child(b)
+		col.add_child(row)
 		if first == null and not b.disabled:
 			first = b
-	col.add_child(_label("Carried", Palette.GOLD, 1.0))
+	col.add_child(UiTheme.make_section_header("Carried", Palette.GOLD, _fs(1.0)))
 	var controls := HBoxContainer.new()
 	controls.add_theme_constant_override("separation", 6)
 	var carried := VBoxContainer.new()
