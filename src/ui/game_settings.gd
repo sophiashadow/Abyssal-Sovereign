@@ -19,6 +19,8 @@ var integer_scale: bool = true
 var camera_zoom: float = 1.0
 var decorative_lighting: bool = true
 var minimap_enabled: bool = true
+var dock_minimap_sidebar: bool = true
+var tooltip_delay_ms: int = 160
 var color_mode: int = 0 ## 0=Standard, 1=R/G-safe, 2=B/Y-safe
 var high_contrast: bool = false
 var left_handed: bool = false
@@ -43,6 +45,8 @@ var vol_interface: float = 0.75
 var vol_narrative: float = 0.80
 ## On-screen d-pad and action buttons. Defaults on for touch devices.
 var touch_controls: bool = false
+## Control scheme preset: "dcss" (Arrows/Numpad/Vi) or "wasd" (WASD+QEZC/Arrows/Numpad).
+var key_preset: String = "dcss"
 ## Steps per second while travelling or auto-exploring.
 var travel_speed: int = 20
 ## When true, auto-explore and travel run to their stop in one go instead of animating.
@@ -63,6 +67,9 @@ var inv_filter_index: int = 0
 ## Rebound keys: action id -> keycode. Missing actions use SHORTCUT_DEFAULTS.
 var shortcuts: Dictionary = {}
 
+const KEY_PRESETS: Array[String] = ["dcss", "wasd"]
+const TOOLTIP_DELAYS: Array[int] = [0, 120, 160, 260, 400]
+
 const LOG_FILTERS: Array = [
 	{"name": "All", "kinds": []},
 	{"name": "Combat", "kinds": ["combat", "danger", "good"]},
@@ -71,17 +78,49 @@ const LOG_FILTERS: Array = [
 ]
 ## Rebindable commands, in menu order: id -> [label, default key]. Movement,
 ## wait, stairs, talent numbers 1-6 and Esc are fixed.
-const SHORTCUT_ORDER: Array[String] = ["pickup", "inventory", "rest", "explore", "look", "build", "abilities", "fire",
-		"search", "interact", "masks", "atlas", "people", "threads", "codex", "logfilter"]
+const SHORTCUT_ORDER: Array[String] = [
+	"autofight", "explore", "pickup", "inventory", "quickuse", "drop",
+	"rest", "look", "build", "abilities", "fire", "search", "interact",
+	"masks", "atlas", "people", "threads", "codex", "help", "logfilter",
+]
 const SHORTCUT_DEFAULTS := {
-	"pickup": ["Get", KEY_G], "inventory": ["Bag", KEY_I], "rest": ["Rest", KEY_R], "explore": ["Auto-explore", KEY_O],
-	"look": ["Look", KEY_X], "build": ["Build", KEY_C], "abilities": ["Abilities", KEY_A], "fire": ["Fire", KEY_F],
-	"search": ["Search", KEY_S], "interact": ["Use feature", KEY_E], "masks": ["Masks", KEY_M], "atlas": ["Atlas", KEY_TAB],
-	"people": ["People", KEY_P], "threads": ["Threads", KEY_T], "codex": ["Codex", KEY_Z], "logfilter": ["Log filter", KEY_Q],
+	"autofight": ["Auto-fight", KEY_TAB],
+	"explore": ["Auto-explore", KEY_O],
+	"pickup": ["Get", KEY_G],
+	"inventory": ["Bag", KEY_I],
+	"quickuse": ["Quick-use", KEY_Q],
+	"drop": ["Drop", KEY_D],
+	"rest": ["Rest", KEY_R],
+	"look": ["Look", KEY_X],
+	"build": ["Build", KEY_C],
+	"abilities": ["Abilities", KEY_A],
+	"fire": ["Fire", KEY_F],
+	"search": ["Search", KEY_S],
+	"interact": ["Use feature", KEY_E],
+	"masks": ["Masks", KEY_M],
+	"atlas": ["Atlas", KEY_MASK_SHIFT | KEY_O],
+	"people": ["People", KEY_P],
+	"threads": ["Threads", KEY_T],
+	"codex": ["Codex", KEY_Z],
+	"help": ["Controls & Help", KEY_SLASH],
+	"logfilter": ["Log filter", KEY_MASK_CTRL | KEY_L],
+}
+const WASD_OVERRIDES := {
+	"abilities": KEY_B,
+	"build": KEY_U,
+	"search": KEY_J,
+	"interact": KEY_N,
+	"quickuse": KEY_H,
+	"drop": KEY_Y,
+	"codex": KEY_K,
 }
 ## Keys that movement already owns; never offered for rebinding.
 const RESERVED_KEYS: Array[int] = [KEY_ESCAPE, KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_PERIOD, KEY_COMMA,
 		KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_H, KEY_J, KEY_K, KEY_L, KEY_Y, KEY_U, KEY_B, KEY_N,
+		KEY_KP_1, KEY_KP_2, KEY_KP_3, KEY_KP_4, KEY_KP_5, KEY_KP_6, KEY_KP_7, KEY_KP_8, KEY_KP_9, KEY_KP_PERIOD,
+		KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6]
+const WASD_RESERVED_KEYS: Array[int] = [KEY_ESCAPE, KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_PERIOD, KEY_COMMA,
+		KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_W, KEY_A, KEY_S, KEY_D, KEY_Q, KEY_E, KEY_Z, KEY_C,
 		KEY_KP_1, KEY_KP_2, KEY_KP_3, KEY_KP_4, KEY_KP_5, KEY_KP_6, KEY_KP_7, KEY_KP_8, KEY_KP_9, KEY_KP_PERIOD,
 		KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6]
 
@@ -110,10 +149,41 @@ func log_filter_name() -> String:
 	return String(LOG_FILTERS[clampi(log_filter_index, 0, LOG_FILTERS.size() - 1)]["name"])
 
 
+func reserved_keys() -> Array[int]:
+	return WASD_RESERVED_KEYS if key_preset == "wasd" else RESERVED_KEYS
+
+
 func key_for(action: String) -> int:
 	if shortcuts.has(action):
 		return int(shortcuts[action])
+	if key_preset == "wasd" and WASD_OVERRIDES.has(action):
+		return int(WASD_OVERRIDES[action])
 	return int(SHORTCUT_DEFAULTS[action][1]) if SHORTCUT_DEFAULTS.has(action) else KEY_NONE
+
+
+static func key_display(kc: int) -> String:
+	if kc == KEY_NONE:
+		return ""
+	var prefix := ""
+	if (kc & KEY_MASK_CTRL) != 0:
+		prefix += "^"
+	if (kc & KEY_MASK_ALT) != 0:
+		prefix += "Alt+"
+	if (kc & KEY_MASK_SHIFT) != 0:
+		prefix += "⇧"
+	var base := kc & ~(KEY_MASK_SHIFT | KEY_MASK_CTRL | KEY_MASK_ALT | KEY_MASK_META)
+	match base:
+		KEY_TAB: return prefix + "Tab"
+		KEY_SLASH: return "?" if prefix == "" else prefix + "/"
+		KEY_ESCAPE: return prefix + "Esc"
+		KEY_ENTER, KEY_KP_ENTER: return prefix + "Enter"
+		KEY_SPACE: return prefix + "Space"
+		KEY_PERIOD: return prefix + "."
+		KEY_COMMA: return prefix + ","
+	var s := OS.get_keycode_string(base)
+	if s.length() == 1:
+		return prefix + s.to_upper()
+	return prefix + s
 
 
 ## The action bound to `keycode`, or "".
@@ -128,17 +198,24 @@ func action_for(keycode: int) -> String:
 func rebind(action: String, keycode: int) -> String:
 	if not SHORTCUT_DEFAULTS.has(action):
 		return "Unknown command."
-	if RESERVED_KEYS.has(keycode):
-		return "%s is used for movement or menus." % OS.get_keycode_string(keycode)
+	if reserved_keys().has(keycode):
+		return "%s is used for movement or menus." % key_display(keycode)
 	var other := action_for(keycode)
 	if other != "" and other != action:
-		return "%s is already %s." % [OS.get_keycode_string(keycode), String(SHORTCUT_DEFAULTS[other][0])]
+		return "%s is already %s." % [key_display(keycode), String(SHORTCUT_DEFAULTS[other][0])]
 	shortcuts[action] = keycode
 	return ""
 
 
 func reset_shortcuts() -> void:
 	shortcuts.clear()
+
+
+func set_key_preset(preset: String) -> void:
+	var p := preset if preset in KEY_PRESETS else "dcss"
+	if p != key_preset:
+		key_preset = p
+		shortcuts.clear()
 
 
 static func _cfg_bool(cfg: ConfigFile, sec: String, key: String, fallback: bool) -> bool:
@@ -186,6 +263,8 @@ func load_from_path(path: String) -> void:
 	camera_zoom = clampf(_cfg_float(cfg, "display", "camera_zoom", camera_zoom), 0.75, 2.0)
 	decorative_lighting = _cfg_bool(cfg, "display", "decorative_lighting", decorative_lighting)
 	minimap_enabled = _cfg_bool(cfg, "display", "minimap_enabled", minimap_enabled)
+	dock_minimap_sidebar = _cfg_bool(cfg, "display", "dock_minimap_sidebar", dock_minimap_sidebar)
+	tooltip_delay_ms = clampi(_cfg_int(cfg, "display", "tooltip_delay_ms", tooltip_delay_ms), 0, 600)
 	color_mode = clampi(_cfg_int(cfg, "accessibility", "color_mode", color_mode), 0, COLOR_MODES.size() - 1)
 	high_contrast = _cfg_bool(cfg, "accessibility", "high_contrast", high_contrast)
 	left_handed = _cfg_bool(cfg, "accessibility", "left_handed", left_handed)
@@ -206,6 +285,8 @@ func load_from_path(path: String) -> void:
 	vol_interface = clampf(_cfg_float(cfg, "audio", "vol_interface", vol_interface), 0.0, 1.0)
 	vol_narrative = clampf(_cfg_float(cfg, "audio", "vol_narrative", vol_narrative), 0.0, 1.0)
 	touch_controls = _cfg_bool(cfg, "input", "touch_controls", touch_controls)
+	var kp := _cfg_str(cfg, "input", "key_preset", key_preset)
+	key_preset = kp if kp in KEY_PRESETS else "dcss"
 	travel_speed = clampi(_cfg_int(cfg, "input", "travel_speed", travel_speed), 5, 60)
 	instant_auto = _cfg_bool(cfg, "input", "instant_auto", instant_auto)
 	warn_descent = _cfg_bool(cfg, "assist", "warn_descent", warn_descent)
@@ -220,11 +301,12 @@ func load_from_path(path: String) -> void:
 	log_filter_index = clampi(_cfg_int(cfg, "assist", "log_filter_index", log_filter_index), 0, LOG_FILTERS.size() - 1)
 	inv_sort_index = clampi(_cfg_int(cfg, "assist", "inv_sort_index", inv_sort_index), 0, Assist.SORTS.size() - 1)
 	inv_filter_index = clampi(_cfg_int(cfg, "assist", "inv_filter_index", inv_filter_index), 0, Assist.FILTERS.size() - 1)
+	var rkeys := reserved_keys()
 	shortcuts.clear()
 	if cfg.has_section("shortcuts"):
 		for a in cfg.get_section_keys("shortcuts"):
 			var kc := _cfg_int(cfg, "shortcuts", a, KEY_NONE)
-			if SHORTCUT_DEFAULTS.has(a) and kc != KEY_NONE and not RESERVED_KEYS.has(kc):
+			if SHORTCUT_DEFAULTS.has(a) and kc != KEY_NONE and not rkeys.has(kc):
 				shortcuts[a] = kc
 	# A hand-edited file must not bind one key to two commands.
 	var seen := {}
@@ -248,6 +330,8 @@ func save_to_path(path: String) -> void:
 	cfg.set_value("display", "camera_zoom", camera_zoom)
 	cfg.set_value("display", "decorative_lighting", decorative_lighting)
 	cfg.set_value("display", "minimap_enabled", minimap_enabled)
+	cfg.set_value("display", "dock_minimap_sidebar", dock_minimap_sidebar)
+	cfg.set_value("display", "tooltip_delay_ms", tooltip_delay_ms)
 	cfg.set_value("accessibility", "color_mode", color_mode)
 	cfg.set_value("accessibility", "high_contrast", high_contrast)
 	cfg.set_value("accessibility", "left_handed", left_handed)
@@ -268,6 +352,7 @@ func save_to_path(path: String) -> void:
 	cfg.set_value("audio", "vol_interface", vol_interface)
 	cfg.set_value("audio", "vol_narrative", vol_narrative)
 	cfg.set_value("input", "touch_controls", touch_controls)
+	cfg.set_value("input", "key_preset", key_preset)
 	cfg.set_value("input", "travel_speed", travel_speed)
 	cfg.set_value("input", "instant_auto", instant_auto)
 	cfg.set_value("assist", "warn_descent", warn_descent)

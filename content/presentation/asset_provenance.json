@@ -1023,6 +1023,68 @@
         "Mastered M9.5 (44.1kHz -q:a 3, 12s loop, -19 dBFS RMS, -3 dBFS peak ceiling; awaiting VENEFICA LUX replacement)",
         "Imported Flow track (2026-12-17, 151.8s, -19.0 dBFS RMS, -3.4 dBFS peak)"
       ]
+    },
+    {
+      "asset_id": "font_cinzel",
+      "path": "res://assets/fonts/Cinzel[wght].ttf",
+      "source": "Google Fonts (OFL / Natanael Gama)",
+      "author_or_method": "Cinzel variable display serif TTF (assets/fonts/OFL_Cinzel.txt)",
+      "license_status": "SIL OFL 1.1",
+      "approval_status": "approved",
+      "associated_entities": [
+        "ui:display_titles",
+        "ui:section_headers",
+        "ui:narrative_banners"
+      ],
+      "modification_history": [
+        "Bundled SIL OFL 1.1 display font (2026-12-17) for occult-medieval headers and titles"
+      ]
+    },
+    {
+      "asset_id": "font_alegreya",
+      "path": "res://assets/fonts/Alegreya[wght].ttf",
+      "source": "Google Fonts (OFL / Huerta Tipografica)",
+      "author_or_method": "Alegreya variable serif TTF (assets/fonts/OFL_Alegreya.txt)",
+      "license_status": "SIL OFL 1.1",
+      "approval_status": "approved",
+      "associated_entities": [
+        "ui:body_text",
+        "ui:tooltips",
+        "ui:buttons"
+      ],
+      "modification_history": [
+        "Bundled SIL OFL 1.1 body serif font (2026-12-17) for crisp ledger prose and tooltips"
+      ]
+    },
+    {
+      "asset_id": "font_alegreya_italic",
+      "path": "res://assets/fonts/Alegreya-Italic[wght].ttf",
+      "source": "Google Fonts (OFL / Huerta Tipografica)",
+      "author_or_method": "Alegreya Italic variable serif TTF (assets/fonts/OFL_Alegreya.txt)",
+      "license_status": "SIL OFL 1.1",
+      "approval_status": "approved",
+      "associated_entities": [
+        "ui:lore_italics"
+      ],
+      "modification_history": [
+        "Bundled SIL OFL 1.1 italic serif font (2026-12-17) for narrative framing"
+      ]
+    },
+    {
+      "asset_id": "font_jetbrains_mono",
+      "path": "res://assets/fonts/JetBrainsMono[wght].ttf",
+      "source": "Google Fonts (OFL / JetBrains)",
+      "author_or_method": "JetBrains Mono variable monospace TTF (assets/fonts/OFL_JetBrainsMono.txt)",
+      "license_status": "SIL OFL 1.1",
+      "approval_status": "approved",
+      "associated_entities": [
+        "ui:keycaps",
+        "ui:stat_numbers",
+        "renderer:glyph"
+      ],
+      "modification_history": [
+        "Bundled SIL OFL 1.1 monospace font (2026-12-17) for tabular stats, keycap badges, and Classic Glyph mode"
+      ]
     }
   ]
 }

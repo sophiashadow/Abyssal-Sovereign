@@ -20,10 +20,13 @@ var integer_scale: bool = true
 var camera_zoom: float = 1.0
 var decorative_lighting: bool = true
 var minimap_enabled: bool = true
+var minimap_on_canvas: bool = true
 var color_mode: int = 0
 var high_contrast: bool = false
 ## Highlighted tile (look mode, travel target); (-1, -1) for none.
 var marker := Vector2i(-1, -1)
+## Secondary highlight (e.g. hovering a foe in the sidebar Threats roster).
+var highlight_tile := Vector2i(-1, -1)
 var aim_path: Array[Vector2i] = []
 var vfx := VfxLayer.new()
 var _event_serial: int = 0
@@ -37,7 +40,9 @@ var _draw_actors: Dictionary = {}
 
 
 func _ready() -> void:
-	_font = ThemeDB.fallback_font
+	_font = UiTheme.font_mono()
+	if _font == null:
+		_font = ThemeDB.fallback_font
 	clip_contents = true
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	focus_mode = Control.FOCUS_NONE
@@ -122,7 +127,7 @@ func _gui_input(event: InputEvent) -> void:
 			accept_event()
 		elif mb.button_index == MOUSE_BUTTON_LEFT:
 			if mb.pressed:
-				if minimap_enabled and _minimap_rect.has_point(mb.position):
+				if minimap_enabled and minimap_on_canvas and _minimap_rect.has_point(mb.position):
 					accept_event()
 					return
 				_press_at = Time.get_ticks_msec() / 1000.0
@@ -135,7 +140,7 @@ func _gui_input(event: InputEvent) -> void:
 		var mm := event as InputEventMouseMotion
 		if _press_at >= 0.0 and mm.position.distance_to(_press_pos) > maxf(24.0, float(effective_tile_px())):
 			_press_at = -1.0
-		var next_hover := Vector2i(-1, -1) if (minimap_enabled and _minimap_rect.has_point(mm.position)) else screen_to_tile(mm.position)
+		var next_hover := Vector2i(-1, -1) if (minimap_enabled and minimap_on_canvas and _minimap_rect.has_point(mm.position)) else screen_to_tile(mm.position)
 		if next_hover != _hover_tile:
 			_hover_tile = next_hover
 			tile_hovered.emit(_hover_tile)
@@ -317,6 +322,11 @@ func _draw() -> void:
 		draw_line(hc + Vector2(0, px), hc + Vector2(0, px - arm), hcol, 1.2)
 		draw_line(hc + Vector2(px, px), hc + Vector2(px - arm, px), hcol, 1.2)
 		draw_line(hc + Vector2(px, px), hc + Vector2(px, px - arm), hcol, 1.2)
+	if m.in_bounds(highlight_tile):
+		var htc := off + Vector2(highlight_tile - o) * px
+		var htcol := Palette.color_for_mode(Palette.ALERT, "hostile", color_mode, high_contrast)
+		draw_rect(Rect2(htc, Vector2(px, px)), Color(htcol, 0.22))
+		draw_rect(Rect2(htc, Vector2(px, px)), htcol, false, 2.0)
 	if m.in_bounds(marker):
 		var mc := off + Vector2(marker - o) * px
 		var mcol := Palette.color_for_mode(Palette.FALSE_SUN, "gold", color_mode, high_contrast)
@@ -325,7 +335,7 @@ func _draw() -> void:
 		_draw_player_lantern(o, off, px, sight)
 		_draw_vignette()
 	vfx.draw_effects(self, o, off, px, _font, fsize, size)
-	if minimap_enabled and size.x >= 340.0 and size.y >= 220.0:
+	if minimap_enabled and minimap_on_canvas and size.x >= 340.0 and size.y >= 220.0:
 		_draw_minimap(m)
 	else:
 		_minimap_rect = Rect2()

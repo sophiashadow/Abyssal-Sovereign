@@ -141,3 +141,4 @@ func test_keyboard_tile_talent_aim_and_look_cursor() -> void:
 	eq(main.map.marker, Vector2i(-1, -1), "look_mode exit clears map marker")
 	main.registry.clear_cache()
 	main.free()
+	UiTheme.clear_font_cache()

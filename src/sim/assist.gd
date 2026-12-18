@@ -534,3 +534,106 @@ static func inspect_actor(w: World, a: Actor) -> String:
 	if not sts.is_empty():
 		parts.append("Affected: %s." % ", ".join(sts))
 	return " ".join(parts)
+
+
+# ---------------------------------------------------------------- cautious auto-fight
+
+## Single-step DCSS-style cautious combat helper:
+##   - Refuses to act below LOW_HP_PCT or under STOP_STATUSES.
+##   - Strikes an adjacent visible hostile; else fires an equipped ranged weapon
+##     at a clear line-of-fire target; else takes one safe step toward the nearest foe.
+## Returns {"acted": bool, "stop": String, "kind": String}.
+static func autofight_step(w: World) -> Dictionary:
+	if w.state != World.State.PLAYING:
+		return {"acted": false, "stop": "The run has ended.", "kind": ""}
+	if w.player.hp * 100 < w.player.stat("max_hp") * LOW_HP_PCT:
+		return {"acted": false, "stop": "Your health is low. Fight manually or retreat.", "kind": ""}
+	for sid in STOP_STATUSES:
+		if w.player.has_status(sid):
+			return {"acted": false, "stop": "You are %s. Act manually." % String(w.db.get_def("statuses", sid)["name"]).to_lower(), "kind": ""}
+	var foes := w.visible_hostiles()
+	if foes.is_empty():
+		return {"acted": false, "stop": "No hostile is in view.", "kind": ""}
+	var me := w.player.pos
+	foes.sort_custom(func(a: Actor, b: Actor) -> bool:
+		var da := Grid.chebyshev(me, a.pos)
+		var db := Grid.chebyshev(me, b.pos)
+		if da != db:
+			return da < db
+		if a.hp != b.hp:
+			return a.hp < b.hp
+		return a.id < b.id)
+	var nearest := foes[0]
+	if Grid.chebyshev(me, nearest.pos) == 1:
+		var hit_ok := w.player_move(nearest.pos - me)
+		return {"acted": hit_ok, "stop": "" if hit_ok else "Cannot strike %s." % nearest.name, "kind": "melee" if hit_ok else ""}
+	var rw := w.player.equipped("ranged")
+	if rw != null:
+		var max_r := int(rw.def(w.db).get("range", 5)) + (1 if w.player.has_trait("steady_aim") else 0)
+		for f in foes:
+			if Grid.chebyshev(me, f.pos) <= max_r:
+				var tr := w.projectile_trace(me, f.pos, max_r)
+				if tr.get("hit_actor", null) == f and w.player_fire(f.pos):
+					return {"acted": true, "stop": "", "kind": "ranged"}
+	var m := w.current_floor()
+	var avoid := avoid_set(m)
+	var dist := Pathing.distance_map(m, nearest.pos, true, avoid)
+	var nxt := Pathing.step_down(m, dist, me, func(q: Vector2i) -> bool:
+		return (m.actor_at(q) != null and q != nearest.pos) or avoid.has(q))
+	if nxt == me or not w.player_move(nxt - me):
+		return {"acted": false, "stop": "No safe path to %s." % nearest.name, "kind": ""}
+	return {"acted": true, "stop": "", "kind": "approach"}
+
+
+# ---------------------------------------------------------------- directional run
+
+## One step of Shift+Direction corridor/straight-line running.
+## Returns {"acted": bool, "stop": String}.
+static func run_step(w: World, dir: Vector2i, st: Dictionary) -> Dictionary:
+	if dir == Vector2i.ZERO:
+		return {"acted": false, "stop": ""}
+	var why := stop_reason(w)
+	if why != "":
+		return {"acted": false, "stop": why}
+	var hp_before := int(st.get("hp", -1))
+	if hp_before >= 0 and w.player.hp < hp_before:
+		st["hp"] = w.player.hp
+		return {"acted": false, "stop": "You were hurt."}
+	var m := w.current_floor()
+	var me := w.player.pos
+	var steps := int(st.get("steps", 0))
+	if steps > 0:
+		if not m.items_at(me).is_empty():
+			return {"acted": false, "stop": "Stopped at item."}
+		var feat := _feature_near(m, me)
+		if not feat.is_empty():
+			return {"acted": false, "stop": "Stopped near %s." % Ecology.label(feat)}
+		if m.get_tile(me) in [Tiles.STAIRS_DOWN, Tiles.STAIRS_UP, Tiles.BRANCH_IN, Tiles.BRANCH_OUT, Tiles.DOOR_OPEN]:
+			return {"acted": false, "stop": "Stopped at threshold."}
+		var exits_now := _cardinal_exits(m, me)
+		if steps >= 2:
+			var prev_exits := int(st.get("exits", exits_now))
+			if exits_now != prev_exits:
+				return {"acted": false, "stop": "Stopped at junction."}
+		st["exits"] = exits_now
+	else:
+		st["exits"] = _cardinal_exits(m, me)
+	var nxt := me + dir
+	var avoid := avoid_set(m)
+	if not m.in_bounds(nxt) or not m.is_walkable(nxt) or m.actor_at(nxt) != null or avoid.has(nxt):
+		return {"acted": false, "stop": ""}
+	st["hp"] = w.player.hp
+	if not w.player_move(dir):
+		return {"acted": false, "stop": ""}
+	st["steps"] = steps + 1
+	st["hp"] = w.player.hp
+	return {"acted": true, "stop": ""}
+
+
+static func _cardinal_exits(m: FloorMap, p: Vector2i) -> int:
+	var n := 0
+	for d in [Vector2i(0, -1), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(1, 0)]:
+		var q: Vector2i = p + d
+		if m.in_bounds(q) and m.is_walkable(q):
+			n += 1
+	return n

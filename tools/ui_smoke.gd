@@ -28,6 +28,8 @@ func _initialize() -> void:
 	main.settings.hints_on = true
 	main.settings.hints_seen.clear()
 	main.settings.touch_controls = false
+	main.settings.key_preset = "dcss"
+	main.settings.reset_shortcuts()
 	main.settings.save_to_disk()
 
 
@@ -39,10 +41,11 @@ func _shot(name: String) -> void:
 		img.save_png(shots.path_join("%02d_%s.png" % [step, name]))
 
 
-func _key(code: Key, unicode: int = 0) -> void:
+func _key(code: Key, unicode: int = 0, shift: bool = false) -> void:
 	var e := InputEventKey.new()
 	e.keycode = code
 	e.unicode = unicode
+	e.shift_pressed = shift
 	e.pressed = true
 	root.push_input(e)
 	var up := e.duplicate()
@@ -222,12 +225,16 @@ func _process(_delta: float) -> bool:
 			_key(KEY_ESCAPE)
 		22:
 			_key(KEY_TAB)
+			_key(KEY_O, 0, true)
 		23:
-			_check(main.overlay != null, "atlas opens on Tab")
+			_check(main.overlay != null, "atlas opens on Shift+O")
 			_shot("atlas")
 			_key(KEY_ESCAPE)
 		24:
-			# M7.7: shortcuts can be rebound, collisions are refused, reset restores.
+			# Verify Help overlay opens on ? and closes on Esc, then open Pause.
+			_key(KEY_SLASH, 63, true)
+			_check(main.overlay != null, "help opens on ?")
+			_key(KEY_ESCAPE)
 			main.settings.touch_controls = false
 			_key(KEY_ESCAPE)
 		25:

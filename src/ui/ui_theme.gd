@@ -1,7 +1,128 @@
 class_name UiTheme
 extends RefCounted
-## Centralized occult-medieval UI styling helpers for Abyssal Sovereign.
+## Centralized occult-medieval UI styling & typography helpers for Abyssal Sovereign.
 ## Presentation-only: never modifies World, Rng, or saves.
+
+const FONT_DISPLAY_PATH := "res://assets/fonts/Cinzel[wght].ttf"
+const FONT_BODY_PATH := "res://assets/fonts/Alegreya[wght].ttf"
+const FONT_BODY_ITALIC_PATH := "res://assets/fonts/Alegreya-Italic[wght].ttf"
+const FONT_MONO_PATH := "res://assets/fonts/JetBrainsMono[wght].ttf"
+
+static var _font_cache: Dictionary = {}
+
+
+static func clear_font_cache() -> void:
+	_font_cache.clear()
+
+
+static func _load_font_file(path: String) -> Font:
+	var ck := "file:" + path
+	if _font_cache.has(ck):
+		return _font_cache[ck] as Font
+	var f: Font = null
+	if ResourceLoader.exists(path):
+		var res := ResourceLoader.load(path)
+		if res is Font:
+			f = res as Font
+	_font_cache[ck] = f
+	return f
+
+
+static func _make_variation(key: String, path: String, weight: int, fallbacks: Array[Font] = []) -> Font:
+	if _font_cache.has(key):
+		return _font_cache[key] as Font
+	var base := _load_font_file(path)
+	if base == null:
+		return ThemeDB.fallback_font
+	var fv := FontVariation.new()
+	fv.base_font = base
+	fv.variation_opentype = {"wght": weight}
+	var fb: Array[Font] = []
+	for item in fallbacks:
+		if item != null and not fb.has(item):
+			fb.append(item)
+	if ThemeDB.fallback_font != null and not fb.has(ThemeDB.fallback_font):
+		fb.append(ThemeDB.fallback_font)
+	fv.fallbacks = fb
+	_font_cache[key] = fv
+	return fv
+
+
+static func font_mono() -> Font:
+	return _make_variation("mono_400", FONT_MONO_PATH, 450, [])
+
+
+static func font_mono_bold() -> Font:
+	return _make_variation("mono_700", FONT_MONO_PATH, 700, [])
+
+
+static func font_display() -> Font:
+	return _make_variation("display_600", FONT_DISPLAY_PATH, 650, [font_mono()])
+
+
+static func font_body() -> Font:
+	return _make_variation("body_400", FONT_BODY_PATH, 450, [font_mono()])
+
+
+static func font_body_bold() -> Font:
+	return _make_variation("body_700", FONT_BODY_PATH, 700, [font_mono_bold()])
+
+
+static func font_body_italic() -> Font:
+	return _make_variation("body_italic_400", FONT_BODY_ITALIC_PATH, 450, [font_mono()])
+
+
+static func style_title_label(lbl: Label, font_px: int = -1) -> void:
+	if lbl == null:
+		return
+	lbl.add_theme_font_override("font", font_display())
+	if font_px > 0:
+		lbl.add_theme_font_size_override("font_size", font_px)
+
+
+static func style_mono_label(lbl: Label, font_px: int = -1, bold: bool = false) -> void:
+	if lbl == null:
+		return
+	lbl.add_theme_font_override("font", font_mono_bold() if bold else font_mono())
+	if font_px > 0:
+		lbl.add_theme_font_size_override("font_size", font_px)
+
+
+static func attach_keycap(btn: Button, key_text: String, font_px: int = 11) -> void:
+	if btn == null or key_text == "":
+		return
+	var cap_px := clampi(font_px, 10, 14)
+	var min_cap_w := float(maxi(20, key_text.length() * (cap_px - 3) + 10))
+	for name_state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+		var sb := btn.get_theme_stylebox(name_state)
+		if sb is StyleBoxFlat:
+			var dup := (sb as StyleBoxFlat).duplicate() as StyleBoxFlat
+			dup.content_margin_right = maxf(dup.content_margin_right, min_cap_w + 8.0)
+			dup.content_margin_left = maxf(dup.content_margin_left, 6.0)
+			btn.add_theme_stylebox_override(name_state, dup)
+	btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	var old := btn.get_node_or_null("KeycapBadge")
+	if old != null:
+		old.queue_free()
+	var cap := Label.new()
+	cap.name = "KeycapBadge"
+	cap.text = key_text
+	cap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cap.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	cap.add_theme_font_override("font", font_mono_bold())
+	cap.add_theme_font_size_override("font_size", cap_px)
+	cap.add_theme_color_override("font_color", Palette.GOLD)
+	cap.add_theme_stylebox_override("normal", box(Color(Palette.VOID, 0.92), Color(Palette.GOLD, 0.45), 3, 3, 1, false))
+	cap.anchor_left = 1.0
+	cap.anchor_right = 1.0
+	cap.anchor_top = 0.5
+	cap.anchor_bottom = 0.5
+	cap.offset_left = -(min_cap_w + 5.0)
+	cap.offset_right = -5.0
+	cap.offset_top = -float(cap_px + 4) * 0.5
+	cap.offset_bottom = float(cap_px + 4) * 0.5
+	btn.add_child(cap)
 
 
 static func box(bg: Color, edge: Color, pad: int = 8, radius: int = 5, border: int = 2, shadow: bool = false) -> StyleBoxFlat:
@@ -20,6 +141,7 @@ static func box(bg: Color, edge: Color, pad: int = 8, radius: int = 5, border: i
 
 static func build_theme(settings: GameSettings, base_font_px: int) -> Theme:
 	var t := Theme.new()
+	t.default_font = font_body()
 	t.default_font_size = base_font_px
 	var scale := settings.text_scale() if settings != null else 1.0
 	var hc := settings.high_contrast if settings != null else false
@@ -42,12 +164,20 @@ static func build_theme(settings: GameSettings, base_font_px: int) -> Theme:
 	t.set_color("font_disabled_color", "Button", Palette.TEXT_DIM.darkened(0.3))
 	t.set_color("font_color", "Label", Palette.TEXT)
 	t.set_color("default_color", "RichTextLabel", Palette.TEXT)
+	t.set_font("normal_font", "RichTextLabel", font_body())
+	t.set_font("bold_font", "RichTextLabel", font_body_bold())
+	t.set_font("italics_font", "RichTextLabel", font_body_italic())
+	t.set_font("mono_font", "RichTextLabel", font_mono())
 	t.set_stylebox("panel", "PanelContainer", box(panel_bg, edge_col, pad, 5, 2, true))
 	t.set_stylebox("normal", "LineEdit", box(Palette.VOID, edge_col, pad, 4, 2, false))
 	t.set_stylebox("focus", "LineEdit", box(Palette.VOID, Palette.FALSE_SUN, pad, 4, 2, false))
 	t.set_color("font_color", "LineEdit", Palette.TEXT)
 	t.set_stylebox("background", "ProgressBar", box(Palette.VOID, edge_col, 0, 2, 1, false))
 	t.set_stylebox("fill", "ProgressBar", box(Palette.GOLD, Palette.GOLD, 0, 2, 0, false))
+	t.set_stylebox("panel", "TooltipPanel", box(Color("#120d16"), Palette.GOLD, 8, 5, 2, true))
+	t.set_color("font_color", "TooltipLabel", Palette.TEXT)
+	t.set_font("font", "TooltipLabel", font_body())
+	t.set_font_size("font_size", "TooltipLabel", maxi(13, int(round(base_font_px * 0.85))))
 	var sep := StyleBoxLine.new()
 	sep.color = Color(edge_col, 0.7)
 	sep.thickness = 1
@@ -88,6 +218,7 @@ static func make_section_header(title: String, color: Color, font_px: int, icon:
 		row.add_child(icon)
 	var lbl := Label.new()
 	lbl.text = title
+	lbl.add_theme_font_override("font", font_display())
 	lbl.add_theme_color_override("font_color", color)
 	lbl.add_theme_font_size_override("font_size", font_px)
 	row.add_child(lbl)
