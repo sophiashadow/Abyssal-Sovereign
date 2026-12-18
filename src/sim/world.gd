@@ -503,11 +503,16 @@ func _place_floor_npcs(m: FloorMap, fd: Dictionary) -> void:
 		return
 	npc_pool.sort()
 	var nrng := Rng.new(_floor_seed_for(fid) ^ 0x4E5043)
-	var count := 2 if String(fd.get("region_kind", "")) == "settlement" and npc_pool.size() >= 2 else 1
+	var thread_npcs: Array[String] = []
+	for nid in npc_pool:
+		if not Threads.matching_threads_for_npc(threads_state, db, nid).is_empty():
+			thread_npcs.append(nid)
+	var count := mini(npc_pool.size(), maxi(2 if String(fd.get("region_kind", "")) == "settlement" else 1, thread_npcs.size()))
 	for _i in count:
 		if npc_pool.is_empty():
 			break
-		var nid := String(nrng.pick(npc_pool))
+		var nid := String(nrng.pick(thread_npcs)) if not thread_npcs.is_empty() else String(nrng.pick(npc_pool))
+		thread_npcs.erase(nid)
 		npc_pool.erase(nid)
 		var spot := _free_npc_spot(m, nrng)
 		if spot.x < 0:
@@ -1305,9 +1310,15 @@ func player_descend_gate(method: String) -> bool:
 			"given_back":
 				var cidx := -1
 				for i in player.inventory.size():
-					if String(player.inventory[i].def(db)["kind"]) == "consumable":
+					var id_def := player.inventory[i].def(db)
+					if String(id_def["kind"]) == "consumable" and String(id_def.get("effect", "")) != "heal":
 						cidx = i
 						break
+				if cidx < 0:
+					for i in player.inventory.size():
+						if String(player.inventory[i].def(db)["kind"]) == "consumable":
+							cidx = i
+							break
 				if cidx >= 0:
 					var cit := player.inventory[cidx]
 					cit.quantity -= 1
@@ -2647,10 +2658,20 @@ func player_interact(pos: Vector2i, choice: String = "") -> bool:
 			var price := int(entry.get("price_hp", 5))
 			if pay_mode == "barter":
 				var b_idx := -1
-				for i in range(player.inventory.size() - 1, -1, -1):
-					var kd := String(player.inventory[i].def(db)["kind"])
-					if kd != "key" and kd != "relic":
+				for pass_n in 3:
+					for i in range(player.inventory.size() - 1, -1, -1):
+						var it_b := player.inventory[i]
+						var bdef := it_b.def(db)
+						var kd := String(bdef["kind"])
+						if kd == "key" or kd == "relic":
+							continue
+						if pass_n == 0 and (it_b.rarity == "artifact" or String(bdef.get("effect", "")) == "heal"):
+							continue
+						if pass_n == 1 and it_b.rarity == "artifact":
+							continue
 						b_idx = i
+						break
+					if b_idx >= 0:
 						break
 				if b_idx < 0:
 					log_msg("You carry nothing the broker will take in trade.", "info")
@@ -2737,18 +2758,20 @@ func player_interact(pos: Vector2i, choice: String = "") -> bool:
 				log_msg("You sweep the chalk lines clean (-1 Subjugation, +4 %s, +10 XP)." % player.resource_label(), "good")
 			return _finish_player_action(COST_WAIT)
 		"sanctuary_hearth":
-			f["used"] = true
 			if choice == "rest_blood":
 				var spend_idx := -1
 				for i in player.inventory.size():
 					if String(player.inventory[i].def(db).get("kind", "")) == "consumable":
 						spend_idx = i
 						break
-				if spend_idx >= 0:
-					var sp := player.inventory[spend_idx]
-					sp.quantity -= 1
-					if sp.quantity <= 0:
-						player.inventory.remove_at(spend_idx)
+				if spend_idx < 0:
+					log_msg("The hearth demands a consumable offering to kindle its deeper embers.", "info")
+					return false
+				f["used"] = true
+				var sp := player.inventory[spend_idx]
+				sp.quantity -= 1
+				if sp.quantity <= 0:
+					player.inventory.remove_at(spend_idx)
 				var heal := maxi(8, player.stat("max_hp") / 2)
 				player.hp = mini(player.stat("max_hp"), player.hp + heal)
 				player.resource = player.max_resource()
@@ -2756,6 +2779,7 @@ func player_interact(pos: Vector2i, choice: String = "") -> bool:
 					_remove_status(player, st)
 				log_msg("Warm ash-embers restore your vigor (+%d HP, full %s)." % [heal, player.resource_label()], "good")
 			else:
+				f["used"] = true
 				player.hp = mini(player.stat("max_hp"), player.hp + 6)
 				subjugation = maxi(0, subjugation - 1)
 				log_msg("You catch quiet breath by the hearth (+6 HP, -1 Subjugation).", "good")
