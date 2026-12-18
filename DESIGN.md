@@ -267,6 +267,19 @@ Without altering M7 gameplay math or `SAVE_VERSION := 12`, M9.6 verified M8.0's 
 - **Held-out validation (`m9_rc1_validation`, Exile, 256 runs):** `219` won (`85.5%`), `35` died (`13.7%`), `2` hit action cap (`0.8%`, both on `baseline`; `0` capped across all `192` `explorer`/`narrative`/`specialist` runs). Veil-Touched won `25/32` (`78.1%`) vs Human `26/32` (`81.2%`); all `86/86` monsters killed, `28/28` floors visited, `24/24` threads accepted, all four victory endings reached, `1,534` Relic Work + `246` Transmute uses.
 - **No tuning without human playtest:** No speculative numerical rebalance was applied against validation seeds; Depth 2 `The Vault Enumerator` spikes in dev (`10` kills) and early `occultist`/`ophite_binder` vulnerability remain flagged for human playtesting in `docs/PLAYTEST.md`. See `balance/CHANGES.md`.
 
+## Difficulty Pass — Enemy Intelligence & Encounter Composition (2026-12-17)
+
+No stat inflation: no monster HP/damage/accuracy tables changed, no save-shape change (`SAVE_VERSION` untouched; new AI state lives in existing actor `flags`). Pressure comes from decisions. Bot-play evidence only (Exile, dev salt `diffpass_dev`, 128 runs: 64 pairs x `baseline`/`specialist` x 1 seed; held-out confirmation on claimed salt `diffpass_validation`, same shape). Details and every verdict in `balance/CHANGES.md` section 7.
+
+| Run set | Wins | Specialist | Baseline | D2 Vault Enumerator deaths |
+|---|---:|---:|---:|---:|
+| HEAD `1f99395` (dev) | 81/128 (63.3%) | 64.1% | 62.5% | 6 |
+| Pre-existing uncommitted AI draft (dev) | 57/128 (44.5%) | 43.8% | 45.3% | 14 |
+| This pass (dev) | 63/128 (49.2%) | 53.1% | 45.3% | 7 |
+| This pass (held-out `diffpass_validation`) | 59/128 (46.1%) | 53.1% | 39.1% | 5 |
+
+Changes: boss phase 2 at <=50% HP for named bosses at depth >= 3 (telegraphed log/event, cleanses sundered/bleeding/chilled, +10 speed, +1 damage, specials ready sooner); adaptive ward on those bosses only (2 adaptations max, +25% resist per 3rd consecutive same-type hit, cap 75, type-switch resets); kiting prefers firing lanes (LOS-weighted retreat) and ranged foes sidestep around pillars to open a shot; fast/pounce/ambush foes break equal-distance approach ties away from allies (flanking); support ward/rally pick the neediest ally (boss > elite > injured, cleanses one negative status); elemental combos prioritised (cinder vs chilled, grave-chill vs burning); elite mutations gain a second synergistic special; same-room squads from depth 3 compose complementary roles (ranged screened by frontline, support guarded, frontline backed by ranged — weights preserved within role, counts unchanged); elite distribution ramps 1 (D2-D3) / 2 (D4-D6) / 3 (D7) plus profile delta. The Serpent's Recurver is unchanged: its answers are LOS denial/sidestepping, frontline screens, and the capped, logged adaptive ward — not immunity.
+
 ## RC2 — Usability, Audio & Stability Pass (`v1.0.0-rc.2`)
 
 Following initial human smoke testing on `v1.0.0-rc.1`, RC2 addressed player-facing usability, audio fatigue, and layout reliability defects while leaving M7/M9.6 simulation rules, RNG determinism, and `SAVE_VERSION := 12` completely untouched:

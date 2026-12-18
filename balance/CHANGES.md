@@ -102,3 +102,26 @@ Claimed once (`balance/validation_ledger.txt`); nothing was tuned against these 
 - **Deaths & Endings:** Deaths across depths `{d1:7, d2:5, d3:9, d4:5, d5:3, d6:2, d7:4}`; classes `{attrition:18, no_healing_available:7, healing_unused_or_too_slow:6, false_light_window:3, underlevelled:1}`. Victories across all four endings (`by_decree:76, unwritten:68, serpent:47, return:28`).
 - **Relic Work & Coverage:** `1,534` Relic Work uses + `246` Transmutations; `86/86` monsters killed, `28/28` floors visited, `24/24` threads accepted, `102/104` talents learned (`49/104` active used; remaining 13 active talents not triggered by heuristics).
 - **Verdict:** M8.0 bot fixes eliminated nearly all action-cap stalls (`0/192` capped across `explorer`/`narrative`/`specialist`; `2/256` overall vs `91/512` in M7). Profile win rates decrease monotonically (`75.0% -> 68.8% -> 65.6% -> 56.2%`). Veil-Touched performs within normal bot-play variance (`78.1%` vs Human `81.2%`). Two points remain open for human playtesting (`docs/PLAYTEST.md`): whether Depth 2 `The Vault Enumerator` pressure (`10` kills in `m9dev_matrix`, `3` in `v9_rc1_exile`) and Occultist/Ophite Binder early frailty feel fair to human players, and whether `explorer` mean run length (~5,005 turns) reflects exhaustive auto-clearing rather than manual pacing.
+
+## 7. Difficulty Pass — Enemy Intelligence & Encounter Composition (`diffpass_*`, 2026-12-17)
+
+Audit findings (committed HEAD `1f99395`): specials fired on flat per-turn coin flips with no regard for player state; kiting retreated without checking the firing lane; ranged foes facing a pillar simply walked at the player; support ward healed the first ally in list order; squads were independent weighted picks (three ranged casters could share a room with no screen); elites were flat 1 (D2-D3) / 2 (D4+) with random mutation kinds; bosses had no phases. A pre-existing uncommitted draft in the working tree had already prototyped phase 2, an adaptive ward, LOS sidesteps, support prioritisation and elite secondaries; this pass kept, corrected and tempered it.
+
+Bug fix in the draft: turtling detection compared `wait_turn` to `turns - 1`; `player_wait()` stamps `turns + 1` before `_finish_player_action()` increments, so the stamp equals `turns` during the monster phase (now `_player_is_turtling()`, unit-tested).
+
+Tempering after same-seed A/B (dev salt `diffpass_dev`, 128 runs: 64 pairs x `baseline`/`specialist`): the untuned draft dropped bot win rate 63.3% -> 44.5% and D2 Vault Enumerator deaths 6 -> 14. Phase 2 and the adaptive ward are therefore gated to depth >= 3, capped (2 adaptations, cap 75% resist), and narrowed to named bosses; the draft's blanket +1 exploit damage for every foe at depth >= 2 is restricted to elites, uniques and speed >= 115 foes; ranged fire chances are tiered combo 90 / vulnerable 80 / turtling 70 / base 65.
+
+New in this pass: equal-distance flanking tie-breaks for pounce/ambush/speed >= 115 foes; LOS-weighted kite retreats; role-complementary same-room squads from depth 3 (`DungeonGen._squad_pick`, roles derived in `World._monster_roles()` from specials — no content/schema change, weights and counts preserved); D7 elite count 2 -> 3.
+
+Results (bot play, Exile; not human calibration):
+
+| Set | Overall | Baseline | Specialist | Enumerator deaths | Notes |
+|---|---:|---:|---:|---:|---|
+| HEAD (dev) | 81/128 (63.3%) | 62.5% | 64.1% | 6 | `balance/diffpass_head_summary.md` |
+| Draft (dev) | 57/128 (44.5%) | 45.3% | 43.8% | 14 | `balance/diffpass_before_summary.md` |
+| This pass (dev) | 63/128 (49.2%) | 45.3% | 53.1% | 7 | `balance/diffpass_after2_summary.md` |
+| This pass (held-out) | 59/128 (46.1%) | 39.1% | 53.1% | 5 | claimed salt `diffpass_validation`; nothing tuned on it |
+
+No-change verdicts: the Serpent's Recurver (void, hexed) is untouched — its strength is an intended artifact payoff; counters are tactical (LOS, screens, capped ward), not immunities. Non-`kite_ranged` casters keep standing their ground (identity + a readable counterplay: rush them). There are no D8/D9 floors: the spine is depths 1-7 (28 floors), so the ramp lands on D5-D7 instead. Occultist-specialist 0% persists across HEAD/draft/pass on this salt — a pre-existing bot mask-discipline gap (mk1), not introduced here. D3 Choir Cantor Prime remains the largest late cluster on the validation salt (11 deaths); flagged for human playtest, not re-tuned against the spent salt.
+
+Tests: targeted `test_bestiary` (7), `test_dungeon` (6), `test_ai` (7), `test_save` (16), `test_m7_difficulty` (13) pass; full suite `tools/test.sh`: 250 tests, 250 passed, 5317 checks. Summaries: `balance/diffpass_{head,before,after2,validation}_summary.md`.

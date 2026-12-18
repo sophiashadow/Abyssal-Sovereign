@@ -87,6 +87,41 @@ func _check_floor(m: FloorMap, fd: Dictionary) -> String:
 	return ""
 
 
+func test_elite_distribution_ramps_with_depth() -> void:
+	# Difficulty pass: 1 elite at D2-D3, 2 at D4-D6, 3 at D7 (Exile, no delta).
+	for depth_pair in [[2, 1], [3, 1], [4, 2], [6, 2], [7, 3]]:
+		var fd := db().floor_for_depth(int(depth_pair[0]))
+		var m := DungeonGen.generate(fd, 4242)
+		var elites := 0
+		for s in m.spawns:
+			if s.has("elite"):
+				elites += 1
+		eq(elites, int(depth_pair[1]), "depth %d has %d elites" % [int(depth_pair[0]), int(depth_pair[1])])
+
+
+func test_squad_composition_generation_with_roles() -> void:
+	# World passes its role map into generation; depth>=3 grouped spawns
+	# must generate without errors and keep spawn counts in range.
+	var w := World.new_run(db(), 777, "human", "assassin", "A")
+	var roles := w._monster_roles()
+	ok(not roles.is_empty(), "world derives a monster role map")
+	for depth in [3, 5, 7]:
+		var fd := db().floor_for_depth(depth)
+		for s in [1, 2, 3]:
+			var m := DungeonGen.generate(fd, Rng.derive(s, "squad:%d" % depth), [], roles)
+			var monsters := 0
+			var seen := {}
+			var clash := false
+			for sp in m.spawns:
+				if sp["kind"] == "monster":
+					monsters += 1
+					if seen.has(sp["pos"]):
+						clash = true
+					seen[sp["pos"]] = true
+			ok(not clash, "depth %d seed %d: squad spawns never share a tile" % [depth, s])
+			ok(monsters >= int(fd["monsters_min"]) / 2, "depth %d seed %d: squad generation keeps counts" % [depth, s])
+
+
 func test_player_starts_beside_up_stairs() -> void:
 	var w := World.new_run(db(), 777, "human", "assassin", "A")
 	var m := w.current_floor()

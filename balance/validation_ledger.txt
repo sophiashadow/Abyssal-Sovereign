@@ -5,3 +5,4 @@ heldout|historical|held-out confirmation salt through M6.9
 m6_final_validation|historical|M6.10 final validation; baseline reference only, not an optimization target
 m7_final_validation|claimed|2026-11-27T00:13:43
 m9_rc1_validation|claimed|2026-11-27T09:45:55
+diffpass_validation|claimed|2026-12-18T04:35:40

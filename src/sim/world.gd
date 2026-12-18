@@ -383,6 +383,8 @@ func _apply_elite(mon: Actor, kind: String) -> void:
 			mon.resists["fire"] = maxi(50, int(mon.resists.get("fire", 0)))
 			if not mon.specials.has("cinder_bolt"):
 				mon.specials.append("cinder_bolt")
+			if not mon.specials.has("lay_hazard"):
+				mon.specials.append("lay_hazard")
 		"rime":
 			mon.name = "Rime-bound " + mon.name
 			mon.color = "#6ec6ff"
@@ -391,6 +393,8 @@ func _apply_elite(mon: Actor, kind: String) -> void:
 			mon.resists["cold"] = maxi(50, int(mon.resists.get("cold", 0)))
 			if not mon.specials.has("grave_chill"):
 				mon.specials.append("grave_chill")
+			if not mon.specials.has("exploit_status"):
+				mon.specials.append("exploit_status")
 		"void":
 			mon.name = "Apostate " + mon.name
 			mon.color = "#c77dff"
@@ -399,6 +403,8 @@ func _apply_elite(mon: Actor, kind: String) -> void:
 			mon.resists["void"] = maxi(50, int(mon.resists.get("void", 0)))
 			if not mon.specials.has("void_bolt"):
 				mon.specials.append("void_bolt")
+			if not mon.tags.has("chain_fog"):
+				mon.tags.append("chain_fog")
 		"iron":
 			mon.name = "Ironbound " + mon.name
 			mon.color = "#e09f5a"
@@ -407,6 +413,8 @@ func _apply_elite(mon: Actor, kind: String) -> void:
 			mon.resists["physical"] = maxi(20, int(mon.resists.get("physical", 0)))
 			if not mon.specials.has("iron_shackle"):
 				mon.specials.append("iron_shackle")
+			if not mon.specials.has("telegraph_slam"):
+				mon.specials.append("telegraph_slam")
 		"radiant":
 			mon.name = "Gilded " + mon.name
 			mon.color = "#f2c35c"
@@ -415,6 +423,8 @@ func _apply_elite(mon: Actor, kind: String) -> void:
 			mon.resists["radiant"] = maxi(50, int(mon.resists.get("radiant", 0)))
 			if not mon.specials.has("solar_bolt"):
 				mon.specials.append("solar_bolt")
+			if not mon.specials.has("judgment_nova"):
+				mon.specials.append("judgment_nova")
 			if not mon.tags.has("chain_omnipotence"):
 				mon.tags.append("chain_omnipotence")
 		"swift":
@@ -424,12 +434,16 @@ func _apply_elite(mon: Actor, kind: String) -> void:
 			mon.base["evasion"] = int(mon.base["evasion"]) + 2
 			if not mon.specials.has("warren_pounce"):
 				mon.specials.append("warren_pounce")
+			if not mon.specials.has("exploit_status"):
+				mon.specials.append("exploit_status")
 		"vampiric":
 			mon.name = "Crimson " + mon.name
 			mon.color = "#ff4d6d"
 			mon.base["bonus_damage"] = int(mon.base.get("bonus_damage", 0)) + 1
 			if not mon.specials.has("leech_bite"):
 				mon.specials.append("leech_bite")
+			if not mon.specials.has("warren_pounce"):
+				mon.specials.append("warren_pounce")
 		"warded":
 			mon.name = "Sealed " + mon.name
 			mon.color = "#aab6c8"
@@ -438,17 +452,44 @@ func _apply_elite(mon: Actor, kind: String) -> void:
 				mon.resists[dt] = maxi(25, int(mon.resists.get(dt, 0)))
 			if not mon.specials.has("protect_ally"):
 				mon.specials.append("protect_ally")
+			if not mon.specials.has("support_ward"):
+				mon.specials.append("support_ward")
 
 
 func _build_floor(d: int) -> FloorMap:
 	return _build_floor_by_id(db.spine_floor_id(d))
 
 
+var _role_cache: Dictionary = {}
+
+
+## Tactical role per monster id, derived from its specials (difficulty
+## pass). DungeonGen uses this only to compose same-room squads; spawn
+## counts and weights are unchanged.
+func _monster_roles() -> Dictionary:
+	if not _role_cache.is_empty():
+		return _role_cache
+	for mid in db.ids("monsters"):
+		var def := db.get_def("monsters", mid)
+		var sp: Array = def.get("specials", [])
+		var role := "melee"
+		if sp.has("support_ward") or sp.has("support_rally") or sp.has("protect_ally"):
+			role = "support"
+		elif sp.has("ranged_shot") or sp.has("cinder_bolt") or sp.has("grave_chill") or sp.has("void_bolt") or sp.has("solar_bolt") or sp.has("drain_resource") or sp.has("iron_shackle") or sp.has("kite_ranged"):
+			role = "ranged"
+		elif int(def.get("defense", 0)) >= 3 or int(def.get("hp", 0)) >= 32:
+			role = "frontline"
+		elif int(def.get("speed", 100)) >= 115 or sp.has("warren_pounce") or sp.has("ambusher"):
+			role = "fast"
+		_role_cache[mid] = role
+	return _role_cache
+
+
 func _build_floor_by_id(fid: String) -> FloorMap:
 	var fd := db.floor_def(fid)
 	var d := int(fd["depth"])
 	var extra: Array = atlas.get(fid, [])
-	var m := DungeonGen.generate(Difficulty.apply_to_floor(db, difficulty, fd), _floor_seed_for(fid), extra)
+	var m := DungeonGen.generate(Difficulty.apply_to_floor(db, difficulty, fd), _floor_seed_for(fid), extra, _monster_roles())
 	for pt in m.portals:
 		var tid := String(pt.get("target", ""))
 		if db.has("floors", tid):
@@ -3394,6 +3435,17 @@ func _monster_turn(mon: Actor) -> int:
 	var sees := _monster_sees_player(m, mon)
 	if sees:
 		_remember_player(mon)
+	# Boss phase 2 (difficulty pass): depth >= 3 only, so the D2 Vault
+	# Enumerator spike (see balance/CHANGES.md) is not amplified.
+	if mon.unique and depth >= 3 and mon.hp * 2 <= mon.stat("max_hp") and not mon.flags.has("phase2"):
+		mon.flags["phase2"] = 1
+		mon.flags["spec_cd"] = 0
+		for clr in ["sundered", "bleeding", "chilled"]:
+			_remove_status(mon, clr)
+		mon.base["speed"] = int(mon.base.get("speed", 100)) + 10
+		mon.base["bonus_damage"] = int(mon.base.get("bonus_damage", 0)) + 1
+		_emit_event("boss_phase2", {"pos": mon.pos, "actor_name": mon.name})
+		log_msg("The %s drops all restraint and surges into a desperate fury!" % mon.name, "danger")
 	if mon.flags.has("telegraph_x") and mon.flags.has("telegraph_y"):
 		var tpos := Vector2i(int(mon.flags["telegraph_x"]), int(mon.flags["telegraph_y"]))
 		mon.flags.erase("telegraph_x")
@@ -3426,20 +3478,36 @@ func _monster_turn(mon: Actor) -> int:
 		var spec_cost := _try_monster_special(m, mon)
 		if spec_cost > 0:
 			return spec_cost
-	if mon.specials.has("kite_ranged") and sees and not mon.has_status("pinned") and Grid.chebyshev(mon.pos, player.pos) <= 2 and rng.chance_pct(60):
+	if mon.specials.has("kite_ranged") and sees and not mon.has_status("pinned") and Grid.chebyshev(mon.pos, player.pos) <= 2 and rng.chance_pct(80):
+		var r_max := int(mon.base.get("ranged_range", 5))
 		var best_retreat := mon.pos
-		var best_dist := Grid.chebyshev(mon.pos, player.pos)
+		var best_score := -1
 		for d in Grid.DIRS_8:
 			var q := mon.pos + d
 			if m.can_step(mon.pos, q) and m.actor_at(q) == null:
 				var qd := Grid.chebyshev(q, player.pos)
-				if qd > best_dist:
-					best_dist = qd
-					best_retreat = q
+				if qd > Grid.chebyshev(mon.pos, player.pos):
+					var has_los: bool = projectile_trace(q, player.pos, r_max)["hit_actor"] == player
+					var sc := qd * 10 + (30 if has_los else 0)
+					if sc > best_score:
+						best_score = sc
+						best_retreat = q
 		if best_retreat != mon.pos:
 			mon.pos = best_retreat
 			_on_actor_enter_tile(mon, best_retreat)
 			return COST_MOVE
+	if sees and not mon.has_status("pinned") and spec_cd <= 0 and _has_ranged_special(mon):
+		var r_max := int(mon.base.get("ranged_range", 5))
+		var dist_now := Grid.chebyshev(mon.pos, player.pos)
+		if dist_now > 2 and dist_now <= r_max and projectile_trace(mon.pos, player.pos, r_max)["hit_actor"] != player:
+			for d in Grid.DIRS_8:
+				var q := mon.pos + d
+				if m.can_step(mon.pos, q) and m.actor_at(q) == null:
+					var qd := Grid.chebyshev(q, player.pos)
+					if qd >= 2 and qd <= r_max and projectile_trace(q, player.pos, r_max)["hit_actor"] == player:
+						mon.pos = q
+						_on_actor_enter_tile(mon, q)
+						return COST_MOVE
 	if Grid.is_adjacent(mon.pos, player.pos) and m.can_step(mon.pos, player.pos):
 		_remember_player(mon)
 		_attack(mon, player)
@@ -3457,6 +3525,33 @@ func _monster_turn(mon: Actor) -> int:
 	var dmap := player_distance_map() if target == player.pos else Pathing.distance_map(m, target)
 	var blocked := func(p: Vector2i) -> bool: return m.actor_at(p) != null
 	var step := Pathing.step_down(m, dmap, mon.pos, blocked)
+	# Flanking (difficulty pass): fast/pouncing/ambushing foes that can see
+	# the player break distance ties towards the tile farthest from their
+	# allies, so packs spread around the player instead of queueing behind
+	# the first downhill tile. Only equal-best-distance steps are swapped.
+	if sees and target == player.pos and (mon.specials.has("warren_pounce") or mon.specials.has("ambusher") or int(mon.base.get("speed", 100)) >= 115):
+		var cur_d := dmap[m.idx(mon.pos)]
+		if cur_d > 0 and step != mon.pos:
+			var step_d := dmap[m.idx(step)]
+			var best := step
+			var best_spread := 99
+			for a in m.actors:
+				if a == mon or a.is_player or not a.is_alive():
+					continue
+				best_spread = mini(best_spread, Grid.chebyshev(step, a.pos))
+			for d in Grid.DIRS_8:
+				var q := mon.pos + d
+				if not m.in_bounds(q) or dmap[m.idx(q)] != step_d or not m.can_step(mon.pos, q) or m.actor_at(q) != null:
+					continue
+				var spread := 99
+				for a in m.actors:
+					if a == mon or a.is_player or not a.is_alive():
+						continue
+					spread = mini(spread, Grid.chebyshev(q, a.pos))
+				if spread > best_spread:
+					best_spread = spread
+					best = q
+			step = best
 	if step != mon.pos:
 		mon.pos = step
 		_on_actor_enter_tile(mon, step)
@@ -3466,52 +3561,85 @@ func _monster_turn(mon: Actor) -> int:
 	return COST_WAIT
 
 
+func _player_is_vulnerable() -> bool:
+	return player.has_status("pinned") or player.has_status("sundered") or player.has_status("exposure") or player.has_status("dread") or player.has_status("entangled") or player.hp * 2 <= player.stat("max_hp")
+
+
+## True on the monster phase right after the player waited. player_wait()
+## stamps wait_turn = turns + 1 before _finish_player_action() increments
+## turns, so the stamp equals the current `turns` while monsters act.
+func _player_is_turtling() -> bool:
+	return player.has_status("braced") or int(player.flags.get("wait_turn", -1)) == turns
+
+
+func _has_ranged_special(mon: Actor) -> bool:
+	for sp in ["drain_resource", "iron_shackle", "cinder_bolt", "grave_chill", "void_bolt", "solar_bolt", "ranged_shot"]:
+		if mon.specials.has(sp):
+			return true
+	return false
+
+
 func _try_monster_special(m: FloorMap, mon: Actor) -> int:
 	var dist := Grid.chebyshev(mon.pos, player.pos)
 	var adj := Grid.is_adjacent(mon.pos, player.pos)
-	if mon.specials.has("telegraph_slam") and dist <= 2 and rng.chance_pct(40):
-		mon.flags["spec_cd"] = 5
+	var vuln := _player_is_vulnerable()
+	var turtling := _player_is_turtling()
+	var cd_red := 1 if mon.flags.has("phase2") else 0
+	if mon.specials.has("telegraph_slam") and dist <= 2 and rng.chance_pct(65 if turtling else 40):
+		mon.flags["spec_cd"] = maxi(2, 5 - cd_red)
 		mon.flags["telegraph_x"] = player.pos.x
 		mon.flags["telegraph_y"] = player.pos.y
 		_emit_event("telegraph", {"pos": mon.pos, "target": player.pos, "actor_name": mon.name})
 		log_msg("The %s winds back a heavy blow toward (%d, %d)!" % [mon.name, player.pos.x, player.pos.y], "danger")
 		return COST_WAIT
-	if mon.specials.has("support_ward") and rng.chance_pct(50):
+	if mon.specials.has("support_ward") and rng.chance_pct(70):
 		var ally: Actor = null
+		var best_score := -1
 		for a in m.actors:
-			if not a.is_player and a != mon and a.is_alive() and Grid.chebyshev(mon.pos, a.pos) <= 4 and (a.hp < a.stat("max_hp") or not a.has_status("braced")):
-				ally = a
-				break
+			if not a.is_player and a != mon and a.is_alive() and Grid.chebyshev(mon.pos, a.pos) <= 5:
+				var need := (a.hp < a.stat("max_hp")) or not a.has_status("braced") or a.has_status("bleeding") or a.has_status("burning") or a.has_status("chilled") or a.has_status("sundered")
+				if not need:
+					continue
+				var sc := (100 if a.unique else (50 if a.is_elite else 10)) + (a.stat("max_hp") - a.hp) * 2
+				if sc > best_score:
+					best_score = sc
+					ally = a
 		if ally != null:
-			mon.flags["spec_cd"] = 5
+			mon.flags["spec_cd"] = maxi(2, 5 - cd_red)
 			apply_status(ally, "braced")
-			ally.hp = mini(ally.stat("max_hp"), ally.hp + 3)
+			ally.hp = mini(ally.stat("max_hp"), ally.hp + 3 + depth / 2)
+			for neg in ["bleeding", "burning", "chilled", "sundered"]:
+				if ally.has_status(neg):
+					_remove_status(ally, neg)
+					break
 			log_msg("The %s wards and mends the %s." % [mon.name, ally.name], "danger")
 			return COST_WAIT
-	if mon.specials.has("support_rally") and rng.chance_pct(45):
+	if mon.specials.has("support_rally") and rng.chance_pct(65):
 		var rallied := 0
 		for a in m.actors:
-			if not a.is_player and a != mon and a.is_alive() and Grid.chebyshev(mon.pos, a.pos) <= 4:
+			if not a.is_player and a != mon and a.is_alive() and Grid.chebyshev(mon.pos, a.pos) <= 5:
 				a.awake = true
 				_remember_player(a)
 				apply_status(a, "apostate_focus")
+				if a.hp < a.stat("max_hp"):
+					a.hp = mini(a.stat("max_hp"), a.hp + 2)
 				rallied += 1
 		if rallied > 0:
-			mon.flags["spec_cd"] = 6
+			mon.flags["spec_cd"] = maxi(2, 6 - cd_red)
 			log_msg("The %s rallies %d nearby companion%s!" % [mon.name, rallied, "" if rallied == 1 else "s"], "danger")
 			return COST_WAIT
 	if mon.specials.has("lay_hazard") and dist <= 4 and rng.chance_pct(45):
 		var step := Grid.sign_vec(player.pos - mon.pos)
 		var hp_tile := mon.pos + step
 		if m.get_tile(hp_tile) == Tiles.FLOOR and hp_tile != player.pos and m.portal_at(hp_tile).is_empty():
-			mon.flags["spec_cd"] = 5
+			mon.flags["spec_cd"] = maxi(2, 5 - cd_red)
 			var dtype := mon.melee_damage_type()
 			var htile := Tiles.ASH_EMBER if dtype == "fire" else (Tiles.RIME_ICE if dtype == "cold" else (Tiles.SOLAR_GLARE if dtype == "radiant" else Tiles.MIASMA))
 			m.set_tile(hp_tile, htile)
 			log_msg("The %s scatters %s across the flagstones!" % [mon.name, Tiles.NAMES[htile]], "danger")
 			return COST_WAIT
-	if mon.specials.has("judgment_nova") and dist <= 2 and rng.chance_pct(45):
-		mon.flags["spec_cd"] = 7
+	if mon.specials.has("judgment_nova") and dist <= 2 and rng.chance_pct(60 if (vuln or turtling) else 45):
+		mon.flags["spec_cd"] = maxi(2, 7 - cd_red)
 		var raw := Dice.roll("1d6", rng) + maxi(1, depth / 2)
 		var mit := Combat.mitigate(raw, player, "radiant")
 		log_msg("The %s calls down a Judgment Nova for %d (radiant)!" % [mon.name, int(mit["damage"])], "danger")
@@ -3521,13 +3649,13 @@ func _try_monster_special(m: FloorMap, mon: Actor) -> int:
 		return COST_WAIT
 	if adj:
 		return -1
-	if mon.specials.has("pull_chain") and not player.has_status("pinned") and dist >= 2 and dist <= 4 and rng.chance_pct(45):
+	if mon.specials.has("pull_chain") and not player.has_status("pinned") and dist >= 2 and dist <= 4 and rng.chance_pct(75 if (vuln or turtling) else 45):
 		var tr_pull := projectile_trace(mon.pos, player.pos, 4)
 		if tr_pull["hit_actor"] == player:
 			var pull_dir := Grid.sign_vec(mon.pos - player.pos)
 			var dest := player.pos + pull_dir
 			if m.can_step(player.pos, dest) and m.actor_at(dest) == null:
-				mon.flags["spec_cd"] = 5
+				mon.flags["spec_cd"] = maxi(2, 5 - cd_red)
 				player.pos = dest
 				_on_actor_enter_tile(player, dest)
 				if player.is_alive():
@@ -3535,7 +3663,7 @@ func _try_monster_special(m: FloorMap, mon: Actor) -> int:
 				update_fov()
 				log_msg("The %s yanks a chain and drags you closer!" % mon.name, "danger")
 				return COST_ATTACK
-	if mon.specials.has("warren_pounce") and not mon.has_status("pinned") and dist >= 2 and dist <= 3 and rng.chance_pct(55):
+	if mon.specials.has("warren_pounce") and not mon.has_status("pinned") and dist >= 2 and dist <= 3 and rng.chance_pct(85 if vuln else 55):
 		var step := Grid.sign_vec(player.pos - mon.pos)
 		var dest := mon.pos
 		for _s in 2:
@@ -3545,7 +3673,7 @@ func _try_monster_special(m: FloorMap, mon: Actor) -> int:
 			dest = q
 		if Grid.is_adjacent(dest, player.pos) and m.can_step(dest, player.pos):
 			mon.pos = dest
-			mon.flags["spec_cd"] = 6
+			mon.flags["spec_cd"] = maxi(2, 6 - cd_red)
 			log_msg("The %s pounces across the stone!" % mon.name, "danger")
 			_attack(mon, player)
 			return COST_ATTACK
@@ -3561,7 +3689,12 @@ func _try_monster_special(m: FloorMap, mon: Actor) -> int:
 	var cd := 4
 	var label := "strikes"
 	var drain_res := false
-	if mon.specials.has("drain_resource"):
+	var combo_prio := false
+	if mon.specials.has("cinder_bolt") and player.has_status("chilled"):
+		dtype = "fire"; sid = "burning"; cd = 4; label = "casts a cinder bolt at"; combo_prio = true
+	elif mon.specials.has("grave_chill") and player.has_status("burning"):
+		dtype = "cold"; sid = "chilled"; cd = 4; label = "breathes grave-frost at"; combo_prio = true
+	elif mon.specials.has("drain_resource"):
 		dtype = "void"; sid = "demanded"; cd = 5; label = "drains your resolve with a void bolt at"; drain_res = true
 	elif mon.specials.has("iron_shackle"):
 		dtype = "physical"; sid = "pinned"; cd = 6; label = "hurls an iron shackle at"
@@ -3577,9 +3710,10 @@ func _try_monster_special(m: FloorMap, mon: Actor) -> int:
 		dtype = "physical"; cd = 2; label = "fires a bolt at"
 	else:
 		return -1
-	if not rng.chance_pct(65):
+	var fire_pct := 90 if combo_prio else (80 if vuln else (70 if turtling else 65))
+	if not rng.chance_pct(fire_pct):
 		return -1
-	mon.flags["spec_cd"] = cd
+	mon.flags["spec_cd"] = maxi(2, cd - cd_red)
 	var res := Combat.resolve_ranged(mon, player, dist, rdice, int(mon.base.get("accuracy", 0)), 0, dtype, rng)
 	if not res["hit"]:
 		log_msg("The %s %s you and misses." % [mon.name, label], "combat")
@@ -3628,9 +3762,12 @@ func _attack(attacker: Actor, defender: Actor) -> void:
 		log_msg("%s strikes from concealment!" % who, "danger")
 		if defender.is_alive():
 			apply_status(defender, "bleeding")
-	if not attacker.is_player and attacker.specials.has("exploit_status") and (defender.has_status("sundered") or defender.has_status("exposure") or defender.has_status("pinned") or defender.has_status("entangled")):
-		hit_dmg += 3
-		log_msg("%s exploits your exposed guard!" % who, "danger")
+	if not attacker.is_player and (defender.has_status("sundered") or defender.has_status("exposure") or defender.has_status("pinned") or defender.has_status("entangled")):
+		if attacker.specials.has("exploit_status"):
+			hit_dmg += 3
+			log_msg("%s exploits your exposed guard!" % who, "danger")
+		elif attacker.is_elite or attacker.unique or int(attacker.base.get("speed", 100)) >= 115:
+			hit_dmg += 1
 	log_msg("%s %s %s for %d%s." % [who, verb, whom, hit_dmg, note], "danger" if defender.is_player else "combat")
 	if attacker.is_player and attacker.resource_kind() == "poise" and (bool(r["crit"]) or bool(r["sneak"])):
 		attacker.resource = mini(attacker.max_resource(), attacker.resource + 1)
@@ -3700,6 +3837,25 @@ func apply_damage(target: Actor, amount: int, source: String, dmg_type: String =
 	_emit_event("damage", {"pos": target.pos, "amount": amount, "dmg_type": dmg_type, "is_player": target.is_player})
 	target.hp -= amount
 	if target.hp > 0:
+		# Adaptive ward (difficulty pass): named bosses at depth >= 3 only.
+		# Three consecutive hits of one damage type raise that resist by
+		# 25% (cap 75); the log names it, and switching type resets the
+		# streak, so single-type builds (e.g. void Serpent's Recurver)
+		# must adapt tactics rather than being flatly immunised.
+		if not target.is_player and amount > 0 and depth >= 3 and target.unique:
+			var last_dt := String(target.flags.get("last_dmg_type", ""))
+			var streak := int(target.flags.get("same_dmg_streak", 0)) + 1 if last_dt == dmg_type else 1
+			target.flags["last_dmg_type"] = dmg_type
+			if streak >= 3:
+				target.flags["same_dmg_streak"] = 0
+				var cur_r := int(target.resists.get(dmg_type, 0))
+				var adaptations := int(target.flags.get("ward_adaptations", 0))
+				if cur_r < 75 and adaptations < 2:
+					target.flags["ward_adaptations"] = adaptations + 1
+					target.resists[dmg_type] = mini(75, cur_r + 25)
+					log_msg("The %s adapts its ward against %s!" % [target.name, dmg_type], "danger")
+			else:
+				target.flags["same_dmg_streak"] = streak
 		if target.is_player and target.resource_kind() == "stamina":
 			target.resource = mini(target.max_resource(), target.resource + 1)
 		return
