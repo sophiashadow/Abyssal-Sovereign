@@ -12,7 +12,7 @@ Everything in the M1 brief is implemented. The automated evidence is the headles
 
 - **Occultist & Assassin balance (7 Spheres):** *(Resolved in M5.1–M5.5)* M4 saw Fallen Knight lead `49/60` vs. Assassin `17/60` and Occultist `6/60`; after M5.5 Depth Pass, the held-out soak reaches `110/135` (`81%`) with balanced callings (`Knight 29/45`, `Occultist 40/45`, `Assassin 41/45`).
 - **Ranged play & identification:** *(Resolved in M5.2–M5.3)* Ranged slot, thrown projectiles, occult scrolls, secret doors, and consumable/gear identification are implemented.
-- **Typography and accessibility:** the glyph font is the engine default (proportional, centred per cell). A dedicated monospace font needs a license check first. There is no colour-blind palette option and no screen-reader support.
+- **Typography and accessibility:** *(Typography resolved in M8 / Post-RC2 UX Overhaul via bundled SIL OFL 1.1 `Cinzel`, `Alegreya`, and `JetBrains Mono` plus colorblind/high-contrast/tooltip support; dedicated screen-reader support remains open.)*
 - **Unverified runtimes:** Windows runtime, Web browser `user://` persistence, physical Android device install/touch/kill-save test, and Android release signing are `NOT_RUN`.
 
 ## Milestone 2: the mythology as mechanics (done 2026-11-26)
@@ -127,6 +127,14 @@ Cohesive visual, audio, motion, UI, and narrative incarnation without disturbing
 
 Release-candidate stabilization, mobile-first ergonomics, artistic & audio mastering, and clean multi-platform packaging while preserving deterministic simulation and `SAVE_VERSION := 12`: M9.0–M9.10 shipped `v1.0.0-rc.1` (`483a0d8`, published as GitHub Pre-Release). Following initial owner playtesting, RC2 (`v1.0.0-rc.2`) resolved movement footstep fatigue (`footstep_sounds` off by default + opt-in Settings toggle + `MAX_SFX_PER_BATCH` spam cap) and Android layout/focus movement blockers (logical safe-area scaling, `_on_viewport_resized`, floating portrait `Stats ▾` drawer, pinned landscape D-pad, `1.75×` scale clamping across `480x800`–`2340x1080`, `Fit` non-destructive recenter, two-row wrapping Inventory + accurate tradeoff badges, Settings scroll/rebuild fixes, `VfxLayer` idle fast-path, `test_rc2_stability`, `ui_rc2_adversarial.gd`, and `221`-test verification in `docs/RC2_REPORT.md`).
 
+## Post-RC2 Dev Log: Modernization, Soundtrack & UX/Controls Overhaul (done 2026-12-17 on `main`)
+
+Building on RC2 (`v1.0.0-rc.2`) while leaving `SAVE_VERSION := 12`, simulation rules, and RNG determinism completely untouched:
+
+1. **Quality & Modernization Pass (`3e0028a`):** Extracted `UiTheme`, procedural rotating astrolabe `TitleBackdrop`, directional melee slash/crit `VfxLayer` cues, wall-to-floor shadows and hover reticle in `MapView`, tabbed Codex/Settings views, atomic settings writes, and `tests/test_modernization.gd` (`226/226` tests).
+2. **Full 16-Track Google Flow Music (Lyria 4) Soundtrack (`685ecb5`):** Replaced all 16 `placeholder_liturgical_temp` music stems with owner-generated Flow/Lyria compositions mastered to `-19.0 dBFS` RMS via `tools/import_soundtrack.py` (`approved_flow_lyria`), wired `AudioStreamOggVorbis.loop` enforcement and Sanctuary region music routing (`docs/SOUNDTRACK_FLOW_PROMPTS.md`, `content/presentation/soundtrack_manifest.json`).
+3. **Modern Roguelike UI, DCSS/WASD Controls, Universal Explainability & Occult Typography:** Bundled SIL OFL 1.1 `Cinzel`, `Alegreya`, and `JetBrains Mono` (`assets/fonts/`), added deterministic `Assist.autofight_step()` (`Tab`) and `Assist.run_step()` (`Shift+Dir`), switchable `DCSS / Vi` and `Modern WASD` presets, live keycaps on buttons, `Q` Quick-Use, `D` Quick-Drop, `Shift+O` Atlas, `?` Help, `Ctrl+L` log filter, `a`–`p` overlay hotkeys, docked `MinimapView` + interactive **Visible Threats** roster, and universal `TooltipLayer` + `Explain` hover/focus documentation across every UI widget and explored tile (`231/231` tests, `5149` checks; refreshed Linux binary + UX screenshots in `docs/screenshots/ux/`).
+
 ## Next: External Playtest & Final `v1.0.0` Release Gate (open)
 
-Gate: owner authorization to push/publish `v1.0.0-rc.2`, physical Android RC2 re-testing, Windows / Web runtime verification (`NOT_RUN`), structured human playtesting (`docs/PLAYTEST.md`), external Android release keystore signing (`docs/INSTALL.md`), VENEFICA LUX music stem swap (`placeholder_liturgical_temp`), commissioned artwork decisions (`docs/ASSET_BACKLOG.md`), Canon ledger review (`docs/OWNER_CANON_LEDGER.md`), and promotion to final `v1.0.0`.
+Gate: physical Android re-testing, Windows / Web runtime verification (`NOT_RUN`), structured human playtesting (`docs/PLAYTEST.md`), refreshed multi-platform RC package archives (`build/release/`) + external Android release keystore signing (`docs/INSTALL.md`), optional VENEFICA LUX studio stem swap, commissioned artwork decisions (`docs/ASSET_BACKLOG.md`), Canon ledger review (`docs/OWNER_CANON_LEDGER.md`), and promotion to final `v1.0.0`.

@@ -1,20 +1,20 @@
-# Abyssal Sovereign — External Human Playtest & Accessibility Guide (`v1.0.0-rc.2`)
+# Abyssal Sovereign — External Human Playtest & Accessibility Guide (`main` over `v1.0.0-rc.2`)
 
-**Status:** Owner exploratory smoke on `v1.0.0-rc.1` surfaced repetitive movement footsteps and an Android layout/movement lockup (`RC2-P1-1` and `RC2-P0-1`, fixed in `v1.0.0-rc.2`); **structured human playtesting of `v1.0.0-rc.2` has not yet been run.**  
-No full human campaign playtest has been conducted across M5–RC2. All automated balance figures (`balance/` and `docs/M9_REPORT.md`) come from deterministic bot policies (`baseline`, `explorer`, `narrative`, `specialist`), and UI geometry checks come from simulated viewports (`tools/ui_smoke.gd`, `tools/ui_rc2_adversarial.gd`). Human playtesting on physical desktop and Android hardware is required before tuning difficulty profiles, finalizing Depth 2 Vault Enumerator pressure, replacing provisional sprites (`provisional_m9_asset`) or temporary music stems (`placeholder_liturgical_temp`), or promoting to `v1.0.0`.
+**Status:** Owner exploratory smoke on `v1.0.0-rc.1` drove `v1.0.0-rc.2` audio/mobile fixes, followed by the **Quality & Modernization Pass**, full **16-track Google Flow Music (Lyria 4)** soundtrack integration (`685ecb5`), and the **Modern UI, DCSS/WASD Controls, Universal Hover Explainability & Occult Typography Overhaul** on `main`; **structured external human playtesting has not yet been run.**  
+All automated balance figures (`balance/` and `docs/M9_REPORT.md`) come from deterministic bot policies (`baseline`, `explorer`, `narrative`, `specialist`), and UI geometry checks come from simulated viewports (`tools/ui_smoke.gd`, `tools/ui_rc2_adversarial.gd`). Human playtesting on physical desktop and Android hardware is invited before tuning difficulty profiles, finalizing Depth 2 Vault Enumerator pressure, replacing provisional sprites (`provisional_m9_asset`), or promoting to `v1.0.0`.
 
 ---
 
-## 1. Downloads, Platform Support & Installation (`v1.0.0-rc.2`)
+## 1. Downloads, Builds & Installation
 
-Check [**GitHub Releases**](https://github.com/sophiashadow/Abyssal-Sovereign/releases) (or locally built `build/release/` packages + `SHA256SUMS.txt` prior to RC2 publication).
+Check [**GitHub Releases**](https://github.com/sophiashadow/Abyssal-Sovereign/releases) for `v1.0.0-rc.2` archives, or run directly from `main` on Linux (`./tools/export.sh linux` or Godot `4.7.2.stable`) to test the latest UX, control presets, universal hover explanations, SIL OFL fonts, and Google Flow Lyria soundtrack:
 
 | Platform | Package / Binary | Verification Status | Launch & Install |
 |---|---|---|---|
-| **Linux (x86_64)** | `abyssal-sovereign-v1.0.0-rc.2-linux-x86_64.tar.gz` | Automated launch & UI smoke passed (`GL Compatibility`) | Extract tarball, `chmod +x abyssal-sovereign.x86_64`, run `./abyssal-sovereign.x86_64` (optional `.desktop` + `icon_512.png` included) |
-| **Windows (x86_64)** | `abyssal-sovereign-v1.0.0-rc.2-windows-x86_64.zip` | Exported only — runtime **`NOT_RUN`** on Windows | Extract zip to any folder and launch `abyssal-sovereign.exe` |
-| **Android (ARMv7 / ARM64)** | `abyssal-sovereign-v1.0.0-rc.2-android-debug.apk` | APK exported & leak-free; simulated `480x800`–`2340x1080` passed; physical device RC2 re-test pending | Enable "Install unknown apps" / sideload debug APK via `adb install abyssal-sovereign-v1.0.0-rc.2-android-debug.apk` |
-| **Web (HTML5 / PWA)** | `abyssal-sovereign-v1.0.0-rc.2-web.zip` | Exported only — browser & IndexedDB runtime **`NOT_RUN`** | Extract zip and serve over local HTTP (e.g. `python3 -m http.server 8080`), then open `http://localhost:8080/index.html` (avoid `file://`) |
+| **Linux (x86_64)** | `main` source / `./tools/export.sh linux` (or `v1.0.0-rc.2` tarball) | `231/231` tests (`5149` checks), `ui_smoke` (`39/39`), `ui_rc2_adversarial` (`40/40`), & exported Linux launch passed (`GL Compatibility`) | Clone repo + open in Godot `4.7.2`, or `./tools/export.sh linux` -> `./build/linux/abyssal-sovereign.x86_64` |
+| **Windows (x86_64)** | `abyssal-sovereign-v1.0.0-rc.2-windows-x86_64.zip` | Exported at RC2 — runtime **`NOT_RUN`** on Windows | Extract zip to any folder and launch `abyssal-sovereign.exe` |
+| **Android (ARMv7 / ARM64)** | `abyssal-sovereign-v1.0.0-rc.2-android-debug.apk` | APK exported & leak-free; simulated `480x800`–`2340x1080` passed after UX pass; physical device re-test pending | Enable "Install unknown apps" / sideload debug APK via `adb install abyssal-sovereign-v1.0.0-rc.2-android-debug.apk` |
+| **Web (HTML5 / PWA)** | `abyssal-sovereign-v1.0.0-rc.2-web.zip` | Exported at RC2 — browser & IndexedDB runtime **`NOT_RUN`** | Extract zip and serve over local HTTP (e.g. `python3 -m http.server 8080`), then open `http://localhost:8080/index.html` (avoid `file://`) |
 
 Full install, uninstall, OS save locations, and upgrade notes live in `docs/INSTALL.md`.
 
@@ -22,27 +22,35 @@ Full install, uninstall, OS save locations, and upgrade notes live in `docs/INST
 
 ## 2. Core Controls
 
-### Desktop (Keyboard + Mouse)
-Rebindable shortcuts can be customized in **Settings -> Shortcuts**. Movement, wait, stairs, talent hotkeys `1–6`, and `Esc` are fixed.
+### Desktop (Keyboard + Mouse — Live Keycaps & Universal Hover Help)
+- **Control Presets & Keycaps:** Choose **DCSS / Vi** (default) or **Modern WASD** (`WASD` + `Q E Z C` diagonals) under **Settings -> Controls -> Key preset**, and rebind individual actions in **Settings -> Shortcuts**. Movement, wait, stairs, talent hotkeys `1–6`, overlay list hotkeys `a–p`, and `Esc` are fixed. Action buttons display their active keycaps directly on the button face.
+- **Universal Hover & Focus Explainability:** Hover over *anything* in-game — tactical buttons, `HP`/`Resource`/`XP`/`Subjugation` bars, stat & resistance chips, equipped weapons/Mask/Contract/status pills, **Visible Threats** rows, any explored map tile, Creation choices, Settings, Items, or Talents — to read an occult-ledger tooltip with keybind pill and tactical effects. Navigating inside modals via keyboard updates a pinned bottom explanation bar.
+- **Docked Minimap & Visible Threats Roster:** Desktop docks the tactical minimap in the right sidebar (click any visited tile to travel) alongside a live **Visible Threats** list (hover a foe to highlight its tile on the map; click to inspect/aim).
 
-| Action | Default Keys | Notes |
-|---|---|---|
-| Move / Bump-Attack (8 directions) | Arrow keys, `h/j/k/l/y/u/b/n` (Vi-keys), or Numpad `1–4, 6–9` | Orthogonal & diagonal |
-| Wait 1 Turn | `.`, `Space`, or Numpad `5` | Passes one turn |
-| Pick Up Item (`Get`) | `g` | Picks up floor item; button highlights when standing on loot |
-| Inventory (`Bag`) | `i` | Equip, use, drop, compare (`[▲]`/`[▼]`), identify (`[?]`), relic work |
-| Rest (`Rest`) | `r` | Rests safely until healed or interrupted by danger |
-| Auto-Explore (`Auto`) | `o` | Explores unexplored tiles cleanly; stops on foe, loot, or threat |
-| Look / Examine (`Look`) | `x` | Move cursor or click/tap any visible tile to inspect foe/feature/status |
-| Character & Talents (`Build`) | `c` | Spend trait/talent points (`[▲]` when points available) |
-| Active Abilities (`Act`) | `a` (or `1–6`) | Cast learned active abilities |
-| Fire Ranged / Throw (`Fire`) | `f` | Enter Aim Mode (`Tab`/click target, `Enter` confirm, `Esc` cancel) |
-| Search Nearby (`Srch`) | `s` | Searches adjacent tiles for hidden traps/caches |
-| Use / Interact (`Use`) | `e` | Open vaults/gates, read caches, speak with NPCs, trade, witness shrines |
-| Descend / Ascend (`Stairs`) | Click/tap `Stairs` (or floor stair prompt) | Traverse stairs when standing on stairs (`>`, `<`) |
-| Masks (Mask-stance callings) | `m` | Switch active Mask stance; highlights when False Light risk is high |
-| World Atlas / People / Threads / Codex | `Tab` / `p` / `t` / `z` | Track Seven Spheres, NPCs/institutions, narrative threads, codex |
-| Log Filter / Pause / Back | `q` / `Esc` | Cycle log filter; `Esc` closes modals, cancels modes, or opens Pause |
+| Action | Default Keys (**DCSS / Vi**) | **Modern WASD** Override | Notes |
+|---|---|---|---|
+| Move / Bump-Attack (8 directions) | Arrows, `h/j/k/l/y/u/b/n`, or Numpad `1–4, 6–9` | `WASD` + `Q/E/Z/C` (plus Arrows/Numpad) | Orthogonal & diagonal |
+| Corridor Run (8 directions) | `Shift + Direction` | `Shift + Direction` | Runs cleanly down halls; stops at branches, doors, stairs, loot, traps/hazards, or threats |
+| Wait 1 Turn | `.`, `Space`, or Numpad `5` | `.`, `Space`, or Numpad `5` | Passes one turn |
+| Auto-Fight (`Fight`) | `Tab` | `Tab` | Cautious 1-step tactical attack/shot/approach; stops below `35%` HP, while impaired, or before hazards/traps |
+| Auto-Explore (`Auto`) | `O` | `O` | Explores unexplored tiles cleanly; stops on foe, loot, stairs, or threat |
+| Pick Up Item (`Get`) | `G` (or `,`) | `G` (or `,`) | Picks up floor item; button highlights when standing on loot |
+| Inventory (`Bag`) | `I` | `I` | Equip, use, drop, compare (`[▲]`/`[▼]`), identify (`[?]`), relic work |
+| Quick-Use Healing (`Heal`) | `Q` | `H` | Uses your highest-priority healing consumable in one keypress |
+| Quick-Drop (`Drop`) | `D` | `Y` | Opens quick item drop list (`a`–`p` hotkeys) |
+| Rest (`Rest`) | `R` (or `Shift+5`) | `R` (or `Shift+5`) | Rests safely until healed or interrupted by danger |
+| Look / Examine (`Look`) | `X` | `X` | Move cursor or hover/click any tile; `Tab` cycles visible targets, `Enter` travels |
+| Character & Talents (`Build`) | `C` | `U` | Spend trait/talent points (`[▲]` when points available) |
+| Active Abilities (`Act`) | `A` (or `1–6`) | `B` (or `1–6`) | Cast learned active abilities |
+| Fire Ranged / Throw (`Fire`) | `F` | `F` | Enter Aim Mode (`Tab`/click target, `Enter` confirm, `Esc` cancel) |
+| Search Nearby (`Srch`) | `S` | `J` | Searches adjacent tiles for hidden traps/caches |
+| Use / Interact (`Use`) | `E` | `N` | Open vaults/gates, read caches, speak with NPCs, trade, witness shrines |
+| Descend / Ascend (`Stairs`) | `>` / `<` or `Stairs` button | `>` / `<` or `Stairs` button | Traverse stairs/branch portals when standing on them |
+| Masks (Mask-stance callings) | `M` | `M` | Switch active Mask stance; highlights when False Light risk is high |
+| Atlas / People / Threads / Codex | `Shift+O` / `P` / `T` / `Z` | `Shift+O` / `P` / `T` (`K` Codex) | Track Seven Spheres, NPCs/institutions, narrative threads, codex |
+| Controls & Legend Help (`Help`) | `?` | `?` | Quick keybind & glyph/status legend modal |
+| Log Filter / Pause / Back | `Ctrl+L` / `Esc` | `Ctrl+L` / `Esc` | `Ctrl+L` or log pills filter (`All/Combat/Dangers/Story`); `Esc` closes/cancels/pauses |
+| Overlay List Hotkeys | `a`–`p` | `a`–`p` | Lettered instant selection inside open overlays (Inventory, Pack, Acts, People, etc.) |
 
 ### Mobile / Touch Interface
 - **Portrait Layout:** Fixed zero-scroll layout with compact top vital bar + floating `Stats ▾` drawer, player-centered map viewport (`Fit` recenter button in quick bar), bounded log strip, and fixed bottom touch dock (3×3 D-pad + action grid). Enable **Left-Handed** in Settings to mirror sides.
@@ -64,11 +72,12 @@ Rebindable shortcuts can be customized in **Settings -> Shortcuts**. Movement, w
 
 ---
 
-## 4. Known Limitations (`v1.0.0-rc.2`)
+## 4. Known Limitations
 
 - **Provisional Art (`provisional_m9_asset`):** Procedural pixel-art atlases were upgraded in M9.1 with silhouettes, radial lantern lighting, 15 bosses, and 24 woodcut emblems, but signature art assets have not yet been replaced by external commissioned illustrations (tracked in `docs/ASSET_BACKLOG.md`).
-- **Temporary Music Stems (`placeholder_liturgical_temp`):** 16 loopable ambient/music stems are procedural temporary compositions mastered in M9.5 alongside procedural SFX; approved original recordings are awaiting owner handoff. Footstep SFX are off by default (**Settings -> Footstep sounds**).
-- **Pending Platform Runtimes:** Linux desktop smoke and simulated multi-viewport UI tests (`480x800`–`2340x1080`) passed; physical Windows runtime, Web IndexedDB persistence, and physical Android RC2 testing are pending.
+- **Soundtrack & Audio (`approved_flow_lyria` / `provisional_m9_asset`):** All `16` liturgical soundtrack context stems have been integrated with owner-generated Google Flow Music (Lyria 4) tracks mastered to `-19.0 dBFS` RMS (with an optional future VENEFICA LUX studio swap tracked in `soundtrack_manifest.json`); combat/interface SFX and Sphere ambience remain procedural `provisional_m9_asset` cues, and ordinary footsteps are off by default (**Settings -> Footstep sounds**).
+- **Typography (`SIL OFL 1.1`):** Bundled `Cinzel`, `Alegreya`, and `JetBrains Mono` fonts cover all UI and Classic Glyph cells offline (`assets/fonts/`); dedicated screen-reader integration remains open.
+- **Pending Platform Runtimes:** `231/231` automated tests (`5149` checks), Linux desktop smoke/binary launch, and simulated multi-viewport UI tests (`480x800`–`2340x1080`) passed on `main`; physical Windows runtime, Web IndexedDB persistence, and physical Android hardware re-testing remain `NOT_RUN`.
 - **Debug Android Signing:** `abyssal-sovereign-v1.0.0-rc.2-android-debug.apk` uses a development debug keystore; store distribution requires external owner keystore signing (`docs/INSTALL.md`).
 - **Lore & Balance Finalization Pending Review:** `docs/OWNER_CANON_LEDGER.md` lists open Canon/naming decisions, and M9.6 flags Depth 2 Vault Enumerator spikes plus early Occultist / Ophite Binder frailty for human difficulty feedback.
 
@@ -88,7 +97,7 @@ When filing a playtest bug report or feedback note on [**GitHub Issues**](https:
 
 ## 6. Playtest & Accessibility Coverage Matrix
 
-Automated checks verified layout geometry in `tools/ui_smoke.gd` (`39 steps, 0 failures` at `1280x720`, `2340x1080`, `720x1280`) and adversarial UI bounds in `tools/ui_rc2_adversarial.gd` (`40 steps, 0 failures` at `1280x720`, `1600x720`, `720x1280`, `480x800`, verifying actual D-pad and menu bounds up to `1.75×` text scale), plus unit checks for audio mute, lunges, and color/contrast transforms. Human testers should cover every row below and mark **Pass / Issue**:
+Automated checks verified the full simulation, UX, and safety suite (`231/231` tests, `5149` checks in `./tools/test.sh`), layout geometry in `tools/ui_smoke.gd` (`39 steps, 0 failures` at `1280x720`, `2340x1080`, `720x1280`), and adversarial UI bounds in `tools/ui_rc2_adversarial.gd` (`40 steps, 0 failures` at `1280x720`, `720x1280`, and `480x800`, verifying actual D-pad and menu bounds up to `1.75×` text scale), plus unit checks for audio mute, lunges, cautious Auto-Fight, run stop rules, hover explainability, and color/contrast transforms. Human testers should cover every row below and mark **Pass / Issue**:
 
 | Category | Test Focus |
 |---|---|
@@ -113,5 +122,6 @@ Please score `1` (Poor / Unclear) to `5` (Strong / Natural) and add 1–3 senten
 5. **Campaign Pacing:** How did pacing feel across early Spheres (especially Floor 1–2) through mid-campaign? Did any floor feel rushed or overly long?
 6. **Narrative Comprehension:** Were Sphere transitions, NPC factions/institutions, Contract terms, and threads intelligible and atmospheric?
 7. **Perceived Difficulty:** Did your chosen Profile (**Initiate / Exile / Adversary / Sovereign**) feel fair when you died, or did sudden spikes (e.g. D2 Vault Enumerator) feel unearned?
-8. **Replayability:** How distinct did different Origins, Callings, Relics, and Mask stances feel across runs?
-9. **Memorable Encounters & Friction:** Name one encounter or moment that stood out positively, and the single worst UI or mechanical friction point you hit.
+8. **Controls, Keycaps & Hover Explainability:** Did **DCSS / Vi** or **Modern WASD** controls, keycaps on buttons, `Tab` cautious Auto-Fight, `Shift+Dir` running, the docked minimap / Visible Threats list, and hover tooltips feel intuitive? Did any element still lack a clear hover explanation?
+9. **Replayability:** How distinct did different Origins, Callings, Relics, and Mask stances feel across runs?
+10. **Memorable Encounters & Friction:** Name one encounter or moment that stood out positively, and the single worst UI or mechanical friction point you hit.

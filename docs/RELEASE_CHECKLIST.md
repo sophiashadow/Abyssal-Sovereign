@@ -19,6 +19,9 @@
 - [x] **Zero Private Path Leaks:** Verified no personal home-directory paths exist in tracked public/release documentation.
 - [x] **Pushed & Published (`v1.0.0-rc.1` Pre-Release):** Pushed M9 `483a0d8` + docs `9fb6223` and published GitHub Pre-Release `v1.0.0-rc.1`.
 - [x] **RC2 Stabilization & Adversarial UI Pass (`v1.0.0-rc.2` locally staged):** Opt-in `footstep_sounds` (default `false`), `MAX_SFX_PER_BATCH := 3`, settings corruption recovery, viewport-locked D-pad up to `1.75×` text scale (`480x800`–`2340x1080`), `Fit` recenter, focus/idle VFX cleanup, `221/221` tests (`4998 checks`), and 4 RC2 packages + `SHA256SUMS.txt` verified (`docs/RC2_REPORT.md`).
+- [x] **Post-RC2 Modernization Pass (`3e0028a`):** `UiTheme`, `TitleBackdrop`, directional slash/crit VFX, desktop shadows + hover reticle, tabbed Codex & Settings, atomic settings save, and `226/226` tests (`5032` checks).
+- [x] **Full 16-Track Google Flow Music (Lyria 4) Soundtrack (`685ecb5`):** Mastered and integrated 16/16 owner-generated `.ogg` context stems (`approved_flow_lyria`), Ogg loop flag enforcement, and Sanctuary music context routing.
+- [x] **Modern UX, DCSS/WASD Controls, Universal Tooltips & Occult Typography:** Bundled SIL OFL 1.1 `Cinzel`, `Alegreya`, and `JetBrains Mono` fonts; added `Assist.autofight_step()` (`Tab`), `Assist.run_step()` (`Shift+Dir`), `DCSS / Vi` vs `Modern WASD` presets, live button keycaps, `Q`/`D`/`Shift+O`/`?`/`Ctrl+L`/`a`–`p` hotkeys, docked `MinimapView`, Visible Threats roster, and universal `TooltipLayer` + `Explain`; verified **`231/231` tests (`5149` checks)**, `ui_smoke.gd` (`39/39` on 3 viewports), `ui_rc2_adversarial.gd` (`40/40` on 3 viewports), refreshed Linux export + UX screenshots (`docs/screenshots/ux/`).
 
 ---
 
@@ -29,6 +32,6 @@
 - [ ] **Web Browser & PWA Verification (`NOT_RUN`):** Serve `abyssal-sovereign-v1.0.0-rc.2-web.zip` over HTTP/HTTPS, verify Chromium/Firefox WebGL2 playback, touch emulation, and IndexedDB save persistence across reloads.
 - [ ] **Android Device Verification (`NOT_RUN`):** Install `abyssal-sovereign-v1.0.0-rc.2-android-debug.apk` on physical Android hardware; verify adaptive launcher icons, display cutout/safe areas, back button routing, audio focus, and OS pause/resume autosave.
 - [ ] **Release Android Keystore Signing (External):** Create release keystore outside the repo (`docs/INSTALL.md`) and verify signed release APK with `apksigner verify --verbose`.
-- [ ] **Original VENEFICA LUX Music Stems:** Replace the 16 `placeholder_liturgical_temp` music stems in `content/presentation/soundtrack_manifest.json` with owner-approved recordings and provenance updates.
+- [x] **Liturgical Music Stems (Google Flow / Lyria 4):** Replaced all 16 `placeholder_liturgical_temp` music stems in `content/presentation/soundtrack_manifest.json` with owner-generated `approved_flow_lyria` recordings (`tools/import_soundtrack.py`). *(Optional future live/studio VENEFICA LUX stem swap remains at owner discretion.)*
 - [ ] **Commissioned Key Art Replacement:** Replace `provisional_m9_asset` sprites prioritized in `docs/ASSET_BACKLOG.md` (title crest, bosses, portraits, emblems) if commissioned for `1.0`.
 - [ ] **Owner Canon & Legal Sign-Off:** Review open lore items in `docs/OWNER_CANON_LEDGER.md` (`Proposed` M6 entities, difficulty profile names) and approve distribution channels, pricing/license terms, and git push/tag/release authorization.

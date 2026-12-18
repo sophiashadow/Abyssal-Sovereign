@@ -17,14 +17,15 @@ Abyssal Sovereign is built with **Godot Engine** (GL Compatibility renderer), di
 
 Additional third-party components bundled within Godot runtime export templates retain their respective permissive licenses as documented upstream by Godot Engine (`COPYRIGHT.txt`).
 
-## Visual & Audio Asset Provenance
-No third-party copyrighted artwork, fonts, sound effects, or music recordings were imported into this release candidate.
+## Visual, Typography & Audio Asset Provenance
+No third-party copyrighted artwork, sound effects, or music recordings were imported into this release candidate. Bundled UI typefaces use the **SIL Open Font License 1.1** (`assets/fonts/OFL_*.txt`).
 
 | Asset Class | Current Provenance Tag | Authoring Method | Release Status |
 |---|---|---|---|
-| **Sprite Atlases & Icons (`13` atlases, `24` woodcut emblems, `7` launcher icons)** | `provisional_m9_asset` | Deterministic procedural generation via `tools/gen_sprites.py` (Python + Pillow + NumPy) | Upgraded in RC1 / active in RC2; commissioned replacement targets documented in `docs/ASSET_BACKLOG.md` |
-| **Combat, Interface & Narrative SFX (`24` `.ogg` files)** | `provisional_m9_asset` | Procedural synthesis & 44.1 kHz RMS mastering via `tools/gen_audio.py` + `ffmpeg` | Active RC2 audio (`content/presentation/soundtrack_manifest.json`); ordinary footstep cues are disabled by default (`Settings -> Footstep sounds: on/off`) |
-| **Sphere Ambience Loops (`7` `.ogg` loops)** | `provisional_m9_asset` | Procedural 8s seamless noise/harmonic bed synthesis + circular mastering via `tools/gen_audio.py` | Active RC2 audio (`content/presentation/soundtrack_manifest.json`) |
-| **Music Stems (`16` `.ogg` context stems)** | `placeholder_liturgical_temp` | Procedural 12s modal harmonic stems mastered at `-19 dBFS` RMS | Temporary placeholders awaiting owner-approved original VENEFICA LUX recordings (`soundtrack_manifest.json`) |
+| **Bundled Typography (`Cinzel`, `Alegreya`, `JetBrains Mono`)** | `SIL OFL 1.1` (`approved`) | Open-source typefaces by Natanael Gama (Cinzel), Huerta Tipografica (Alegreya), and JetBrains (JetBrains Mono) | Bundled offline in `assets/fonts/` with full license texts |
+| **Sprite Atlases & Icons (`13` atlases, `24` woodcut emblems, `7` launcher icons)** | `provisional_m9_asset` | Deterministic procedural generation via `tools/gen_sprites.py` (Python + Pillow + NumPy) | Upgraded in RC1 / active in current build; commissioned replacement targets documented in `docs/ASSET_BACKLOG.md` |
+| **Combat, Interface & Narrative SFX (`24` `.ogg` files)** | `provisional_m9_asset` | Procedural synthesis & 44.1 kHz RMS mastering via `tools/gen_audio.py` + `ffmpeg` | Active audio (`content/presentation/soundtrack_manifest.json`); ordinary footstep cues are disabled by default (`Settings -> Footstep sounds: on/off`) |
+| **Sphere Ambience Loops (`7` `.ogg` loops)** | `provisional_m9_asset` | Procedural 8s seamless noise/harmonic bed synthesis + circular mastering via `tools/gen_audio.py` | Active audio (`content/presentation/soundtrack_manifest.json`) |
+| **Music Stems (`16` `.ogg` context stems)** | `approved_flow_lyria` (`approved`, `google-flow-lyria-owner-generated`) | Owner-generated via Google Flow Music (Lyria 4, SynthID watermarked); trimmed, 3.0s crossfade-looped, and RMS-mastered to `-19.0 dBFS` via `tools/import_soundtrack.py` | Integrated across all 16 contexts (`content/presentation/soundtrack_manifest.json`); optional live VENEFICA LUX studio swap tracked in `soundtrack_manifest.json` |
 
 All audio, image, and metadata contracts are machine-verified by `tests/test_m8_assets.gd`, `tests/test_m8_audio.gd`, and `docs/ASSET_REGISTRY.md`.

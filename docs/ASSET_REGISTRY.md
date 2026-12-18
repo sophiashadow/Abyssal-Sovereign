@@ -15,8 +15,9 @@ ABYSSAL SOVEREIGN separates simulation identifiers (`content/core/*.json`) from 
   - `npcs`: All 18 recurring NPCs.
   - `items`: All 165 base items (bespoke sprites for all 16 EXODUS/Proposed relics and distinct visual treatments for all 26 unique artifacts, plus category silhouettes for weapons, ranged, armor, amulets, consumables, scrolls, projectiles, and keys).
   - `statuses`: 16×16 status icons for all 51 statuses.
-  - `icons`: 16×16 icons for 24 talent trees (`tree:<name>`), 8 elite mutations (`elite:<name>`), Eight Chains (`chain:<tag>`), 4 Divine Contracts (`contract:<id>`), and UI badges.
-  - `emblems`: 64×64 woodcut emblems (`title_crest`, `sphere_1`..`sphere_7`, `faction:<id>` for all 8 institutions, `boss_seal`, `way_serpent`, `way_return`, `unwritten_door`, `by_decree`, `loss_catalogued`, `loss_fluent`, `loss_gilded`).
+- `icons`: 16×16 icons for 24 talent trees (`tree:<name>`), 8 elite mutations (`elite:<name>`), Eight Chains (`chain:<tag>`), 4 Divine Contracts (`contract:<id>`), and UI badges.
+- `emblems`: 64×64 woodcut emblems (`title_crest`, `sphere_1`..`sphere_7`, `faction:<id>` for all 8 institutions, `boss_seal`, `way_serpent`, `way_return`, `unwritten_door`, `by_decree`, `loss_catalogued`, `loss_fluent`, `loss_gilded`).
+- **Bundled Typography (`assets/fonts/`):** Variable SIL OFL 1.1 typefaces (`Cinzel[wght].ttf`, `Alegreya[wght].ttf`, `Alegreya-Italic[wght].ttf`, `JetBrainsMono[wght].ttf` + `OFL_*.txt`), loaded directly by `UiTheme` (`src/ui/ui_theme.gd`) and tracked in `content/presentation/asset_provenance.json`.
 
 ## Provenance Schema (`content/presentation/asset_provenance.json`)
 
@@ -26,8 +27,8 @@ Every file in `assets/` must have an entry recording:
 - `path`: Resource path (`res://assets/...`).
 - `source`: Origin of the asset.
 - `author_or_method`: Creator or deterministic generator command.
-- `license_status`: Verified license or internal placeholder status (`project-original-cc0-equivalent`, `project-original-placeholder`).
-- `approval_status`: `provisional_m8_asset`, `provisional_m9_asset`, `placeholder_liturgical_temp`, or `owner_approved`.
+- `license_status`: Verified license or internal placeholder status (`project-original-cc0-equivalent`, `project-original-placeholder`, `SIL OFL 1.1`, `google-flow-lyria-owner-generated`).
+- `approval_status`: `provisional_m8_asset`, `provisional_m9_asset`, `placeholder_liturgical_temp`, or `approved`.
 - `associated_entities`: Content IDs or subsystems mapped to this asset.
 - `modification_history`: Ordered audit log of edits.
 

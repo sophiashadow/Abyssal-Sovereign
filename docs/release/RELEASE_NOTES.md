@@ -1,10 +1,39 @@
-# Abyssal Sovereign — Release Notes (`v1.0.0-rc.2`)
+# Abyssal Sovereign — Release Notes (`main` over `v1.0.0-rc.2`)
 
-**Milestone:** RC2 — Stabilization, Bug Fixes, Usability & Optimization (`v1.0.0-rc.2`)  
-**Previous Checkpoint:** `483a0d8` (`v1.0.0-rc.1` Pre-Release)  
+**Current Baseline:** Post-RC2 Playtest Build on `main` (UX, Controls, Universal Hover Explainability, Occult Typography, & 16-Track Flow/Lyria Soundtrack)  
+**Previous Checkpoints:** `v1.0.0-rc.2` (`431d6df` / `a9e12e2`), `v1.0.0-rc.1` (`483a0d8` Pre-Release)  
 **Repository:** https://github.com/sophiashadow/Abyssal-Sovereign  
 **Engine:** Godot `4.7.2.stable` (`GL Compatibility`)  
-**Save Compatibility:** `SAVE_VERSION := 12` (automatic migration intact for `v1`–`v12`; RC1 saves remain compatible)
+**Save Compatibility:** `SAVE_VERSION := 12` (automatic migration intact for `v1`–`v12`; RC1/RC2 saves remain compatible)
+
+---
+
+## Post-RC2 Playtest Updates (`main`)
+
+### 1. Modern Roguelike UI, DCSS/WASD Controls, Universal Explainability & Occult Typography
+- **Occult-Medieval Bundled Typography (`assets/fonts/`, `UiTheme`):** Bundled SIL OFL 1.1 variable fonts — **Cinzel** (display titles, headers, narrative banners), **Alegreya** + **Alegreya Italic** (UI copy, lore, tooltips), and **JetBrains Mono** (tabular stats, keycaps, Classic Glyph mode) — with full Unicode fallbacks.
+- **DCSS-Inspired Controls, Auto-Fight & Dual Presets (`Assist`, `GameSettings`):**
+  - Added cautious **`Tab` Auto-Fight** (`Assist.autofight_step`, Node-free/deterministic): 1 step to melee adjacent foes, shoot/throw equipped ranged weapons, or safely approach, automatically refusing below `35%` HP, under `STOP_STATUSES` (`entangled`, `bleeding`, etc.), or across hazards/revealed traps.
+  - Added **`Shift+Direction` Corridor Running** (`Assist.run_step`), **`Q` Quick-Use** healing consumable, **`D` Quick-Drop**, **`Shift+O` Atlas** (`O` stays Auto-Explore), **`?` Controls & Legend Help**, **`Ctrl+L` Log Filter**, **`a`–`p` overlay list hotkeys**, `Look` `Tab`-target cycling / `Enter`-travel, and switchable **DCSS / Vi** vs **Modern WASD** presets in **Settings -> Controls**.
+  - Action and modal buttons display active keycaps directly on the button face via non-intrusive `KeycapBadge` labels.
+- **Universal "Explain Everything" Hover & Focus System (`Explain`, `TooltipLayer`):**
+  - Custom viewport-clamped occult-ledger tooltip layer (`tooltip_delay_ms` configurable) explains every action, `HP`/`Resource`/`XP`/`Subjugation` bar, stat & resistance chip, gear/Mask/Contract/status pill, **Visible Threats** row, every explored dungeon tile (enemies, NPCs, items, traps, hazards+elemental combos, stairs, portals, sanctuary/wall details), Settings toggle, Character Creation choice, Inventory item/badge, and Talent.
+  - Modals surface pinned explanations as you navigate via keyboard focus.
+- **Desktop Sidebar & Map/HUD Hierarchy (`MinimapView`, `Main`):**
+  - Docked `MinimapView` inside the desktop right sidebar (click any visited tile to travel), eliminating canvas corner collisions with top narrative banners.
+  - Added an interactive **Visible Threats** roster (hover highlights the creature's tile on the map; click inspects/aims), symmetrical 3×5 tactical grid + 3×2 Sheet Strip, and clickable log filter pills (`All | Combat | Dangers | Story`), while keeping RC2's viewport-locked mobile portrait/landscape touch layout intact.
+
+### 2. Full 16-Track Google Flow Music (Lyria 4) Liturgical Soundtrack (`685ecb5`)
+- Replaced all `16` temporary placeholder music loops (`placeholder_liturgical_temp`) with owner-generated **Google Flow Music (Lyria 4)** compositions (`approved_flow_lyria`), trimmed, loop-crossfaded (`3.0s` equal-power tail-to-head), and RMS-mastered (`-19.0 dBFS` / `-3.0 dBFS` peak ceiling) into `44.1 kHz` Ogg Vorbis stems via `tools/import_soundtrack.py`.
+- Added explicit `loop` enforcement on loaded Ogg Vorbis music streams and **Sanctuary** region music routing in `Main._sync_audio_context()`.
+
+### 3. Quality & Modernization Pass (`3e0028a`)
+- Extracted centralized `UiTheme`, procedural rotating astrolabe `TitleBackdrop` (respecting `reduced_motion`), directional melee slash & critical VFX (`VfxLayer`), desktop wall-to-floor shadows & hover reticle (`MapView`), tabbed Codex (`Overview | Foes | Places | Armory | Runs`) and Settings (`All | Display | Access | Motion | Audio | Play`), and atomic `.tmp`-then-rename settings writes.
+
+### Verification Status (`main`)
+- **`./tools/test.sh`:** **`231/231` tests passed (`5149` checks)** including `test_ux_overhaul` (`5/5`, `77` checks) and `test_modernization` (`5/5`, `34` checks).
+- **UI & Adversarial Bounds:** `tools/ui_smoke.gd` (`39 steps, 0 failures` across `1280x720`, `2340x1080`, `720x1280`) and `tools/ui_rc2_adversarial.gd` (`40 steps, 0 failures` across `1280x720`, `720x1280`, `480x800`).
+- **Linux Export:** Refreshed `./tools/export.sh linux` binary (`abyssal-sovereign.x86_64`) passes `--audio-driver Dummy --quit-after 30` with exit `0`.
 
 ---
 
@@ -33,6 +62,6 @@
 
 ## Remaining Human & Hardware Verification Gates
 
-1. **Human Playtesting (`docs/PLAYTEST.md`):** Needed to validate updated mobile touch ergonomics, opt-in/off footstep feel, Initiate–Sovereign difficulty pacing, Depth 2 Vault Enumerator pressure, and Occultist/Ophite Binder early starts.
-2. **Physical Device Runtimes (`NOT_RUN`):** Linux desktop binary and simulated `480x800` / `540x1200` / `720x1280` / `1024x600` / `1280x720` / `1600x720` / `2340x1080` viewports passed; physical Android hardware rotation/cutouts/background-suspend, Windows runtime, and Web IndexedDB persistence remain `NOT_RUN`.
-3. **Final `v1.0.0` External Gates:** External owner Android release keystore signing, replacing `16` `placeholder_liturgical_temp` music stems, commissioned art backlog (`docs/ASSET_BACKLOG.md`), and `docs/OWNER_CANON_LEDGER.md` review.
+1. **Human Playtesting (`docs/PLAYTEST.md`):** Needed to validate updated desktop DCSS/WASD controls, keycap legibility, hover explainability, mobile touch ergonomics, Flow/Lyria soundtrack atmosphere, Initiate–Sovereign difficulty pacing, Depth 2 Vault Enumerator pressure, and Occultist/Ophite Binder early starts.
+2. **Physical Device Runtimes (`NOT_RUN`):** Linux desktop binary and simulated `480x800` / `540x1200` / `720x1280` / `1024x600` / `1280x720` / `1600x720` / `2340x1080` viewports passed; physical Android hardware rotation/cutouts/background-suspend, Windows runtime, Web IndexedDB persistence, and fresh multi-platform RC package archives post-UX overhaul remain `NOT_RUN`.
+3. **Final `v1.0.0` External Gates:** External owner Android release keystore signing, optional future VENEFICA LUX live/studio stem swap, commissioned art backlog (`docs/ASSET_BACKLOG.md`), and `docs/OWNER_CANON_LEDGER.md` review.
