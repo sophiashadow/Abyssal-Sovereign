@@ -37,4 +37,5 @@
 - [ ] **Release Android Keystore Signing (External):** Create release keystore outside the repo (`docs/INSTALL.md`) and verify signed release APK with `apksigner verify --verbose`.
 - [x] **Liturgical Music Stems (Google Flow / Lyria 4):** Replaced all 16 `placeholder_liturgical_temp` music stems in `content/presentation/soundtrack_manifest.json` with owner-generated `approved_flow_lyria` recordings (`tools/import_soundtrack.py`). *(Optional future live/studio VENEFICA LUX stem swap remains at owner discretion.)*
 - [ ] **Commissioned Key Art Replacement:** Replace `provisional_m9_asset` sprites prioritized in `docs/ASSET_BACKLOG.md` (title crest, bosses, portraits, emblems) if commissioned for `1.0`.
-- [ ] **Owner Canon & Legal Sign-Off:** Review open lore items in `docs/OWNER_CANON_LEDGER.md` (`Proposed` M6 entities, difficulty profile names) and approve distribution channels, pricing/license terms, and git push/tag/release authorization.
+- [x] **Owner Canon Sign-Off:** Completed 2026-12-18 across all 10 categories in `docs/OWNER_CANON_LEDGER.md` (Section 1 deliberate ambiguities and Section 3 exclusions preserved).
+- [ ] **Legal, Distribution & Release Sign-Off:** Approve distribution channels, pricing/license terms, and git push/tag/release authorization.

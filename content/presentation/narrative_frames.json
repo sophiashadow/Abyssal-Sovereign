@@ -2,7 +2,7 @@
   "schema": "narrative_frames",
   "version": 1,
   "localization_ready": true,
-  "canon_policy": "Frames reflect existing Canon and Canon-derived core content without promoting Proposed entities.",
+  "canon_policy": "Frames are Canon-derived presentation of core content. The owner signed off the 12 presentation frames as Canon for Abyssal Sovereign on 2026-12-18 (docs/OWNER_CANON_LEDGER.md), confirming the banner prose preserves deliberate ambiguity. Presentation copy still never settles an ambiguity or promotes content outside that sign-off.",
   "opening_descent": {
     "loc_key": "frame.opening_descent",
     "title": "THE DESCENT BENEATH TERRA TENEBRAE",

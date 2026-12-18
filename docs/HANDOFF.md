@@ -8,7 +8,8 @@ For the next agent: Antigravity, Gemini, Codex, Claude or any other. Read `AGENT
 - **Live web build:** GitHub Pages (https://sophiashadow.github.io/Abyssal-Sovereign/) deploys from `main`, so it includes the post-`rc.3` commits.
 - **CI:** GitHub Actions CI (`.github/workflows/ci.yml`) has been active since 2026-12-17 and runs on pushes and pull requests to `main`. Earlier "There is no CI" notes below are historical records from M6.10 and M7.
 - **Save version:** `World.SAVE_VERSION := 12`.
-- **Next gate:** External Playtest & Final `v1.0.0` Release Gate (open; see `ROADMAP.md` and `docs/RELEASE_CHECKLIST.md`). Still open: structured human playtesting (`docs/PLAYTEST.md`), Windows runtime, Web IndexedDB persistence, physical Android re-test, Android release signing, canon ledger review, and the audible web-audio retest on the reporting player's device.
+- **Next gate:** External Playtest & Final `v1.0.0` Release Gate (open; see `ROADMAP.md` and `docs/RELEASE_CHECKLIST.md`). Still open: structured human playtesting (`docs/PLAYTEST.md`), Windows runtime, Web IndexedDB persistence, physical Android re-test, Android release signing, and the audible web-audio retest on the reporting player's device.
+- **Owner Canon Sign-Off:** completed 2026-12-18 (`docs/OWNER_CANON_LEDGER.md`); Legal, Distribution & Release authorization remains open.
 - The sections below are kept as the milestone-by-milestone record.
 
 ## Historical state as of 2026-11-27 (`v1.0.0-rc.2` complete locally on `main`; `v1.0.0-rc.1` published on GitHub)
