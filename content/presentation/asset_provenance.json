@@ -771,241 +771,257 @@
     {
       "asset_id": "music_main_title",
       "path": "res://assets/audio/music/main_title.ogg",
-      "source": "Abyssal Sovereign internal procedural placeholder liturgical stem",
-      "author_or_method": "tools/gen_audio.py (44.1kHz 12s modal organ/bell placeholder + circular reverb + ffmpeg libvorbis)",
-      "license_status": "project-original-placeholder",
-      "approval_status": "placeholder_liturgical_temp",
+      "source": "Google Flow Music (Lyria, SynthID watermarked)",
+      "author_or_method": "Google Flow (Lyria) + tools/import_soundtrack.py (44.1kHz stereo seamless-loop RMS-mastered OGG)",
+      "license_status": "google-flow-lyria-owner-generated",
+      "approval_status": "approved",
       "associated_entities": [
         "soundtrack:main_title"
       ],
       "modification_history": [
         "Generated M8.8 placeholder liturgical stem: Litany of the Unwritten Door",
-        "Mastered M9.5 (44.1kHz -q:a 3, 12s loop, -19 dBFS RMS, -3 dBFS peak ceiling; awaiting VENEFICA LUX replacement)"
+        "Mastered M9.5 (44.1kHz -q:a 3, 12s loop, -19 dBFS RMS, -3 dBFS peak ceiling; awaiting VENEFICA LUX replacement)",
+        "Imported Flow track (2026-12-17, 144.5s, -19.0 dBFS RMS, -3.5 dBFS peak)"
       ]
     },
     {
       "asset_id": "music_character_creation",
       "path": "res://assets/audio/music/character_creation.ogg",
-      "source": "Abyssal Sovereign internal procedural placeholder liturgical stem",
-      "author_or_method": "tools/gen_audio.py (44.1kHz 12s modal organ/bell placeholder + circular reverb + ffmpeg libvorbis)",
-      "license_status": "project-original-placeholder",
-      "approval_status": "placeholder_liturgical_temp",
+      "source": "Google Flow Music (Lyria, SynthID watermarked)",
+      "author_or_method": "Google Flow (Lyria) + tools/import_soundtrack.py (44.1kHz stereo seamless-loop RMS-mastered OGG)",
+      "license_status": "google-flow-lyria-owner-generated",
+      "approval_status": "approved",
       "associated_entities": [
         "soundtrack:character_creation"
       ],
       "modification_history": [
         "Generated M8.8 placeholder liturgical stem: Vigil of the Eight Origins",
-        "Mastered M9.5 (44.1kHz -q:a 3, 12s loop, -19 dBFS RMS, -3 dBFS peak ceiling; awaiting VENEFICA LUX replacement)"
+        "Mastered M9.5 (44.1kHz -q:a 3, 12s loop, -19 dBFS RMS, -3 dBFS peak ceiling; awaiting VENEFICA LUX replacement)",
+        "Imported Flow track (2026-12-17, 114.3s, -19.0 dBFS RMS, -3.7 dBFS peak)"
       ]
     },
     {
       "asset_id": "music_sphere_moon",
       "path": "res://assets/audio/music/sphere_moon.ogg",
-      "source": "Abyssal Sovereign internal procedural placeholder liturgical stem",
-      "author_or_method": "tools/gen_audio.py (44.1kHz 12s modal organ/bell placeholder + circular reverb + ffmpeg libvorbis)",
-      "license_status": "project-original-placeholder",
-      "approval_status": "placeholder_liturgical_temp",
+      "source": "Google Flow Music (Lyria, SynthID watermarked)",
+      "author_or_method": "Google Flow (Lyria) + tools/import_soundtrack.py (44.1kHz stereo seamless-loop RMS-mastered OGG)",
+      "license_status": "google-flow-lyria-owner-generated",
+      "approval_status": "approved",
       "associated_entities": [
         "soundtrack:sphere_moon"
       ],
       "modification_history": [
         "Generated M8.8 placeholder liturgical stem: Nocturne of the Ossuary Warrens",
-        "Mastered M9.5 (44.1kHz -q:a 3, 12s loop, -19 dBFS RMS, -3 dBFS peak ceiling; awaiting VENEFICA LUX replacement)"
+        "Mastered M9.5 (44.1kHz -q:a 3, 12s loop, -19 dBFS RMS, -3 dBFS peak ceiling; awaiting VENEFICA LUX replacement)",
+        "Imported Flow track (2026-12-17, 165.2s, -19.0 dBFS RMS, -3.7 dBFS peak)"
       ]
     },
     {
       "asset_id": "music_sphere_mercury",
       "path": "res://assets/audio/music/sphere_mercury.ogg",
-      "source": "Abyssal Sovereign internal procedural placeholder liturgical stem",
-      "author_or_method": "tools/gen_audio.py (44.1kHz 12s modal organ/bell placeholder + circular reverb + ffmpeg libvorbis)",
-      "license_status": "project-original-placeholder",
-      "approval_status": "placeholder_liturgical_temp",
+      "source": "Google Flow Music (Lyria, SynthID watermarked)",
+      "author_or_method": "Google Flow (Lyria) + tools/import_soundtrack.py (44.1kHz stereo seamless-loop RMS-mastered OGG)",
+      "license_status": "google-flow-lyria-owner-generated",
+      "approval_status": "approved",
       "associated_entities": [
         "soundtrack:sphere_mercury"
       ],
       "modification_history": [
         "Generated M8.8 placeholder liturgical stem: Canon of the Tithe Vaults",
-        "Mastered M9.5 (44.1kHz -q:a 3, 12s loop, -19 dBFS RMS, -3 dBFS peak ceiling; awaiting VENEFICA LUX replacement)"
+        "Mastered M9.5 (44.1kHz -q:a 3, 12s loop, -19 dBFS RMS, -3 dBFS peak ceiling; awaiting VENEFICA LUX replacement)",
+        "Imported Flow track (2026-12-17, 160.2s, -19.0 dBFS RMS, -3.7 dBFS peak)"
       ]
     },
     {
       "asset_id": "music_sphere_venus",
       "path": "res://assets/audio/music/sphere_venus.ogg",
-      "source": "Abyssal Sovereign internal procedural placeholder liturgical stem",
-      "author_or_method": "tools/gen_audio.py (44.1kHz 12s modal organ/bell placeholder + circular reverb + ffmpeg libvorbis)",
-      "license_status": "project-original-placeholder",
-      "approval_status": "placeholder_liturgical_temp",
+      "source": "Google Flow Music (Lyria, SynthID watermarked)",
+      "author_or_method": "Google Flow (Lyria) + tools/import_soundtrack.py (44.1kHz stereo seamless-loop RMS-mastered OGG)",
+      "license_status": "google-flow-lyria-owner-generated",
+      "approval_status": "approved",
       "associated_entities": [
         "soundtrack:sphere_venus"
       ],
       "modification_history": [
         "Generated M8.8 placeholder liturgical stem: Choir of Tarnished Velvet",
-        "Mastered M9.5 (44.1kHz -q:a 3, 12s loop, -19 dBFS RMS, -3 dBFS peak ceiling; awaiting VENEFICA LUX replacement)"
+        "Mastered M9.5 (44.1kHz -q:a 3, 12s loop, -19 dBFS RMS, -3 dBFS peak ceiling; awaiting VENEFICA LUX replacement)",
+        "Imported Flow track (2026-12-17, 244.2s, -19.0 dBFS RMS, -3.4 dBFS peak)"
       ]
     },
     {
       "asset_id": "music_sphere_sun",
       "path": "res://assets/audio/music/sphere_sun.ogg",
-      "source": "Abyssal Sovereign internal procedural placeholder liturgical stem",
-      "author_or_method": "tools/gen_audio.py (44.1kHz 12s modal organ/bell placeholder + circular reverb + ffmpeg libvorbis)",
-      "license_status": "project-original-placeholder",
-      "approval_status": "placeholder_liturgical_temp",
+      "source": "Google Flow Music (Lyria, SynthID watermarked)",
+      "author_or_method": "Google Flow (Lyria) + tools/import_soundtrack.py (44.1kHz stereo seamless-loop RMS-mastered OGG)",
+      "license_status": "google-flow-lyria-owner-generated",
+      "approval_status": "approved",
       "associated_entities": [
         "soundtrack:sphere_sun"
       ],
       "modification_history": [
         "Generated M8.8 placeholder liturgical stem: Hymn of the False Dawn",
-        "Mastered M9.5 (44.1kHz -q:a 3, 12s loop, -19 dBFS RMS, -3 dBFS peak ceiling; awaiting VENEFICA LUX replacement)"
+        "Mastered M9.5 (44.1kHz -q:a 3, 12s loop, -19 dBFS RMS, -3 dBFS peak ceiling; awaiting VENEFICA LUX replacement)",
+        "Imported Flow track (2026-12-17, 144.4s, -19.0 dBFS RMS, -3.2 dBFS peak)"
       ]
     },
     {
       "asset_id": "music_sphere_mars",
       "path": "res://assets/audio/music/sphere_mars.ogg",
-      "source": "Abyssal Sovereign internal procedural placeholder liturgical stem",
-      "author_or_method": "tools/gen_audio.py (44.1kHz 12s modal organ/bell placeholder + circular reverb + ffmpeg libvorbis)",
-      "license_status": "project-original-placeholder",
-      "approval_status": "placeholder_liturgical_temp",
+      "source": "Google Flow Music (Lyria, SynthID watermarked)",
+      "author_or_method": "Google Flow (Lyria) + tools/import_soundtrack.py (44.1kHz stereo seamless-loop RMS-mastered OGG)",
+      "license_status": "google-flow-lyria-owner-generated",
+      "approval_status": "approved",
       "associated_entities": [
         "soundtrack:sphere_mars"
       ],
       "modification_history": [
         "Generated M8.8 placeholder liturgical stem: Forge-Dirge of the Scriptorium",
-        "Mastered M9.5 (44.1kHz -q:a 3, 12s loop, -19 dBFS RMS, -3 dBFS peak ceiling; awaiting VENEFICA LUX replacement)"
+        "Mastered M9.5 (44.1kHz -q:a 3, 12s loop, -19 dBFS RMS, -3 dBFS peak ceiling; awaiting VENEFICA LUX replacement)",
+        "Imported Flow track (2026-12-17, 194.8s, -19.0 dBFS RMS, -3.4 dBFS peak)"
       ]
     },
     {
       "asset_id": "music_sphere_jupiter",
       "path": "res://assets/audio/music/sphere_jupiter.ogg",
-      "source": "Abyssal Sovereign internal procedural placeholder liturgical stem",
-      "author_or_method": "tools/gen_audio.py (44.1kHz 12s modal organ/bell placeholder + circular reverb + ffmpeg libvorbis)",
-      "license_status": "project-original-placeholder",
-      "approval_status": "placeholder_liturgical_temp",
+      "source": "Google Flow Music (Lyria, SynthID watermarked)",
+      "author_or_method": "Google Flow (Lyria) + tools/import_soundtrack.py (44.1kHz stereo seamless-loop RMS-mastered OGG)",
+      "license_status": "google-flow-lyria-owner-generated",
+      "approval_status": "approved",
       "associated_entities": [
         "soundtrack:sphere_jupiter"
       ],
       "modification_history": [
         "Generated M8.8 placeholder liturgical stem: Decree of the Porphyry Hall",
-        "Mastered M9.5 (44.1kHz -q:a 3, 12s loop, -19 dBFS RMS, -3 dBFS peak ceiling; awaiting VENEFICA LUX replacement)"
+        "Mastered M9.5 (44.1kHz -q:a 3, 12s loop, -19 dBFS RMS, -3 dBFS peak ceiling; awaiting VENEFICA LUX replacement)",
+        "Imported Flow track (2026-12-17, 139.5s, -19.0 dBFS RMS, -3.4 dBFS peak)"
       ]
     },
     {
       "asset_id": "music_sphere_saturn",
       "path": "res://assets/audio/music/sphere_saturn.ogg",
-      "source": "Abyssal Sovereign internal procedural placeholder liturgical stem",
-      "author_or_method": "tools/gen_audio.py (44.1kHz 12s modal organ/bell placeholder + circular reverb + ffmpeg libvorbis)",
-      "license_status": "project-original-placeholder",
-      "approval_status": "placeholder_liturgical_temp",
+      "source": "Google Flow Music (Lyria, SynthID watermarked)",
+      "author_or_method": "Google Flow (Lyria) + tools/import_soundtrack.py (44.1kHz stereo seamless-loop RMS-mastered OGG)",
+      "license_status": "google-flow-lyria-owner-generated",
+      "approval_status": "approved",
       "associated_entities": [
         "soundtrack:sphere_saturn"
       ],
       "modification_history": [
         "Generated M8.8 placeholder liturgical stem: Threshold of the Sealed Stair",
-        "Mastered M9.5 (44.1kHz -q:a 3, 12s loop, -19 dBFS RMS, -3 dBFS peak ceiling; awaiting VENEFICA LUX replacement)"
+        "Mastered M9.5 (44.1kHz -q:a 3, 12s loop, -19 dBFS RMS, -3 dBFS peak ceiling; awaiting VENEFICA LUX replacement)",
+        "Imported Flow track (2026-12-17, 168.2s, -19.0 dBFS RMS, -3.3 dBFS peak)"
       ]
     },
     {
       "asset_id": "music_sanctuaries",
       "path": "res://assets/audio/music/sanctuaries.ogg",
-      "source": "Abyssal Sovereign internal procedural placeholder liturgical stem",
-      "author_or_method": "tools/gen_audio.py (44.1kHz 12s modal organ/bell placeholder + circular reverb + ffmpeg libvorbis)",
-      "license_status": "project-original-placeholder",
-      "approval_status": "placeholder_liturgical_temp",
+      "source": "Google Flow Music (Lyria, SynthID watermarked)",
+      "author_or_method": "Google Flow (Lyria) + tools/import_soundtrack.py (44.1kHz stereo seamless-loop RMS-mastered OGG)",
+      "license_status": "google-flow-lyria-owner-generated",
+      "approval_status": "approved",
       "associated_entities": [
         "soundtrack:sanctuaries"
       ],
       "modification_history": [
         "Generated M8.8 placeholder liturgical stem: Rest Beneath the Watchful Candle",
-        "Mastered M9.5 (44.1kHz -q:a 3, 12s loop, -19 dBFS RMS, -3 dBFS peak ceiling; awaiting VENEFICA LUX replacement)"
+        "Mastered M9.5 (44.1kHz -q:a 3, 12s loop, -19 dBFS RMS, -3 dBFS peak ceiling; awaiting VENEFICA LUX replacement)",
+        "Imported Flow track (2026-12-17, 218.4s, -19.0 dBFS RMS, -3.9 dBFS peak)"
       ]
     },
     {
       "asset_id": "music_boss_encounters",
       "path": "res://assets/audio/music/boss_encounters.ogg",
-      "source": "Abyssal Sovereign internal procedural placeholder liturgical stem",
-      "author_or_method": "tools/gen_audio.py (44.1kHz 12s modal organ/bell placeholder + circular reverb + ffmpeg libvorbis)",
-      "license_status": "project-original-placeholder",
-      "approval_status": "placeholder_liturgical_temp",
+      "source": "Google Flow Music (Lyria, SynthID watermarked)",
+      "author_or_method": "Google Flow (Lyria) + tools/import_soundtrack.py (44.1kHz stereo seamless-loop RMS-mastered OGG)",
+      "license_status": "google-flow-lyria-owner-generated",
+      "approval_status": "approved",
       "associated_entities": [
         "soundtrack:boss_encounters"
       ],
       "modification_history": [
         "Generated M8.8 placeholder liturgical stem: Adversary at the Seal",
-        "Mastered M9.5 (44.1kHz -q:a 3, 12s loop, -19 dBFS RMS, -3 dBFS peak ceiling; awaiting VENEFICA LUX replacement)"
+        "Mastered M9.5 (44.1kHz -q:a 3, 12s loop, -19 dBFS RMS, -3 dBFS peak ceiling; awaiting VENEFICA LUX replacement)",
+        "Imported Flow track (2026-12-17, 230.9s, -19.0 dBFS RMS, -3.3 dBFS peak)"
       ]
     },
     {
       "asset_id": "music_ending_serpents_way",
       "path": "res://assets/audio/music/ending_serpents_way.ogg",
-      "source": "Abyssal Sovereign internal procedural placeholder liturgical stem",
-      "author_or_method": "tools/gen_audio.py (44.1kHz 12s modal organ/bell placeholder + circular reverb + ffmpeg libvorbis)",
-      "license_status": "project-original-placeholder",
-      "approval_status": "placeholder_liturgical_temp",
+      "source": "Google Flow Music (Lyria, SynthID watermarked)",
+      "author_or_method": "Google Flow (Lyria) + tools/import_soundtrack.py (44.1kHz stereo seamless-loop RMS-mastered OGG)",
+      "license_status": "google-flow-lyria-owner-generated",
+      "approval_status": "approved",
       "associated_entities": [
         "soundtrack:ending_serpents_way"
       ],
       "modification_history": [
         "Generated M8.8 placeholder liturgical stem: Canticle of the Serpent's Seam",
-        "Mastered M9.5 (44.1kHz -q:a 3, 12s loop, -19 dBFS RMS, -3 dBFS peak ceiling; awaiting VENEFICA LUX replacement)"
+        "Mastered M9.5 (44.1kHz -q:a 3, 12s loop, -19 dBFS RMS, -3 dBFS peak ceiling; awaiting VENEFICA LUX replacement)",
+        "Imported Flow track (2026-12-17, 191.9s, -19.0 dBFS RMS, -3.4 dBFS peak)"
       ]
     },
     {
       "asset_id": "music_ending_way_of_return",
       "path": "res://assets/audio/music/ending_way_of_return.ogg",
-      "source": "Abyssal Sovereign internal procedural placeholder liturgical stem",
-      "author_or_method": "tools/gen_audio.py (44.1kHz 12s modal organ/bell placeholder + circular reverb + ffmpeg libvorbis)",
-      "license_status": "project-original-placeholder",
-      "approval_status": "placeholder_liturgical_temp",
+      "source": "Google Flow Music (Lyria, SynthID watermarked)",
+      "author_or_method": "Google Flow (Lyria) + tools/import_soundtrack.py (44.1kHz stereo seamless-loop RMS-mastered OGG)",
+      "license_status": "google-flow-lyria-owner-generated",
+      "approval_status": "approved",
       "associated_entities": [
         "soundtrack:ending_way_of_return"
       ],
       "modification_history": [
         "Generated M8.8 placeholder liturgical stem: Processional of Return",
-        "Mastered M9.5 (44.1kHz -q:a 3, 12s loop, -19 dBFS RMS, -3 dBFS peak ceiling; awaiting VENEFICA LUX replacement)"
+        "Mastered M9.5 (44.1kHz -q:a 3, 12s loop, -19 dBFS RMS, -3 dBFS peak ceiling; awaiting VENEFICA LUX replacement)",
+        "Imported Flow track (2026-12-17, 163.2s, -19.0 dBFS RMS, -3.5 dBFS peak)"
       ]
     },
     {
       "asset_id": "music_ending_unwritten_door",
       "path": "res://assets/audio/music/ending_unwritten_door.ogg",
-      "source": "Abyssal Sovereign internal procedural placeholder liturgical stem",
-      "author_or_method": "tools/gen_audio.py (44.1kHz 12s modal organ/bell placeholder + circular reverb + ffmpeg libvorbis)",
-      "license_status": "project-original-placeholder",
-      "approval_status": "placeholder_liturgical_temp",
+      "source": "Google Flow Music (Lyria, SynthID watermarked)",
+      "author_or_method": "Google Flow (Lyria) + tools/import_soundtrack.py (44.1kHz stereo seamless-loop RMS-mastered OGG)",
+      "license_status": "google-flow-lyria-owner-generated",
+      "approval_status": "approved",
       "associated_entities": [
         "soundtrack:ending_unwritten_door"
       ],
       "modification_history": [
         "Generated M8.8 placeholder liturgical stem: Beyond the Unwritten Door",
-        "Mastered M9.5 (44.1kHz -q:a 3, 12s loop, -19 dBFS RMS, -3 dBFS peak ceiling; awaiting VENEFICA LUX replacement)"
+        "Mastered M9.5 (44.1kHz -q:a 3, 12s loop, -19 dBFS RMS, -3 dBFS peak ceiling; awaiting VENEFICA LUX replacement)",
+        "Imported Flow track (2026-12-17, 176.0s, -19.0 dBFS RMS, -3.8 dBFS peak)"
       ]
     },
     {
       "asset_id": "music_ending_apotheosis",
       "path": "res://assets/audio/music/ending_apotheosis.ogg",
-      "source": "Abyssal Sovereign internal procedural placeholder liturgical stem",
-      "author_or_method": "tools/gen_audio.py (44.1kHz 12s modal organ/bell placeholder + circular reverb + ffmpeg libvorbis)",
-      "license_status": "project-original-placeholder",
-      "approval_status": "placeholder_liturgical_temp",
+      "source": "Google Flow Music (Lyria, SynthID watermarked)",
+      "author_or_method": "Google Flow (Lyria) + tools/import_soundtrack.py (44.1kHz stereo seamless-loop RMS-mastered OGG)",
+      "license_status": "google-flow-lyria-owner-generated",
+      "approval_status": "approved",
       "associated_entities": [
         "soundtrack:ending_apotheosis"
       ],
       "modification_history": [
         "Generated M8.8 placeholder liturgical stem: Coronation by Decree",
-        "Mastered M9.5 (44.1kHz -q:a 3, 12s loop, -19 dBFS RMS, -3 dBFS peak ceiling; awaiting VENEFICA LUX replacement)"
+        "Mastered M9.5 (44.1kHz -q:a 3, 12s loop, -19 dBFS RMS, -3 dBFS peak ceiling; awaiting VENEFICA LUX replacement)",
+        "Imported Flow track (2026-12-17, 121.8s, -19.0 dBFS RMS, -3.4 dBFS peak)"
       ]
     },
     {
       "asset_id": "music_death_named_losses",
       "path": "res://assets/audio/music/death_named_losses.ogg",
-      "source": "Abyssal Sovereign internal procedural placeholder liturgical stem",
-      "author_or_method": "tools/gen_audio.py (44.1kHz 12s modal organ/bell placeholder + circular reverb + ffmpeg libvorbis)",
-      "license_status": "project-original-placeholder",
-      "approval_status": "placeholder_liturgical_temp",
+      "source": "Google Flow Music (Lyria, SynthID watermarked)",
+      "author_or_method": "Google Flow (Lyria) + tools/import_soundtrack.py (44.1kHz stereo seamless-loop RMS-mastered OGG)",
+      "license_status": "google-flow-lyria-owner-generated",
+      "approval_status": "approved",
       "associated_entities": [
         "soundtrack:death_named_losses"
       ],
       "modification_history": [
         "Generated M8.8 placeholder liturgical stem: Lament of the Catalogued Dead",
-        "Mastered M9.5 (44.1kHz -q:a 3, 12s loop, -19 dBFS RMS, -3 dBFS peak ceiling; awaiting VENEFICA LUX replacement)"
+        "Mastered M9.5 (44.1kHz -q:a 3, 12s loop, -19 dBFS RMS, -3 dBFS peak ceiling; awaiting VENEFICA LUX replacement)",
+        "Imported Flow track (2026-12-17, 151.8s, -19.0 dBFS RMS, -3.4 dBFS peak)"
       ]
     }
   ]

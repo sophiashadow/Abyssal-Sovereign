@@ -3,11 +3,11 @@
   "version": 1,
   "mastering": {
     "sample_rate_hz": 44100,
-    "codec": "libvorbis -q:a 3",
+    "codec": "libvorbis -q:a 5 (44.1kHz stereo)",
     "target_rms_dbfs": -19.0,
     "peak_ceiling_dbfs": -3.0
   },
-  "owner_note": "M8.8/M9.5 placeholder liturgical stems establish adaptive music wiring, bus routing, crossfading, and mastered loudness ceilings. All stems carry placeholder_liturgical_temp until VENEFICA LUX external studio tracks are authorized and dropped into the manifest paths.",
+  "owner_note": "All 16 liturgical soundtrack stems are owner-generated via Google Flow Music (Lyria 4, SynthID watermarked), seamlessly looped with 3.0s equal-power crossfades (or smooth fade-in/out on ending/death cues), and RMS-mastered to -19.0 dBFS / -3.0 dBFS peak ceiling via tools/import_soundtrack.py.",
   "contexts": [
     {
       "context_id": "main_title",
@@ -15,8 +15,8 @@
       "track_path": "res://assets/audio/music/main_title.ogg",
       "loop": true,
       "mode_or_key": "D Phrygian",
-      "status": "placeholder_liturgical_temp",
-      "license_status": "project-original-placeholder",
+      "status": "approved_flow_lyria",
+      "license_status": "google-flow-lyria-owner-generated",
       "replacement_target": "VENEFICA LUX external title theme"
     },
     {
@@ -25,8 +25,8 @@
       "track_path": "res://assets/audio/music/character_creation.ogg",
       "loop": true,
       "mode_or_key": "C Dorian",
-      "status": "placeholder_liturgical_temp",
-      "license_status": "project-original-placeholder",
+      "status": "approved_flow_lyria",
+      "license_status": "google-flow-lyria-owner-generated",
       "replacement_target": "VENEFICA LUX character vigil theme"
     },
     {
@@ -35,8 +35,8 @@
       "track_path": "res://assets/audio/music/sphere_moon.ogg",
       "loop": true,
       "mode_or_key": "A Aeolian",
-      "status": "placeholder_liturgical_temp",
-      "license_status": "project-original-placeholder",
+      "status": "approved_flow_lyria",
+      "license_status": "google-flow-lyria-owner-generated",
       "replacement_target": "VENEFICA LUX Sphere 1 (Moon)"
     },
     {
@@ -45,8 +45,8 @@
       "track_path": "res://assets/audio/music/sphere_mercury.ogg",
       "loop": true,
       "mode_or_key": "E Phrygian",
-      "status": "placeholder_liturgical_temp",
-      "license_status": "project-original-placeholder",
+      "status": "approved_flow_lyria",
+      "license_status": "google-flow-lyria-owner-generated",
       "replacement_target": "VENEFICA LUX Sphere 2 (Mercury)"
     },
     {
@@ -55,8 +55,8 @@
       "track_path": "res://assets/audio/music/sphere_venus.ogg",
       "loop": true,
       "mode_or_key": "F# Harmonic Minor",
-      "status": "placeholder_liturgical_temp",
-      "license_status": "project-original-placeholder",
+      "status": "approved_flow_lyria",
+      "license_status": "google-flow-lyria-owner-generated",
       "replacement_target": "VENEFICA LUX Sphere 3 (Venus)"
     },
     {
@@ -65,8 +65,8 @@
       "track_path": "res://assets/audio/music/sphere_sun.ogg",
       "loop": true,
       "mode_or_key": "D Lydian Dominant",
-      "status": "placeholder_liturgical_temp",
-      "license_status": "project-original-placeholder",
+      "status": "approved_flow_lyria",
+      "license_status": "google-flow-lyria-owner-generated",
       "replacement_target": "VENEFICA LUX Sphere 4 (Sun)"
     },
     {
@@ -75,8 +75,8 @@
       "track_path": "res://assets/audio/music/sphere_mars.ogg",
       "loop": true,
       "mode_or_key": "C# Locrian",
-      "status": "placeholder_liturgical_temp",
-      "license_status": "project-original-placeholder",
+      "status": "approved_flow_lyria",
+      "license_status": "google-flow-lyria-owner-generated",
       "replacement_target": "VENEFICA LUX Sphere 5 (Mars)"
     },
     {
@@ -85,8 +85,8 @@
       "track_path": "res://assets/audio/music/sphere_jupiter.ogg",
       "loop": true,
       "mode_or_key": "G Minor",
-      "status": "placeholder_liturgical_temp",
-      "license_status": "project-original-placeholder",
+      "status": "approved_flow_lyria",
+      "license_status": "google-flow-lyria-owner-generated",
       "replacement_target": "VENEFICA LUX Sphere 6 (Jupiter)"
     },
     {
@@ -95,8 +95,8 @@
       "track_path": "res://assets/audio/music/sphere_saturn.ogg",
       "loop": true,
       "mode_or_key": "B Double Harmonic",
-      "status": "placeholder_liturgical_temp",
-      "license_status": "project-original-placeholder",
+      "status": "approved_flow_lyria",
+      "license_status": "google-flow-lyria-owner-generated",
       "replacement_target": "VENEFICA LUX Sphere 7 (Saturn)"
     },
     {
@@ -105,8 +105,8 @@
       "track_path": "res://assets/audio/music/sanctuaries.ogg",
       "loop": true,
       "mode_or_key": "F Dorian",
-      "status": "placeholder_liturgical_temp",
-      "license_status": "project-original-placeholder",
+      "status": "approved_flow_lyria",
+      "license_status": "google-flow-lyria-owner-generated",
       "replacement_target": "VENEFICA LUX Sanctuary theme"
     },
     {
@@ -115,8 +115,8 @@
       "track_path": "res://assets/audio/music/boss_encounters.ogg",
       "loop": true,
       "mode_or_key": "D Diminished",
-      "status": "placeholder_liturgical_temp",
-      "license_status": "project-original-placeholder",
+      "status": "approved_flow_lyria",
+      "license_status": "google-flow-lyria-owner-generated",
       "replacement_target": "VENEFICA LUX Boss & Guardian theme"
     },
     {
@@ -125,8 +125,8 @@
       "track_path": "res://assets/audio/music/ending_serpents_way.ogg",
       "loop": false,
       "mode_or_key": "E Minor",
-      "status": "placeholder_liturgical_temp",
-      "license_status": "project-original-placeholder",
+      "status": "approved_flow_lyria",
+      "license_status": "google-flow-lyria-owner-generated",
       "replacement_target": "VENEFICA LUX Ending: Serpent's Way"
     },
     {
@@ -135,8 +135,8 @@
       "track_path": "res://assets/audio/music/ending_way_of_return.ogg",
       "loop": false,
       "mode_or_key": "C Dorian",
-      "status": "placeholder_liturgical_temp",
-      "license_status": "project-original-placeholder",
+      "status": "approved_flow_lyria",
+      "license_status": "google-flow-lyria-owner-generated",
       "replacement_target": "VENEFICA LUX Ending: Way of Return"
     },
     {
@@ -145,8 +145,8 @@
       "track_path": "res://assets/audio/music/ending_unwritten_door.ogg",
       "loop": false,
       "mode_or_key": "D Phrygian",
-      "status": "placeholder_liturgical_temp",
-      "license_status": "project-original-placeholder",
+      "status": "approved_flow_lyria",
+      "license_status": "google-flow-lyria-owner-generated",
       "replacement_target": "VENEFICA LUX Ending: Unwritten Door"
     },
     {
@@ -155,8 +155,8 @@
       "track_path": "res://assets/audio/music/ending_apotheosis.ogg",
       "loop": false,
       "mode_or_key": "B Phrygian Dominant",
-      "status": "placeholder_liturgical_temp",
-      "license_status": "project-original-placeholder",
+      "status": "approved_flow_lyria",
+      "license_status": "google-flow-lyria-owner-generated",
       "replacement_target": "VENEFICA LUX Ending: Apotheosis by Decree"
     },
     {
@@ -165,8 +165,8 @@
       "track_path": "res://assets/audio/music/death_named_losses.ogg",
       "loop": false,
       "mode_or_key": "A Minor",
-      "status": "placeholder_liturgical_temp",
-      "license_status": "project-original-placeholder",
+      "status": "approved_flow_lyria",
+      "license_status": "google-flow-lyria-owner-generated",
       "replacement_target": "VENEFICA LUX Death & Named Loss lament"
     }
   ]

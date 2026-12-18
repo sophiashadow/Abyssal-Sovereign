@@ -25,9 +25,14 @@ func test_audio_buses_and_manifest_coverage() -> void:
 	for cid in expected:
 		ok(contexts.has(cid), "manifest has context %s" % cid)
 		var entry: Dictionary = contexts[cid]
-		eq(String(entry.get("status", "")), "placeholder_liturgical_temp", "%s marked placeholder_liturgical_temp" % cid)
+		ok(String(entry.get("status", "")) in ["placeholder_liturgical_temp", "approved_flow_lyria", "approved"],
+			"%s has honest status tag" % cid)
 		var abs_track := ProjectSettings.globalize_path(String(entry.get("track_path", "")))
 		ok(FileAccess.file_exists(abs_track), "track file exists for %s" % cid)
+		if String(entry.get("status", "")) == "approved_flow_lyria":
+			var loaded := ResourceLoader.load(String(entry.get("track_path", "")))
+			ok(loaded is AudioStreamOggVorbis and (loaded as AudioStreamOggVorbis).get_length() > 60.0,
+				"%s imports as full-length AudioStreamOggVorbis (>60s)" % cid)
 	am.free()
 
 

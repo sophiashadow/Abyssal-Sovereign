@@ -180,8 +180,8 @@ func _load_stream(res_path: String, want_loop: bool = false) -> AudioStream:
 		var abs_path := ProjectSettings.globalize_path(res_path)
 		if FileAccess.file_exists(abs_path) and abs_path.ends_with(".ogg"):
 			stream = AudioStreamOggVorbis.load_from_file(abs_path)
-	if stream != null and want_loop and stream is AudioStreamOggVorbis:
-		(stream as AudioStreamOggVorbis).loop = true
+	if stream != null and stream is AudioStreamOggVorbis:
+		(stream as AudioStreamOggVorbis).loop = want_loop
 	_stream_cache[res_path] = stream
 	return stream
 
