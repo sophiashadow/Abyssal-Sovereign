@@ -93,3 +93,76 @@ func test_philosophers_loan_adds_no_apotheosis() -> void:
 	ok(w.player_use_talent("philosophers_loan"), "usable")
 	ok(w.player.has_status("false_light"), "brightens the hand")
 	eq(w.apotheosis, apo, "borrowed light adds no Apotheosis")
+	var fl_turns := 0
+	for s in w.player.statuses:
+		if s["id"] == "false_light":
+			fl_turns = int(s["turns"])
+	eq(fl_turns, 7, "philosophers_loan applies brief 8-turn false_light (7 after action tick)")
+
+
+func _talent_world(tid: String, class_id: String, map_rows: Array = ["#####", "#@.g#", "#####"]) -> World:
+	var w := TestHelpers.ascii_world(map_rows, {"g": "ghoul"} if map_rows[1].contains("g") else {}, "human", class_id)
+	w.player.level = 3
+	w.player.talents[tid] = 1
+	w.player.resource = 20
+	return w
+
+
+func test_phase2_talent_and_trait_parity() -> void:
+	# bulwark_stance reduces ranged/special damage by 25%, not melee/traps.
+	var wb := TestHelpers.ascii_world([
+		"#####",
+		"#@..#",
+		"#####",
+	], {}, "human", "preliator_warden")
+	wb.apply_status(wb.player, "braced")
+	var hp0 := wb.player.hp
+	wb.apply_damage(wb.player, 8, "melee", "physical", false)
+	eq(wb.player.hp, hp0 - 8, "bulwark_stance does not reduce non-ranged/special damage")
+	wb.apply_damage(wb.player, 8, "bolt", "physical", true)
+	eq(wb.player.hp, hp0 - 8 - 6, "bulwark_stance reduces ranged/special damage by 25%% (8 -> 6)")
+
+	# iron_posture grants net +2 Stamina.
+	var wi := _talent_world("iron_posture", "preliator_warden", ["#####", "#@..#", "#####"])
+	wi.player.resource = 4
+	ok(wi.player_use_talent("iron_posture"), "iron_posture usable")
+	eq(wi.player.resource, 6, "iron_posture grants net +2 Stamina")
+
+	# backstep refuses while pinned and grants 2-turn veiled.
+	var wbk := _world("backstep")
+	wbk.apply_status(wbk.player, "pinned")
+	ok(not wbk.player_use_talent("backstep"), "backstep blocked while pinned")
+	wbk._remove_status(wbk.player, "pinned")
+	ok(wbk.player_use_talent("backstep"), "backstep usable when unpinned")
+	var v_turns := 0
+	for s in wbk.player.statuses:
+		if s["id"] == "veiled":
+			v_turns = int(s["turns"])
+	eq(v_turns, 1, "backstep grants 2-turn veiled (1 after action tick)")
+
+	# solar_distillate inflicts Hexed (not Exposure).
+	var ws := _talent_world("solar_distillate", "false_light_alchemist")
+	var gs := TestHelpers.monster(ws, "ghoul")
+	ok(ws.player_use_talent("solar_distillate", gs.pos), "solar_distillate usable")
+	ok(gs.has_status("hexed") and not gs.has_status("exposure"), "solar_distillate inflicts hexed")
+
+	# chain_binder reduces subjugation on margin_collapse, radiant_rebuke, and arterial_cut.
+	var wc := _talent_world("margin_collapse", "ophite_binder")
+	wc.player.traits.append("chain_binder")
+	wc.subjugation = 3
+	ok(wc.player_use_talent("margin_collapse"), "margin_collapse usable")
+	eq(wc.subjugation, 2, "chain_binder triggers on margin_collapse (unmaking_chorus)")
+
+	# Re-applying bleeding onto an already-bleeding sundered target does not repeat 3 hemorrhage damage.
+	var wh := TestHelpers.ascii_world([
+		"#####",
+		"#@.g#",
+		"#####",
+	], {"g": "ghoul"}, "human", "assassin")
+	var gh := TestHelpers.monster(wh, "ghoul")
+	gh.hp = 30
+	wh.apply_status(gh, "sundered")
+	wh.apply_status(gh, "bleeding")
+	eq(gh.hp, 27, "first bleeding on sundered triggers 3 hemorrhage damage")
+	wh.apply_status(gh, "bleeding")
+	eq(gh.hp, 27, "re-applying bleeding does not repeat hemorrhage damage")

@@ -82,7 +82,7 @@
      "reward_kind": "talent_point", "refusal_effect": "subjugation_spike", "provenance": "proposed"},
     {"id": "tallyman_erased_row", "name": "Counter-Signed Obligation",
      "description": "Whenever you bear a divine contract, Tallyman Corvin watches whether you attest it before stone rather than flee.",
-     "lead_text": "Tallyman Corvin slides an unsigned nib forward: attest your active contract at a Ritual Circle.",
+     "lead_text": "Tallyman Corvin slides an unsigned nib forward: attest your active contract at a Ritual Circle or by descending.",
      "trigger_kind": "contract", "trigger_ref": "any", "faction": "office_of_seals", "npc_id": "tallyman_corvin",
      "goal_kind": "attest_contract", "goal_ref": "any", "delay_turns": 6,
      "reward_kind": "faction_pole", "refusal_effect": "curse_mark", "provenance": "proposed"},

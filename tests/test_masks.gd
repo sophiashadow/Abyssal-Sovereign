@@ -183,3 +183,23 @@ func test_lux_venefica_dissociative_fracture_reunification_and_save() -> void:
 	eq(w2.player.mask, Masks.UNION_ID, "mask preserved after load")
 	ok(w2.player.is_venefica_unlocked(), "unlock flag preserved after load")
 	ok(w2.player.all_three_masks_worn(), "masks_worn preserved after load")
+
+
+func test_mask_seizure_lockout_and_resource_clamp() -> void:
+	var w := TestHelpers.ascii_world([
+		"#######",
+		"#@....#",
+		"#######",
+	], {}, "human", "occultist")
+	w.player_switch_mask("lilith")
+	w.player.resource = w.player.max_resource()
+	ok(w.player.resource > 0, "has max resource in Lilith")
+	w.player_switch_mask("bare_face")
+	ok(w.player.resource <= w.player.max_resource(), "resource clamped when leaving Lilith")
+
+	w.player.set_mask_seized_turns(4)
+	w.player.mask = "bare_face"
+	ok(not w.player_switch_mask("nyx"), "cannot switch to nyx while seized")
+	ok(not w.player_switch_mask("eris"), "cannot switch to eris while seized")
+	w.player.mask = "nyx"
+	ok(w.player_switch_mask("bare_face"), "can drop to bare_face while seized")

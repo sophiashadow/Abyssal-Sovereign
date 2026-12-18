@@ -144,12 +144,15 @@ static func generate(floor_def: Dictionary, seed_value: int, extra_portals: Arra
 		m.spawns.append({"kind": "monster", "id": rng.pick_weighted(floor_def["monster_table"]), "pos": p})
 	if m.depth >= 2 and not regular_spawns.is_empty():
 		var elite_count := maxi(0, (2 if m.depth >= 4 and regular_spawns.size() >= 4 else 1) + int(floor_def.get("elite_delta", 0)))
-		var chosen := {}
-		for _e in elite_count:
-			var idx := int(rng.pick(regular_spawns))
-			if not chosen.has(idx):
-				chosen[idx] = true
-				m.spawns[idx]["elite"] = rng.pick(["cinder", "rime", "void", "iron", "radiant", "swift", "vampiric", "warded"])
+		var pool := regular_spawns.duplicate()
+		for i in range(pool.size() - 1, 0, -1):
+			var j := rng.range_i(0, i)
+			var tmp: int = pool[i]
+			pool[i] = pool[j]
+			pool[j] = tmp
+		for e in mini(elite_count, pool.size()):
+			var idx := int(pool[e])
+			m.spawns[idx]["elite"] = rng.pick(["cinder", "rime", "void", "iron", "radiant", "swift", "vampiric", "warded"])
 	var n_items := rng.range_i(int(floor_def["items_min"]), int(floor_def["items_max"]))
 	for _i in n_items:
 		var p := _free_spot(m, m.rooms[rng.range_i(0, m.rooms.size() - 1)], occupied, rng)
@@ -230,10 +233,21 @@ static func _place_ecology(m: FloorMap, floor_def: Dictionary, occupied: Diction
 		}
 		if feat["kind"] == "merchant":
 			var stock := []
-			for _si in 3:
+			var bpool := Ecology.BROKER_POOL.duplicate()
+			for _si in mini(3, bpool.size()):
+				var bidx := rng.range_i(0, bpool.size() - 1)
+				var bid := String(bpool[bidx])
+				bpool.remove_at(bidx)
+				var bprice := rng.range_i(4, 6)
+				if bid in ["witness_mantle", "abyssal_rod"]:
+					bprice = rng.range_i(8, 12)
+				elif bid == "healing_salve":
+					bprice = rng.range_i(10, 12)
+				elif bid in ["vault_key", "scroll_of_abyssal_lance"]:
+					bprice = rng.range_i(6, 8)
 				stock.append({
-					"id": String(rng.pick(Ecology.BROKER_POOL)),
-					"price_hp": rng.range_i(4, 6),
+					"id": bid,
+					"price_hp": bprice,
 					"sold": false,
 				})
 			feat["stock"] = stock

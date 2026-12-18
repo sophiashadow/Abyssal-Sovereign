@@ -4,25 +4,60 @@ extends RefCounted
 ## delayed aftermath ticks, refusal/abandonment consequences, and non-spoiler summaries.
 
 
+static func _collect_floor_monsters(db: ContentDB, fid: String, out: Dictionary) -> void:
+	if not db.has("floors", fid):
+		return
+	var fdef := db.get_def("floors", fid)
+	for entry in fdef.get("monster_table", []):
+		if entry is Dictionary and entry.has("id"):
+			out[String(entry["id"])] = true
+	for k in ["boss", "guardian"]:
+		var b := String(fdef.get(k, ""))
+		if b != "":
+			out[b] = true
+
+
 static func init_state(db: ContentDB, atlas: Dictionary, run_seed: int) -> Dictionary:
 	var trng := Rng.new(Rng.derive(run_seed, "threads"))
 	var preferred: Array[String] = []
 	var fallback: Array[String] = []
 	var active_floors := {}
+	var active_monsters := {}
 	for fid in atlas:
-		active_floors[String(fid)] = true
+		var sfid := String(fid)
+		active_floors[sfid] = true
+		_collect_floor_monsters(db, sfid, active_monsters)
 		for pt in atlas[fid]:
-			active_floors[String(pt.get("target", ""))] = true
+			var tfid := String(pt.get("target", ""))
+			active_floors[tfid] = true
+			_collect_floor_monsters(db, tfid, active_monsters)
+	var active_npcs := {}
+	for nid in db.ids("npcs"):
+		for nf in db.get_def("npcs", nid).get("floors", []):
+			if active_floors.has(String(nf)):
+				active_npcs[String(nid)] = true
+				break
 	for tid in db.ids("threads"):
 		var tdef := db.get_def("threads", tid)
 		var tk := String(tdef["trigger_kind"])
 		var gk := String(tdef["goal_kind"])
 		var tref := String(tdef["trigger_ref"])
 		var gref := String(tdef["goal_ref"])
+		var npc_id := String(tdef.get("npc_id", ""))
 		var fits := true
 		if tk == "floor" and not active_floors.has(tref):
 			fits = false
 		if gk == "visit_floor" and not active_floors.has(gref):
+			fits = false
+		if tk == "boss" and not active_monsters.has(tref):
+			fits = false
+		if gk == "kill_monster" and not active_monsters.has(gref):
+			fits = false
+		if tk == "npc" and not active_npcs.has(tref):
+			fits = false
+		if gk == "npc_talk" and not active_npcs.has(gref):
+			fits = false
+		if npc_id != "" and not active_npcs.has(npc_id):
 			fits = false
 		if fits:
 			preferred.append(String(tid))
@@ -81,6 +116,9 @@ static func matching_threads_for_npc(state: Dictionary, db: ContentDB, npc_id: S
 		if not db.has("threads", String(tid)):
 			continue
 		var tdef := db.get_def("threads", String(tid))
+		var is_active: bool = state.get("active", {}).has(String(tid))
+		if not active_only and not is_active and String(tdef["trigger_kind"]) != "npc":
+			continue
 		if (String(tdef["npc_id"]) == npc_id or (String(tdef["goal_kind"]) == "npc_talk" and String(tdef["goal_ref"]) == npc_id)):
 			if not (state.get("completed", []) as Array).has(tid) and not (state.get("refused", []) as Array).has(tid) and not (state.get("failed", []) as Array).has(tid):
 				out.append(String(tid))

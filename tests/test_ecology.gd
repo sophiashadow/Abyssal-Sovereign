@@ -161,3 +161,34 @@ func test_seven_spheres_have_distinct_ecology() -> void:
 			if has_haz:
 				break
 		ok(has_haz, "depth %d placed signature Sphere hazard" % depth)
+
+
+func test_phase3_interactable_and_generation_guards() -> void:
+	# sanctuary_hearth rest_blood requires a consumable and does not burn used flag when empty.
+	var w := TestHelpers.ascii_world([
+		"#######",
+		"#@....#",
+		"#######",
+	], {}, "human", "occultist")
+	w.player.inventory.clear()
+	w.player.hp = 5
+	w.current_floor().features.append({"kind": "sanctuary_hearth", "sub": "sanctuary_hearth", "x": 2, "y": 1, "revealed": true, "used": false})
+	ok(not w.player_interact(Vector2i(2, 1), "rest_blood"), "rest_blood rejected with 0 consumables")
+	eq(w.player.hp, 5, "hp unchanged on rejected rest_blood")
+	ok(not bool(w.current_floor().feature_at(Vector2i(2, 1)).get("used", false)), "hearth not burned on failed rest_blood")
+
+	# ward_sigil is not interactive.
+	ok(not Ecology.is_interactive({"kind": "ward_sigil", "sub": "ophite", "used": false}), "ward_sigil is not interactive")
+
+	# Merchant stock has unique items and tiered pricing.
+	var fd := db().floor_for_depth(3)
+	var m3 := DungeonGen.generate(fd, Rng.derive(909, "merch"))
+	for feat in m3.features:
+		if String(feat.get("kind", "")) == "merchant":
+			var seen := {}
+			for entry in feat.get("stock", []):
+				var eid := String(entry.get("id", ""))
+				ok(not seen.has(eid), "merchant stock has no duplicate %s" % eid)
+				seen[eid] = true
+				if eid == "healing_salve":
+					ok(int(entry.get("price_hp", 0)) >= 10, "healing_salve priced >= 10 HP")

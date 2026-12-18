@@ -222,7 +222,7 @@ static func is_interactive(feat: Dictionary) -> bool:
 	if feat.is_empty():
 		return false
 	var k := String(feat.get("kind", ""))
-	if k == "trap":
+	if k == "trap" or k == "ward_sigil":
 		return false
 	if bool(feat.get("used", false)) and not (k in ["merchant", "npc"]):
 		return false

@@ -58,3 +58,14 @@ func test_thread_lifecycle_alternative_resolutions_and_delayed_aftermath() -> vo
 	eq(errors.size(), 0, "v11 save loads cleanly: %s" % ", ".join(errors))
 	ok(w_loaded != null and (w_loaded.threads_state.get("completed", []) as Array).has("honest_blade_inspection"), "completed threads preserved")
 	ok((w_loaded.threads_state.get("refused", []) as Array).has("unfiled_census_leaf"), "refused threads preserved")
+
+
+func test_thread_reachability_and_npc_gating() -> void:
+	var w := World.new_run(db(), 6605, "human", "occultist", "Guard")
+	w.threads_state["pool"] = ["honest_blade_inspection", "tallyman_erased_row"]
+	# matching_threads_for_npc does not expose non-npc-triggered threads before discovery.
+	var before_disc := Threads.matching_threads_for_npc(w.threads_state, db(), "tallyman_corvin")
+	ok(not before_disc.has("tallyman_erased_row"), "contract-triggered thread hidden from NPC before trigger fires")
+	ok(w.discover_thread("tallyman_erased_row"), "discover contract thread")
+	var after_disc := Threads.matching_threads_for_npc(w.threads_state, db(), "tallyman_corvin")
+	ok(after_disc.has("tallyman_erased_row"), "discovered thread visible on NPC")

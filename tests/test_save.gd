@@ -308,5 +308,34 @@ func test_unreadable_file_is_rejected() -> void:
 	ok(errors.size() > 0 and errors[0].contains("unreadable"), "explained")
 	SaveIO.delete(TEST_PATH)
 	errors.clear()
+
+	var f2 := FileAccess.open(TEST_PATH, FileAccess.WRITE)
+	f2.store_string("[1, 2, 3]")
+	f2.close()
+	ok(SaveIO.load_world(db(), errors, TEST_PATH) == null, "non-object JSON rejected")
+	ok(errors.size() > 0 and errors[0].contains("JSON object"), "non-object JSON has clear message")
+	SaveIO.delete(TEST_PATH)
+	errors.clear()
+
+	# Additional SaveCheck structural bounds.
+	var base := _through_json(World.new_run(db(), 3, "human", "occultist", "S"))
+	var extra_cases := {
+		"negative w and h": func(d: Dictionary) -> void:
+			d["floors"][d["floor_id"]]["w"] = -5
+			d["floors"][d["floor_id"]]["h"] = -5,
+		"invalid state": func(d: Dictionary) -> void: d["state"] = 9,
+		"dead hp in playing state": func(d: Dictionary) -> void:
+			d["state"] = 0
+			d["player"]["hp"] = 0,
+		"bad item quantity": func(d: Dictionary) -> void: d["player"]["inv"][0]["q"] = 0,
+		"bad status turns": func(d: Dictionary) -> void: d["player"]["statuses"].append({"id": "braced", "turns": -1}),
+		"bad threads_state active type": func(d: Dictionary) -> void: d["threads_state"]["active"] = [],
+		"bad portal target": func(d: Dictionary) -> void: d["floors"][d["floor_id"]]["portals"].append({"x": 1, "y": 1, "target": "no_such_floor"}),
+		"bad atlas target": func(d: Dictionary) -> void: d["atlas"]["no_such_floor"] = [],
+	}
+	for what in extra_cases:
+		var d: Dictionary = base.duplicate(true)
+		(extra_cases[what] as Callable).call(d)
+		_expect_rejected(d, what)
 	ok(SaveIO.load_world(db(), errors, TEST_PATH) == null, "missing file")
 	eq(errors[0] if errors.size() > 0 else "", "no saved run", "explained")
