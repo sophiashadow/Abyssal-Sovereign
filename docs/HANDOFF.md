@@ -230,6 +230,8 @@ Spec: `docs/M8_SPEC.md`.
     - **CI/Pages Green & Automated Tag Release Workflow (2026-12-17, pushed to `main`):**
       - Confirmed GitHub Actions `CI` (`50208755857`) and `Deploy Playable Web Build to GitHub Pages` (`50208755720` / `50208754525`) succeeded (`HTTP/2 200` live at `https://sophiashadow.github.io/Abyssal-Sovereign/`).
       - Added `.github/workflows/release.yml`: triggered on `v*` tags (or manual `workflow_dispatch` dry-run/publish), runs `./tools/test.sh`, generates an ephemeral Android debug keystore, executes `./tools/package_rc.sh "$TAG"`, headlessly smoke-tests the Linux tarball, uploads artifacts, and creates/updates the GitHub Release automatically.
+    - **Release `v1.0.0-rc.3` (2026-12-17):**
+      - Bumped version to `1.0.0-rc.3` (`1.0.0.3` / `10003`) across `project.godot`, `export_presets.cfg`, `src/ui/main.gd`, and `tools/package_rc.sh`, updated docs/download links to `v1.0.0-rc.3`, synced local Linux installs, and pushed `main` + tag `v1.0.0-rc.3` to trigger automated 4-platform release packaging and publication via `.github/workflows/release.yml`.
     - **Verification (local Linux, Godot `4.7.2.stable`, `GL Compatibility`, `DISPLAY=:0`):**
       - `./tools/verify.sh`: `./tools/test.sh` **`231 tests, 231 passed, 0 failed, 5149 checks, 280.2s`** (includes new `tests/test_ux_overhaul.gd` `5/5`, `77 checks`); `tools/ui_smoke.gd` at `1280x720`, `2340x1080`, and `720x1280` (`39 steps, 0 failures` each); `tools/ui_rc2_adversarial.gd` at `1280x720`, `720x1280`, and extra `480x800` (`40 steps, 0 failures` each, 0 leaks).
       - Post-doc test subset (`test_m8_assets`, `test_m8_audio`, `test_content`, `test_ux_overhaul`) passed cleanly.

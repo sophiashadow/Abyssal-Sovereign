@@ -1,12 +1,12 @@
-# Abyssal Sovereign — Release Notes (`v1.0.0-rc.2`)
+# Abyssal Sovereign — Release Notes (`v1.0.0-rc.3`)
 
-**Pre-Release Tag:** `v1.0.0-rc.2` (includes RC2 Stabilization + Quality & Modernization Pass + 16-Track Flow/Lyria Soundtrack + Modern UI/DCSS Controls/Universal Tooltips/Occult Typography Overhaul)  
-**Previous Checkpoint:** `v1.0.0-rc.1` (`483a0d8` Pre-Release)  
+**Pre-Release Tag:** `v1.0.0-rc.3` (includes RC2 Stabilization + Quality & Modernization Pass + 16-Track Flow/Lyria Soundtrack + Modern UI/DCSS Controls/Universal Tooltips/Occult Typography Overhaul)  
+**Previous Checkpoints:** `v1.0.0-rc.2` (`a62291f`), `v1.0.0-rc.1` (`483a0d8` Pre-Release)  
 **Repository:** https://github.com/sophiashadow/Abyssal-Sovereign  
 **Engine:** Godot `4.7.2.stable` (`GL Compatibility`)  
 **Save Compatibility:** `SAVE_VERSION := 12` (automatic migration intact for `v1`–`v12`; RC1 saves remain compatible)
 
-> **Linux Playtester Quick Start (No Build Required):** Download `abyssal-sovereign-v1.0.0-rc.2-linux-x86_64.tar.gz`, extract, and run `./abyssal-sovereign.x86_64` — or run `./install.sh` inside the extracted folder for one-step desktop menu + `~/.local/bin/abyssal-sovereign` setup (`./uninstall.sh` removes cleanly while preserving saves).
+> **Linux Playtester Quick Start (No Build Required):** Download `abyssal-sovereign-v1.0.0-rc.3-linux-x86_64.tar.gz`, extract, and run `./abyssal-sovereign.x86_64` — or run `./install.sh` inside the extracted folder for one-step desktop menu + `~/.local/bin/abyssal-sovereign` setup (`./uninstall.sh` removes cleanly while preserving saves).
 
 ---
 
@@ -36,10 +36,10 @@
 ### 3. Quality & Modernization Pass (`3e0028a`)
 - Extracted centralized `UiTheme`, procedural rotating astrolabe `TitleBackdrop` (respecting `reduced_motion`), directional melee slash & critical VFX (`VfxLayer`), desktop wall-to-floor shadows & hover reticle (`MapView`), tabbed Codex (`Overview | Foes | Places | Armory | Runs`) and Settings (`All | Display | Access | Motion | Audio | Play`), and atomic `.tmp`-then-rename settings writes.
 
-### Verification Status (`v1.0.0-rc.2`)
+### Verification Status (`v1.0.0-rc.3`)
 - **`./tools/test.sh`:** **`231/231` tests passed (`5149` checks)** including `test_ux_overhaul` (`5/5`, `77` checks) and `test_modernization` (`5/5`, `34` checks).
 - **UI & Adversarial Bounds:** `tools/ui_smoke.gd` (`39 steps, 0 failures` across `1280x720`, `2340x1080`, `720x1280`) and `tools/ui_rc2_adversarial.gd` (`40 steps, 0 failures` across `1280x720`, `720x1280`, `480x800`).
-- **Prebuilt Packages & Linux Smoke:** All 4 `v1.0.0-rc.2` packages built via `./tools/package_rc.sh v1.0.0-rc.2`, checked against zero-leak & `SHA256SUMS.txt` verification, and the extracted Linux tarball binary (`abyssal-sovereign.x86_64`) passed `--audio-driver Dummy --quit-after 30` with exit `0`.
+- **Prebuilt Packages & Linux Smoke:** All 4 `v1.0.0-rc.3` packages built via `./tools/package_rc.sh v1.0.0-rc.3`, checked against zero-leak & `SHA256SUMS.txt` verification, and the extracted Linux tarball binary (`abyssal-sovereign.x86_64`) passed `--audio-driver Dummy --quit-after 30` with exit `0`.
 
 ### 4. Morgue Files, Daily Seed, GitHub Actions CI & Pages Web Build (`main`)
 - **Morgue Files & Final Moments (`Morgue`, `MorgueIO`):** Every Death/Victory screen now displays your last `6` **Final Moments** log entries cleanly, auto-saves an atomic plain-text Morgue dump (`user://morgues/morgue_<victory|loss>_<seed>_<ts>.txt`), and provides 1-click **Copy Morgue** and **Copy Seed** buttons (plus **Copy Seed** in Pause and **Daily Seed** in Character Creation for shared offline runs).
