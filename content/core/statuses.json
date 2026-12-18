@@ -175,7 +175,7 @@
       "name": "Almoner's Debt",
       "description": "Measured breath mends wounds and hastens the step.",
       "duration": 8,
-      "regen": 2,
+      "regen": 1,
       "mods": {"evasion": 2},
       "color": "#c6aa70"
     },

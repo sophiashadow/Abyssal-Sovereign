@@ -1081,6 +1081,7 @@ func _cast_scroll(it: Item, index: int, d: Dictionary, target_pos: Vector2i) -> 
 			player.hp = mini(player.stat("max_hp"), player.hp + h_amt)
 			player.resource = mini(player.max_resource(), player.resource + 6)
 			log_msg("Quiet breath returns (+%d HP, +6 %s)." % [h_amt, player.resource_label()], "good")
+			_contract_event("heal_item")
 		"consecrate_tile":
 			for d8 in Grid.DIRS_8:
 				var tp: Vector2i = player.pos + d8
@@ -1201,6 +1202,8 @@ func player_work_relic(index: int) -> bool:
 		subjugation = maxi(0, subjugation - (subjugation if sid == "crown_decree" else 2))
 	if sid in ["almoners_grace", "salt_hourglass_work"]:
 		player.resource = mini(player.max_resource(), player.resource + (4 if sid == "almoners_grace" else 3))
+	if sid == "almoners_grace":
+		_contract_event("heal_item")
 	if player.has_trait("penance_vigor"):
 		player.resource = mini(player.max_resource(), player.resource + 2)
 		player.hp = mini(player.stat("max_hp"), player.hp + 1)
@@ -2278,7 +2281,7 @@ func _update_allegiance() -> void:
 			_remove_status(player, sid)
 	if want != "":
 		apply_status(player, want)
-	if apotheosis >= 4 and apotheosis < APOTHEOSIS_THRESHOLD:
+	if apotheosis >= 4:
 		apply_status(player, "sovereign_mark")
 	else:
 		_remove_status(player, "sovereign_mark")
@@ -3812,6 +3815,8 @@ func _consume(a: Actor, it: Item, index: int) -> void:
 			if String(d["status"]) == "false_light":
 				apotheosis += 2
 			apply_status(a, String(d["status"]))
+			if a.is_player and it.template_id == "almoners_ration":
+				_contract_event("heal_item")
 	it.quantity -= 1
 	if it.quantity <= 0:
 		a.inventory.remove_at(index)

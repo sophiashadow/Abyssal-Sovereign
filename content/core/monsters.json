@@ -331,7 +331,7 @@
     {"id": "iron_auditor", "name": "Iron Auditor", "glyph": "A", "color": "#df7186",
      "description": "High clerk of the Iron Scriptorium. Seals debtors to the flagstones before passing sentence.",
      "hp": 56, "damage": "1d10+2", "ranged_damage": "1d7+1", "ranged_range": 4, "accuracy": 4, "evasion": 0, "defense": 3, "speed": 95, "xp": 95, "perception": 10,
-     "resists": {"physical": 20, "radiant": 50, "void": -25}, "specials": ["iron_shackle", "judgment_nova"], "tags": ["human", "dominion", "boss", "chain_trivial", "chain_degradation"], "unique": true},
+     "resists": {"physical": 25, "radiant": 25, "cold": 20, "void": -15}, "specials": ["iron_shackle", "judgment_nova"], "tags": ["human", "dominion", "boss", "chain_trivial", "chain_degradation"], "unique": true},
     {"id": "binder_malakor", "name": "The Chained Binder", "glyph": "B", "color": "#c77dff",
      "description": "Blind scribe-warden of the Closed Stacks; drains resolve and traps intruders in void miasma.",
      "hp": 52, "damage": "1d8+2", "damage_type": "void", "ranged_damage": "1d8", "ranged_range": 5, "accuracy": 3, "evasion": 2, "defense": 2, "speed": 100, "xp": 95, "perception": 10,
@@ -343,7 +343,7 @@
     {"id": "decreer_octavius", "name": "Lord Decreetory Octavius", "glyph": "D", "color": "#f2c35c",
      "description": "Presides over the Chamber of Decrees; his seal drains resource and turns every Chain inward.",
      "hp": 60, "damage": "1d10+2", "ranged_damage": "1d8", "ranged_range": 5, "accuracy": 4, "evasion": 1, "defense": 3, "speed": 100, "xp": 115, "perception": 11,
-     "resists": {"radiant": 50, "physical": 15, "void": -25}, "specials": ["drain_resource", "judgment_nova", "support_ward"], "tags": ["human", "dominion", "boss", "chain_omnipotence", "chain_trivial"], "unique": true},
+     "resists": {"radiant": 30, "physical": 15, "fire": 25, "void": -15}, "specials": ["drain_resource", "judgment_nova", "support_ward"], "tags": ["human", "dominion", "boss", "chain_omnipotence", "chain_trivial"], "unique": true},
     {"id": "forge_warden_cyrus", "name": "The Seal-Forge Warden", "glyph": "C", "color": "#ff7a33",
      "description": "Iron-aproned smith of Jupiter's deepest seals; drags trespassers across blazing embers.",
      "hp": 60, "damage": "1d10+2", "damage_type": "fire", "accuracy": 4, "evasion": 0, "defense": 4, "speed": 95, "xp": 115, "perception": 10,
@@ -355,6 +355,6 @@
     {"id": "preliator_sentinel", "name": "Preliator Sentinel", "glyph": "P", "color": "#ff4d6d",
      "description": "The warden of the Sealed Stair, black iron and imperial purple. Measured, tireless, sure it is holy.",
      "hp": 64, "damage": "1d10+3", "ranged_damage": "1d8", "ranged_range": 5, "accuracy": 5, "evasion": 1, "defense": 3, "speed": 100, "xp": 150, "perception": 12,
-     "resists": {"physical": 20, "radiant": 50, "void": -25}, "specials": ["iron_shackle", "judgment_nova", "telegraph_slam"], "tags": ["guardian", "dominion", "chain_fog", "chain_omnipotence", "chain_trivial"], "unique": true}
+     "resists": {"physical": 25, "radiant": 35, "void": -20}, "specials": ["iron_shackle", "judgment_nova", "telegraph_slam"], "tags": ["guardian", "dominion", "chain_fog", "chain_omnipotence", "chain_trivial"], "unique": true}
   ]
 }

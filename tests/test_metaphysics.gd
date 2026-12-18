@@ -220,3 +220,18 @@ func test_metaphysics_save_round_trip() -> void:
 		eq(w2.contract_progress, 1, "contract_progress preserved")
 		eq(String(w2.contract_log.get("the_fast", "")), "fulfilled", "contract_log preserved")
 		eq(JSON.stringify(w2.to_dict()), json_str, "save round-trip matches identically")
+
+
+func test_fast_loopholes_and_sovereign_mark_at_threshold() -> void:
+	for item_id in ["almoners_ration", "scroll_of_reclaim_vigor", "almoners_purse"]:
+		var w := TestHelpers.ascii_world(["#####", "#@..#", "#####"], {}, "human", "fallen_knight", 35)
+		ok(w.player_sign_contract("the_fast"), "signed The Fast for %s" % item_id)
+		w.player.inventory.append(w._new_item(item_id))
+		ok(w.player_use(w.player.inventory.size() - 1), "used %s while fasting" % item_id)
+		eq(w.contract, "", "%s breaks The Fast" % item_id)
+		eq(String(w.contract_log.get("the_fast", "")), "broken", "%s logged as broken" % item_id)
+
+	var ws := TestHelpers.ascii_world(["#####", "#@..#", "#####"], {}, "human", "fallen_knight", 36)
+	ws.apotheosis = World.APOTHEOSIS_THRESHOLD
+	ws._update_allegiance()
+	ok(ws.player.has_status("sovereign_mark"), "sovereign_mark stays active at apotheosis >= 8")

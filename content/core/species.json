@@ -10,7 +10,7 @@
      "attributes": {"might": 2, "agility": 0, "will": 1}, "hp": 6, "hp_per_level": 2, "heal_mult": 0.5, "resists": {"cold": 50, "void": 25, "radiant": -25}, "traits": ["deathless"]},
     {"id": "cambion", "name": "Cambion",
      "description": "Born of a contract signed beneath the Geometry. Resists Fire (+50%) and Void (+25%), vulnerable to Cold (-25%).",
-     "attributes": {"might": 1, "agility": 1, "will": 2}, "hp": 3, "hp_per_level": 1, "resists": {"fire": 50, "void": 25, "cold": -25}, "traits": ["infernal_blood"]},
+     "attributes": {"might": 1, "agility": 0, "will": 2}, "hp": 3, "hp_per_level": 1, "resists": {"fire": 50, "void": 25, "cold": -25}, "traits": ["infernal_blood"]},
     {"id": "ashborn", "name": "Ash-Marked",
      "description": "Scoured in the Sun-House flues until fire answered back. Resists Fire (+50%), vulnerable to Cold (-25%).",
      "attributes": {"might": 2, "agility": 0, "will": 1}, "hp": 5, "hp_per_level": 2, "resists": {"fire": 50, "cold": -25}, "traits": ["cinder_born"]},
