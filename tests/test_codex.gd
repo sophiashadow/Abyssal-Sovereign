@@ -35,11 +35,21 @@ func test_codex_discovery_zero_spoilers_and_persistence() -> void:
 	eq(loaded.runs.size(), 1, "loaded run history preserved")
 	eq(String(loaded.runs[0]["hero"]), "Archivist", "loaded hero name preserved")
 
-	# Corrupt JSON falls back safely to empty Codex instead of crashing.
+	# Corrupt JSON falls back safely to empty Codex instead of crashing, and backs up .corrupt.
 	var f := FileAccess.open(TEST_PATH, FileAccess.WRITE)
 	f.store_string("{corrupt")
 	f.close()
 	var fallback := CodexIO.load_codex(TEST_PATH)
 	eq(fallback.runs.size(), 0, "corrupt codex falls back cleanly")
+	ok(FileAccess.file_exists(TEST_PATH + ".corrupt"), "corrupt codex backed up to .corrupt")
+	CodexIO.delete(TEST_PATH + ".corrupt")
 	CodexIO.delete(TEST_PATH)
 	ok(not FileAccess.file_exists(TEST_PATH), "temp test codex cleaned up")
+
+	# Reloading codex rebuilds _recorded_runs so record_run_end does not duplicate runs.
+	var c2 := Codex.new()
+	c2.record_run_end(w)
+	eq(c2.runs.size(), 1, "first record_run_end appends 1 run")
+	var c2_reloaded := Codex.from_dict(c2.to_dict())
+	c2_reloaded.record_run_end(w)
+	eq(c2_reloaded.runs.size(), 1, "reloaded codex deduplicates record_run_end")

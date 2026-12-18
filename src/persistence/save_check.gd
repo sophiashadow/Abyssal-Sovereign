@@ -15,10 +15,15 @@ const FLOOR_KEYS := ["floor_id", "depth", "w", "h", "tiles", "explored", "up", "
 
 static func problems(d: Dictionary, db: ContentDB) -> PackedStringArray:
 	var out: PackedStringArray = []
+	var st_val := int(d.get("state", -1))
+	if st_val < 0 or st_val > 2:
+		out.append("state is invalid")
 	if typeof(d.get("player")) != TYPE_DICTIONARY:
 		out.append("player record is missing or not an object")
 	else:
 		_actor(d["player"], db, "player", out)
+		if st_val == 0 and int(d["player"].get("hp", 0)) <= 0:
+			out.append("living player must have positive hp")
 	if typeof(d.get("floors")) != TYPE_DICTIONARY or d["floors"].is_empty():
 		out.append("floors are missing")
 	else:
@@ -41,11 +46,22 @@ static func problems(d: Dictionary, db: ContentDB) -> PackedStringArray:
 		out.append("floor_id is missing or unknown")
 	if typeof(d.get("atlas")) != TYPE_DICTIONARY or typeof(d.get("visited_floors")) != TYPE_ARRAY or int(d.get("max_sphere_reached", 0)) < 1:
 		out.append("atlas or visited_floors state is malformed")
+	else:
+		for afid in d["atlas"]:
+			if not db.has("floors", String(afid)) or typeof(d["atlas"][afid]) != TYPE_ARRAY:
+				out.append("atlas entry '%s' is malformed" % str(afid))
+				break
+			for apt in d["atlas"][afid]:
+				if typeof(apt) != TYPE_DICTIONARY or not db.has("floors", String(apt.get("target", ""))):
+					out.append("atlas portal target on '%s' is invalid" % str(afid))
+					break
 	if typeof(d.get("npc_standing")) != TYPE_DICTIONARY or typeof(d.get("faction_flags")) != TYPE_DICTIONARY or typeof(d.get("npcs_met")) != TYPE_ARRAY:
 		out.append("npc or faction state is malformed")
 	var ts: Variant = d.get("threads_state")
 	if typeof(ts) != TYPE_DICTIONARY or not (ts.has("pool") and ts.has("active") and ts.has("completed") and ts.has("refused") and ts.has("failed") and ts.has("pending")):
 		out.append("threads_state is malformed")
+	elif typeof(ts["pool"]) != TYPE_ARRAY or typeof(ts["active"]) != TYPE_DICTIONARY or typeof(ts["completed"]) != TYPE_ARRAY or typeof(ts["refused"]) != TYPE_ARRAY or typeof(ts["failed"]) != TYPE_ARRAY or typeof(ts["pending"]) != TYPE_ARRAY:
+		out.append("threads_state has invalid field types")
 	return out
 
 
@@ -72,6 +88,8 @@ static func _item(v: Variant, db: ContentDB, where: String, out: PackedStringArr
 		return
 	if not db.has("items", String(v["t"])):
 		out.append("%s refers to unknown item '%s'" % [where, str(v["t"])])
+	if int(v["q"]) < 1:
+		out.append("%s has non-positive quantity" % where)
 	if not (String(v["rar"]) in ["common", "uncommon", "rare", "artifact"]):
 		out.append("%s has invalid rarity '%s'" % [where, str(v["rar"])])
 	if not (String(v["buc"]) in ["blessed", "uncursed", "cursed"]):
@@ -119,6 +137,8 @@ static func _actor(v: Variant, db: ContentDB, where: String, out: PackedStringAr
 			return
 		if not db.has("statuses", String(s["id"])):
 			out.append("%s has unknown status '%s'" % [where, str(s["id"])])
+		if int(s["turns"]) < 0:
+			out.append("%s status has negative turns" % where)
 	for it in v["inv"]:
 		_item(it, db, where + " inventory item", out)
 	for slot in v["eq"]:
@@ -134,8 +154,14 @@ static func _floor(v: Variant, db: ContentDB, where: String, out: PackedStringAr
 		out.append("%s has unknown floor_id '%s'" % [where, str(v["floor_id"])])
 	if not _list(v["portals"], where + " portals", out):
 		return
-	var cells := int(v["w"]) * int(v["h"])
-	if cells <= 0 or typeof(v["tiles"]) != TYPE_STRING or typeof(v["explored"]) != TYPE_STRING:
+	for pt in v["portals"]:
+		if typeof(pt) != TYPE_DICTIONARY or not (pt.has("x") and pt.has("y") and pt.has("target")) or not db.has("floors", String(pt["target"])):
+			out.append("%s has malformed portal" % where)
+			return
+	var w_i := int(v["w"])
+	var h_i := int(v["h"])
+	var cells := w_i * h_i
+	if w_i <= 0 or h_i <= 0 or cells <= 0 or typeof(v["tiles"]) != TYPE_STRING or typeof(v["explored"]) != TYPE_STRING:
 		out.append("%s has malformed terrain" % where)
 		return
 	if Marshalls.base64_to_raw(String(v["tiles"])).size() != cells or Marshalls.base64_to_raw(String(v["explored"])).size() != cells:
@@ -154,3 +180,11 @@ static func _floor(v: Variant, db: ContentDB, where: String, out: PackedStringAr
 	for f in v["features"]:
 		if not _has_keys(f, ["kind", "sub", "x", "y", "revealed", "used"], where + " feature", out):
 			return
+		if String(f["kind"]) == "merchant" and f.has("stock"):
+			if typeof(f["stock"]) != TYPE_ARRAY:
+				out.append("%s merchant stock is not a list" % where)
+				return
+			for entry in f["stock"]:
+				if typeof(entry) != TYPE_DICTIONARY or not (entry.has("id") and entry.has("price_hp") and entry.has("sold")) or not db.has("items", String(entry["id"])) or int(entry["price_hp"]) < 0:
+					out.append("%s merchant stock entry is malformed" % where)
+					return

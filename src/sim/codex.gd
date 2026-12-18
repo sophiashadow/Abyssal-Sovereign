@@ -140,5 +140,8 @@ static func from_dict(d: Variant) -> Codex:
 	if typeof(d.get("runs")) == TYPE_ARRAY:
 		for r in d["runs"]:
 			if typeof(r) == TYPE_DICTIONARY:
-				c.runs.append(r.duplicate(true))
+				var rd: Dictionary = r.duplicate(true)
+				c.runs.append(rd)
+				var key := "%d:%d:%s:%s" % [int(rd.get("seed", 0)), int(rd.get("turns", 0)), String(rd.get("floor_id", "")), String(rd.get("hero", ""))]
+				c._recorded_runs[key] = true
 	return c
