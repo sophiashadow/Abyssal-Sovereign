@@ -14,16 +14,20 @@
 
 ### 1. Modern Roguelike UI, DCSS/WASD Controls, Universal Explainability & Occult Typography
 - **Occult-Medieval Bundled Typography (`assets/fonts/`, `UiTheme`):** Bundled SIL OFL 1.1 variable fonts — **Cinzel** (display titles, headers, narrative banners), **Alegreya** + **Alegreya Italic** (UI copy, lore, tooltips), and **JetBrains Mono** (tabular stats, keycaps, Classic Glyph mode) — with full Unicode fallbacks.
-- **DCSS-Inspired Controls, Auto-Fight & Dual Presets (`Assist`, `GameSettings`):**
+- **DCSS & WASD Controls + Live Keycap Buttons (`Assist`, `GameSettings`):**
+  - **WASD Reserved Strictly for Movement:** Neither preset binds any action to **`W` / `A` / `S` / `D`** — **WASD** (4-way), Arrows, Numpad, and Vi-keys (`h j k l y u b n`) all move out of the box, while **WASD 8-Way** (`Q/E/Z/C` diagonals) is selectable in **Settings -> Controls**.
   - Added cautious **`Tab` Auto-Fight** (`Assist.autofight_step`, Node-free/deterministic): 1 step to melee adjacent foes, shoot/throw equipped ranged weapons, or safely approach, automatically refusing below `35%` HP, under `STOP_STATUSES` (`entangled`, `bleeding`, etc.), or across hazards/revealed traps.
-  - Added **`Shift+Direction` Corridor Running** (`Assist.run_step`), **`Q` Quick-Use** healing consumable, **`D` Quick-Drop**, **`Shift+O` Atlas** (`O` stays Auto-Explore), **`?` Controls & Legend Help**, **`Ctrl+L` Log Filter**, **`a`–`p` overlay list hotkeys**, `Look` `Tab`-target cycling / `Enter`-travel, and switchable **DCSS / Vi** vs **Modern WASD** presets in **Settings -> Controls**.
+  - Added **`Shift+Direction` Corridor Running** (`Assist.run_step`), **`Q` Quick-Use** healing consumable, **`Shift+G` Quick-Drop**, **`Shift+O` Atlas** (`O` stays Auto-Explore), **`Shift+X` Search**, **`Shift+C` / `1–6` Abilities**, **`?` Controls & Legend Help**, **`Ctrl+L` Log Filter**, **`a`–`p` overlay list hotkeys**, and `Look` `Tab`-target cycling / `Enter`-travel.
   - Action and modal buttons display active keycaps directly on the button face via non-intrusive `KeycapBadge` labels.
 - **Universal "Explain Everything" Hover & Focus System (`Explain`, `TooltipLayer`):**
   - Custom viewport-clamped occult-ledger tooltip layer (`tooltip_delay_ms` configurable) explains every action, `HP`/`Resource`/`XP`/`Subjugation` bar, stat & resistance chip, gear/Mask/Contract/status pill, **Visible Threats** row, every explored dungeon tile (enemies, NPCs, items, traps, hazards+elemental combos, stairs, portals, sanctuary/wall details), Settings toggle, Character Creation choice, Inventory item/badge, and Talent.
   - Modals surface pinned explanations as you navigate via keyboard focus.
+- **Always-Visible Wait / Advance Turn & Pinned Combat Recovery:**
+  - Kept the **`Wait`** (`Space` / `.` / `5`) button permanently visible on desktop for all callings (including Mask-stance Occultists), highlighted **`Wait`** amber whenever `Pinned`, and surfaced an explicit contextual **`Wait 1 Turn (Space) — Pinned (N)` / `Fire` / `Act`** mode bar when shackled at range.
+  - Updated `World.player_move()` pinned feedback with remaining shackle duration and explicit `Space` / `.` turn-advance instructions, cancelled queued tile travel when `Pinned`, and replaced hardcoded `'e'` / `'f'` prompts in interactive feature logs, Aim hints, and tile tooltips with live bound keycaps.
 - **Desktop Sidebar & Map/HUD Hierarchy (`MinimapView`, `Main`):**
   - Docked `MinimapView` inside the desktop right sidebar (click any visited tile to travel), eliminating canvas corner collisions with top narrative banners.
-  - Added an interactive **Visible Threats** roster (hover highlights the creature's tile on the map; click inspects/aims), symmetrical 3×5 tactical grid + 3×2 Sheet Strip, and clickable log filter pills (`All | Combat | Dangers | Story`), while keeping RC2's viewport-locked mobile portrait/landscape touch layout intact.
+  - Added an interactive **Visible Threats** roster (hover highlights the creature's tile on the map; click inspects/aims), symmetrical tactical action grid + 3×2 Sheet Strip, and clickable log filter pills (`All | Combat | Dangers | Story`), while keeping RC2's viewport-locked mobile portrait/touch layout intact.
 
 ### 2. Full 16-Track Google Flow Music (Lyria 4) Liturgical Soundtrack (`685ecb5`)
 - Replaced all `16` temporary placeholder music loops (`placeholder_liturgical_temp`) with owner-generated **Google Flow Music (Lyria 4)** compositions (`approved_flow_lyria`), trimmed, loop-crossfaded (`3.0s` equal-power tail-to-head), and RMS-mastered (`-19.0 dBFS` / `-3.0 dBFS` peak ceiling) into `44.1 kHz` Ogg Vorbis stems via `tools/import_soundtrack.py`.

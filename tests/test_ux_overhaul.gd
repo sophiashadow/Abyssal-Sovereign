@@ -80,13 +80,18 @@ func test_settings_dcss_wasd_presets_and_persistence() -> void:
 	eq(gs.key_for("autofight"), KEY_TAB, "Tab bound to autofight")
 	eq(gs.key_for("atlas"), KEY_MASK_SHIFT | KEY_O, "Shift+O bound to Atlas")
 	eq(gs.action_for(KEY_V), "", "KEY_V remains unbound by default")
+	for wasd_k in [KEY_W, KEY_A, KEY_S, KEY_D]:
+		eq(gs.action_for(wasd_k), "", "WASD key %d never bound in default preset" % wasd_k)
+		ok(gs.rebind("pickup", wasd_k) != "", "WASD key %d refused for rebind in default preset" % wasd_k)
 	eq(GameSettings.key_display(KEY_TAB), "Tab", "Tab keycap formatted")
 	eq(GameSettings.key_display(KEY_MASK_SHIFT | KEY_O), "⇧O", "Shift+O keycap formatted")
 	eq(GameSettings.key_display(KEY_SLASH), "?", "Slash keycap formatted as ?")
 
 	gs.set_key_preset("wasd")
 	eq(gs.key_preset, "wasd", "switches to WASD preset")
-	ok(gs.rebind("pickup", KEY_W) != "", "WASD W refused for rebind")
+	for wasd_k in [KEY_W, KEY_A, KEY_S, KEY_D]:
+		eq(gs.action_for(wasd_k), "", "WASD key %d never bound in WASD preset" % wasd_k)
+		ok(gs.rebind("pickup", wasd_k) != "", "WASD key %d refused for rebind in WASD preset" % wasd_k)
 	ok(gs.key_for("abilities") != KEY_A, "abilities remapped off A in WASD mode")
 
 	var tmp := "user://test_ux_settings.cfg"
@@ -123,6 +128,52 @@ func test_explain_covers_actions_vitals_stats_tiles_and_settings() -> void:
 	ok(String(ht.get("body", "")).find("Thermal Shock") >= 0, "Explain.tile explains hazard combo rules")
 	for sid in ["text_size", "render_mode", "key_preset", "tooltip_delay", "dock_minimap_sidebar", "footstep_sounds"]:
 		ok(String(Explain.setting(sid).get("body", "")) != "", "Explain.setting('%s') is complete" % sid)
+
+
+func test_sanctuary_feature_prompts_follow_active_keybind() -> void:
+	var w := TestHelpers.ascii_world(["#####", "#@..#", "#####"])
+	var hearth_pos := w.player.pos + Vector2i(1, 0)
+	w.current_floor().features.append({
+		"x": hearth_pos.x,
+		"y": hearth_pos.y,
+		"kind": "sanctuary_hearth",
+		"revealed": true,
+		"used": false,
+	})
+	var gs := GameSettings.new()
+	var tip_dcss := Explain.tile(w, db(), hearth_pos, gs)
+	eq(String(tip_dcss.get("key", "")), "E", "Explain.tile shows E in DCSS preset")
+	gs.set_key_preset("wasd")
+	var tip_wasd := Explain.tile(w, db(), hearth_pos, gs)
+	eq(String(tip_wasd.get("key", "")), "N", "Explain.tile shows N in Modern WASD preset")
+
+	var msg_count := w.messages.size()
+	ok(w.player_move(Vector2i(1, 0)), "player steps onto sanctuary hearth")
+	var found_hearth_log := false
+	for i in range(msg_count, w.messages.size()):
+		var txt := String(w.messages[i]["t"])
+		if txt.find("Sanctuary Hearth") >= 0:
+			found_hearth_log = true
+			ok(txt.find("(use or tap to interact)") >= 0, "hearth log uses keybind-agnostic wording")
+			ok(txt.find("press 'e'") < 0, "hearth log does not hardcode 'e'")
+	ok(found_hearth_log, "hearth description logged on step")
+	gs.set_key_preset("dcss")
+	var tip_standing := Explain.tile(w, db(), hearth_pos, gs)
+	eq(String(tip_standing.get("key", "")), "E", "standing on hearth surfaces interact key in player tooltip")
+
+
+func test_pinned_advance_turn_flow() -> void:
+	var w := TestHelpers.ascii_world(["#####", "#@..#", "#####"])
+	w.apply_status(w.player, "pinned")
+	ok(w.player.has_status("pinned") and w.player.status_turns("pinned") > 0, "pinned status reports positive remaining turns")
+	ok(not w.player_move(Vector2i(1, 0)), "walking stays blocked while pinned")
+	var blocked_msg := String(w.messages[-1]["t"])
+	ok(blocked_msg.find("Space") >= 0 and blocked_msg.find("advance a turn") >= 0, "pinned message explicitly explains how to advance a turn")
+	var safety := 0
+	while w.player.has_status("pinned") and safety < 10:
+		ok(w.player_wait(), "player_wait advances turn while pinned")
+		safety += 1
+	ok(not w.player.has_status("pinned"), "waiting/advancing turns clears pinned shackle cleanly")
 
 
 func test_bundled_occult_fonts_load_and_clear_cleanly() -> void:

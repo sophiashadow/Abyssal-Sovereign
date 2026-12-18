@@ -235,7 +235,7 @@ static func action(id: String, settings: GameSettings, world: World = null) -> D
 		"Stats":
 			return make("Expand Character Sheet", "Toggle the detailed character ledger (attributes, weapon stats, Mask/Contract status, and active talents).", "", "0 turns", Palette.GOLD)
 		"Wait":
-			return make("Wait 1 Turn", "Hold position for 1 turn so enemies advance or cooldowns and regeneration tick.", ". / 5 / Space", "1 turn", Palette.TEXT_DIM)
+			return make("Wait / Advance Turn", "Hold position and advance 1 turn so enemies step closer, shackles or debuffs tick down, and cooldowns or regeneration advance.", "Space / . / 5", "1 turn", Palette.TEXT_DIM)
 		"Minimap":
 			return make("Tactical Minimap", "Shows explored rooms (slate), stairs (gold), branches (sage), visible foes (crimson), and unused sites. Click any explored floor tile to travel there.", "", "Toggleable in Settings -> Display", Palette.GOLD)
 		"logfilter":
@@ -414,24 +414,32 @@ static func stat(kind: String, world: World) -> Dictionary:
 	return {}
 
 
-static func tile(w: World, db: ContentDB, p: Vector2i) -> Dictionary:
+static func tile(w: World, db: ContentDB, p: Vector2i, settings: GameSettings = null) -> Dictionary:
 	if w == null or db == null:
 		return {}
 	var m := w.current_floor()
 	if m == null or not m.in_bounds(p):
 		return {}
 	if not m.is_explored(p):
-		return make("Unexplored Abyss", "Darkness beyond what you have mapped. Move or Auto-Explore [O] to reveal it.", "", "", Palette.TEXT_DIM)
+		var exp_k := _k(settings, "explore") if settings != null else "O"
+		return make("Unexplored Abyss", "Darkness beyond what you have mapped. Move or Auto-Explore [%s] to reveal it." % exp_k, exp_k if settings != null else "", "", Palette.TEXT_DIM)
 	var vis := m.is_visible(p)
 	if vis:
 		var a := m.actor_at(p)
 		if a != null:
 			if a.is_player:
+				var feat_here := m.revealed_feature_at(p)
+				var pmeta := "Click self tile to pick up, use feature, wait a turn, or take stairs."
+				var pkey := ""
+				if not feat_here.is_empty() and Ecology.is_interactive(feat_here) and not bool(feat_here.get("used", false)):
+					var uk := _k(settings, "interact") if settings != null else "Use"
+					pmeta = "Standing on %s — press Use (%s) or click self." % [Ecology.label(feat_here), uk]
+					pkey = uk
 				return make(
 					"%s (You)" % a.name,
 					"%s %s, Lv %d · %d/%d HP." % [db.get_def("species", a.species_id)["name"], db.get_def("classes", a.class_id)["name"], a.level, a.hp, a.stat("max_hp")],
-					"",
-					"Click self tile to pick up, use feature, or take stairs.",
+					pkey,
+					pmeta,
 					Palette.IVORY
 				)
 			var md := db.get_def("monsters", a.template_id) if db.has("monsters", a.template_id) else {}
@@ -461,15 +469,24 @@ static func tile(w: World, db: ContentDB, p: Vector2i) -> Dictionary:
 				return make(
 					String(ndef["name"]),
 					"%s · Standing %+d · Service: %s." % [String(fdef["name"]), w.npc_standing_of(nid), String(ndef["service"]).replace("_", " ")],
-					"",
-					"Walk beside or tap to speak and trade.",
+					_k(settings, "interact") if settings != null else "",
+					"Walk beside, tap, or press Use (%s) to speak and trade." % _k(settings, "interact") if settings != null else "Walk beside or tap to speak and trade.",
 					Palette.GOOD
 				)
-		var fmeta := "Used" if bool(feat.get("used", false)) else ("Armed trap — stand beside it and Search to disarm (+5 XP)." if fkind == "trap" else "Walk beside or stand here and press Use.")
+		var used := bool(feat.get("used", false))
+		var feat_key := ""
+		var fmeta := "Used"
+		if not used:
+			if fkind == "trap":
+				feat_key = _k(settings, "search") if settings != null else ""
+				fmeta = "Armed trap — stand beside it and press Search (%s) to disarm (+5 XP)." % feat_key if feat_key != "" else "Armed trap — stand beside it and Search to disarm (+5 XP)."
+			else:
+				feat_key = _k(settings, "interact") if settings != null else ""
+				fmeta = "Walk beside or stand here and press Use (%s) or tap." % feat_key if feat_key != "" else "Walk beside or stand here and press Use."
 		return make(
 			Ecology.label(feat),
 			Ecology.description(feat),
-			"",
+			feat_key,
 			fmeta,
 			Color(Ecology.color(feat))
 		)
@@ -478,7 +495,9 @@ static func tile(w: World, db: ContentDB, p: Vector2i) -> Dictionary:
 		var it: Item = items[0]
 		var extra := " (+%d more)" % (items.size() - 1) if items.size() > 1 else ""
 		var body := String(it.def(db).get("description", "")) if w.is_item_identified(it) else "Unidentified item. Pick it up and equip, use, or read a scroll of witness."
-		return make(w.item_name(it).capitalize() + extra, body, "", "Stand here and press Get to pick up.", Palette.FALSE_SUN)
+		var get_key := _k(settings, "pickup") if settings != null else ""
+		var get_meta := "Stand here and press Get (%s) to pick up." % get_key if get_key != "" else "Stand here and press Get to pick up."
+		return make(w.item_name(it).capitalize() + extra, body, get_key, get_meta, Palette.FALSE_SUN)
 	var pt := m.portal_at(p)
 	if not pt.is_empty():
 		return make(
@@ -570,7 +589,7 @@ static func setting(id: String) -> Dictionary:
 		"vol_combat": return make("Combat SFX Volume", "Melee strikes, ranged shots, spells, and status cues.")
 		"vol_interface": return make("Interface SFX Volume", "Menu confirmations and UI feedback.")
 		"vol_narrative": return make("Narrative SFX Volume", "Relics, contracts, discoveries, and Sphere transitions.")
-		"key_preset": return make("Control Preset", "DCSS / Vi uses Arrows, Numpad, or hjklyubn (keeping classic roguelike keys). Modern WASD maps W/A/S/D + Q/E/Z/C movement.")
+		"key_preset": return make("Control Preset", "WASD, Arrows, Numpad, and Vi-keys (hjklyubn) all move out of the box with zero actions bound to W/A/S/D. Switch to WASD 8-Way to add Q/E/Z/C diagonal movement.")
 		"travel_speed": return make("Auto-Travel Speed", "Steps per second during Auto-Explore, Shift+Run, and tap-to-travel.")
 		"touch_controls": return make("On-Screen Touch Dock", "Shows the 3×3 directional pad and touch action grid on screen.")
 		"left_handed": return make("Left-Handed Layout", "Swaps the sidebar / D-pad side for comfortable left-handed play.")

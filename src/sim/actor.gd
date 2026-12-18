@@ -98,6 +98,13 @@ func has_status(sid: String) -> bool:
 	return false
 
 
+func status_turns(sid: String) -> int:
+	for s in statuses:
+		if String(s["id"]) == sid:
+			return int(s["turns"])
+	return 0
+
+
 func equipped(slot: String) -> Item:
 	return equipment.get(slot) as Item
 

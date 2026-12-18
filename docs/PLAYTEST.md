@@ -30,27 +30,27 @@ Full install, uninstall, OS save locations, and upgrade notes live in `docs/INST
 ## 2. Core Controls
 
 ### Desktop (Keyboard + Mouse — Live Keycaps & Universal Hover Help)
-- **Control Presets & Keycaps:** Choose **DCSS / Vi** (default) or **Modern WASD** (`WASD` + `Q E Z C` diagonals) under **Settings -> Controls -> Key preset**, and rebind individual actions in **Settings -> Shortcuts**. Movement, wait, stairs, talent hotkeys `1–6`, overlay list hotkeys `a–p`, and `Esc` are fixed. Action buttons display their active keycaps directly on the button face.
+- **Control Presets & Keycaps:** **WASD** (4-way), Arrows, Numpad, and Vi-keys (`h/j/k/l/y/u/b/n`) all move out of the box with **zero actions bound to `W/A/S/D`**. Choose **DCSS / Vi + WASD** (default) or **WASD 8-Way** (`WASD` + `Q E Z C` diagonals) under **Settings -> Controls -> Key preset**, and rebind other actions in **Settings -> Shortcuts**. Movement, wait, stairs, talent hotkeys `1–6`, overlay list hotkeys `a–p`, and `Esc` are fixed. Action buttons display their active keycaps directly on the button face.
 - **Universal Hover & Focus Explainability:** Hover over *anything* in-game — tactical buttons, `HP`/`Resource`/`XP`/`Subjugation` bars, stat & resistance chips, equipped weapons/Mask/Contract/status pills, **Visible Threats** rows, any explored map tile, Creation choices, Settings, Items, or Talents — to read an occult-ledger tooltip with keybind pill and tactical effects. Navigating inside modals via keyboard updates a pinned bottom explanation bar.
 - **Docked Minimap & Visible Threats Roster:** Desktop docks the tactical minimap in the right sidebar (click any visited tile to travel) alongside a live **Visible Threats** list (hover a foe to highlight its tile on the map; click to inspect/aim).
 
-| Action | Default Keys (**DCSS / Vi**) | **Modern WASD** Override | Notes |
+| Action | Default (**DCSS / Vi + WASD**) | **WASD 8-Way** Override | Notes |
 |---|---|---|---|
-| Move / Bump-Attack (8 directions) | Arrows, `h/j/k/l/y/u/b/n`, or Numpad `1–4, 6–9` | `WASD` + `Q/E/Z/C` (plus Arrows/Numpad) | Orthogonal & diagonal |
+| Move / Bump-Attack | Arrows, Numpad `1–4,6–9`, `WASD` (4-way), or Vi (`hjklyubn`) | `WASD` + `Q/E/Z/C` (plus Arrows/Numpad) | `W/A/S/D` never bound to non-movement actions |
 | Corridor Run (8 directions) | `Shift + Direction` | `Shift + Direction` | Runs cleanly down halls; stops at branches, doors, stairs, loot, traps/hazards, or threats |
-| Wait 1 Turn | `.`, `Space`, or Numpad `5` | `.`, `Space`, or Numpad `5` | Passes one turn |
+| Wait / Advance Turn | `Space`, `.`, or Numpad `5` | `Space`, `.`, or Numpad `5` | Passes one turn (essential when shackled / `Pinned`) |
 | Auto-Fight (`Fight`) | `Tab` | `Tab` | Cautious 1-step tactical attack/shot/approach; stops below `35%` HP, while impaired, or before hazards/traps |
 | Auto-Explore (`Auto`) | `O` | `O` | Explores unexplored tiles cleanly; stops on foe, loot, stairs, or threat |
 | Pick Up Item (`Get`) | `G` (or `,`) | `G` (or `,`) | Picks up floor item; button highlights when standing on loot |
 | Inventory (`Bag`) | `I` | `I` | Equip, use, drop, compare (`[▲]`/`[▼]`), identify (`[?]`), relic work |
 | Quick-Use Healing (`Heal`) | `Q` | `H` | Uses your highest-priority healing consumable in one keypress |
-| Quick-Drop (`Drop`) | `D` | `Y` | Opens quick item drop list (`a`–`p` hotkeys) |
+| Quick-Drop (`Drop`) | `Shift+G` | `Y` | Opens quick item drop list (`a`–`p` hotkeys) |
 | Rest (`Rest`) | `R` (or `Shift+5`) | `R` (or `Shift+5`) | Rests safely until healed or interrupted by danger |
 | Look / Examine (`Look`) | `X` | `X` | Move cursor or hover/click any tile; `Tab` cycles visible targets, `Enter` travels |
 | Character & Talents (`Build`) | `C` | `U` | Spend trait/talent points (`[▲]` when points available) |
-| Active Abilities (`Act`) | `A` (or `1–6`) | `B` (or `1–6`) | Cast learned active abilities |
-| Fire Ranged / Throw (`Fire`) | `F` | `F` | Enter Aim Mode (`Tab`/click target, `Enter` confirm, `Esc` cancel) |
-| Search Nearby (`Srch`) | `S` | `J` | Searches adjacent tiles for hidden traps/caches |
+| Active Abilities (`Act`) | `Shift+C` (or `1–6`) | `B` (or `1–6`) | Cast learned active abilities |
+| Fire Ranged / Throw (`Fire`) | `F` | `F` | Enter Aim Mode (`Tab`/click target, `Enter`/`Fire` confirm, `Esc` cancel) |
+| Search Nearby (`Srch`) | `Shift+X` | `J` | Searches adjacent tiles for hidden traps/caches |
 | Use / Interact (`Use`) | `E` | `N` | Open vaults/gates, read caches, speak with NPCs, trade, witness shrines |
 | Descend / Ascend (`Stairs`) | `>` / `<` or `Stairs` button | `>` / `<` or `Stairs` button | Traverse stairs/branch portals when standing on them |
 | Masks (Mask-stance callings) | `M` | `M` | Switch active Mask stance; highlights when False Light risk is high |
@@ -68,14 +68,16 @@ Full install, uninstall, OS save locations, and upgrade notes live in `docs/INST
 
 ---
 
-## 3. New-Player Tactical Guide
+## 3. New-Player Tactical Guide & Procedural Generation
 
-1. **Read Combat Pacing:** Enemies act on deterministic turns. If two foes flank a hallway, retreat to a one-tile chokepoint (`h/j/k/l` or D-pad) before fighting.
-2. **Respect Lantern & False Light (`LUZ`):** Your Lantern illuminates the dark and wards off threats, but False Light builds metaphysical risk across deeper Spheres (and enables stronger Mask stances). Watch status badges and inspect unfamiliar enemies with `Look` (`x`).
-3. **Inspect Unknown Loot (`[?]`):** Items marked `[?]` in `Bag` have unverified effects until identified (Scroll of Identify, `i`), and `[▲]` / `[▼]` indicators compare equipment stats directly against what you wear. Watch for `[☠]` cursed tags.
-4. **Use Relics Early, Transmute Intentionally:** Relics provide active Work charges (`Bag` -> Work) every floor/rest cycle — do not hoard charges when facing Sphere Guardians (especially **The Vault Enumerator** on Depth 2). Transmutation consumes a relic permanently for a durable boon and prompts confirmation when *Confirm destructive choices* is enabled.
-5. **Witness Contracts & Threads (`p`, `t`):** Speaking with NPCs (`Use` / `e`) lets you accept quests, buy supplies, or pledge aid repeatedly inside one dialogue modal. Contracts carry explicit obligations and consequences — read both Terms and Breaking Penalty before signing.
-6. **Check `Build` & `Rest` Highlights:** `Rest` tints green when safe & wounded; `Build` and `Stairs` highlight amber when talent points await or you stand over stairs.
+1. **Deterministic Seeded Procedural Generation:** Yes — Abyssal Sovereign is 100% seed-driven procedural generation. Each run seed generates `21` active floors per descent (`7` main Sphere floors + `14` randomly selected branch floors out of `28`), `10` room archetypes, traps/hazards/interactive sites, procedural item affixes (`46` affixes), per-run shuffled unknown consumable/scroll disguises, and `8` active narrative threads from `24`. Playing the same seed replays the exact dungeon layout.
+2. **Wait / Advance Turn (`Space`, `.`, `Numpad 5`, `Wait` button, or click yourself):** When a foe **shackles (`Pinned`)** you from range or you want an enemy to step into melee range, press **`Space`** / **`.`** (or click the **Wait** button / **Wait 1 Turn — Pinned** bar) to advance a turn cleanly while firing, using active talents, or letting the shackle expire.
+3. **Read Combat Pacing:** Enemies act on deterministic turns. If two foes flank a hallway, retreat to a one-tile chokepoint (`h/j/k/l`, `WASD`, or D-pad) before fighting.
+4. **Respect Lantern & False Light (`LUZ`):** Your Lantern illuminates the dark and wards off threats, but False Light builds metaphysical risk across deeper Spheres (and enables stronger Mask stances). Watch status badges and inspect unfamiliar enemies with `Look` (`x`).
+5. **Inspect Unknown Loot (`[?]`):** Items marked `[?]` in `Bag` have unverified effects until identified (Scroll of Identify, `i`), and `[▲]` / `[▼]` indicators compare equipment stats directly against what you wear. Watch for `[☠]` cursed tags.
+6. **Use Relics Early, Transmute Intentionally:** Relics provide active Work charges (`Bag` -> Work) every floor/rest cycle — do not hoard charges when facing Sphere Guardians (especially **The Vault Enumerator** on Depth 2). Transmutation consumes a relic permanently for a durable boon and prompts confirmation when *Confirm destructive choices* is enabled.
+7. **Witness Contracts & Threads (`P`, `T`):** Speaking with NPCs (`Use` / `E` in DCSS, `N` in WASD) lets you accept quests, buy supplies, or pledge aid repeatedly inside one dialogue modal. Contracts carry explicit obligations and consequences — read both Terms and Breaking Penalty before signing.
+8. **Check `Build`, `Rest`, & `Wait` Highlights:** `Rest` tints green when safe & wounded; `Build`, `Stairs`, and `Wait` (when `Pinned`) highlight amber when ready for action.
 
 ---
 

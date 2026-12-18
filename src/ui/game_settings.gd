@@ -89,13 +89,13 @@ const SHORTCUT_DEFAULTS := {
 	"pickup": ["Get", KEY_G],
 	"inventory": ["Bag", KEY_I],
 	"quickuse": ["Quick-use", KEY_Q],
-	"drop": ["Drop", KEY_D],
+	"drop": ["Drop", KEY_MASK_SHIFT | KEY_G],
 	"rest": ["Rest", KEY_R],
 	"look": ["Look", KEY_X],
 	"build": ["Build", KEY_C],
-	"abilities": ["Abilities", KEY_A],
+	"abilities": ["Abilities", KEY_MASK_SHIFT | KEY_C],
 	"fire": ["Fire", KEY_F],
-	"search": ["Search", KEY_S],
+	"search": ["Search", KEY_MASK_SHIFT | KEY_X],
 	"interact": ["Use feature", KEY_E],
 	"masks": ["Masks", KEY_M],
 	"atlas": ["Atlas", KEY_MASK_SHIFT | KEY_O],
@@ -116,7 +116,8 @@ const WASD_OVERRIDES := {
 }
 ## Keys that movement already owns; never offered for rebinding.
 const RESERVED_KEYS: Array[int] = [KEY_ESCAPE, KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_PERIOD, KEY_COMMA,
-		KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_H, KEY_J, KEY_K, KEY_L, KEY_Y, KEY_U, KEY_B, KEY_N,
+		KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_W, KEY_A, KEY_S, KEY_D,
+		KEY_H, KEY_J, KEY_K, KEY_L, KEY_Y, KEY_U, KEY_B, KEY_N,
 		KEY_KP_1, KEY_KP_2, KEY_KP_3, KEY_KP_4, KEY_KP_5, KEY_KP_6, KEY_KP_7, KEY_KP_8, KEY_KP_9, KEY_KP_PERIOD,
 		KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6]
 const WASD_RESERVED_KEYS: Array[int] = [KEY_ESCAPE, KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_PERIOD, KEY_COMMA,

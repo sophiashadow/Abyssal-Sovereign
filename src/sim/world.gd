@@ -647,7 +647,8 @@ func player_move(dir: Vector2i) -> bool:
 		_attack(player, other)
 		return _finish_player_action(COST_ATTACK)
 	if player.has_status("pinned"):
-		log_msg("You are shackled in place and cannot walk! (Attack adjacent foes or blink free.)", "danger")
+		var rem := player.status_turns("pinned")
+		log_msg("You are shackled in place (%d %s left) — press Space or '.' to advance a turn, strike an adjacent foe, shoot, or blink free." % [rem, "turn" if rem == 1 else "turns"], "danger")
 		return false
 	if m.get_tile(target) == Tiles.DOOR_SEALED:
 		log_msg("The Unwritten Door will not open while its warden stands.", "info")
@@ -3807,7 +3808,7 @@ func _describe_floor_here() -> void:
 	var t := m.get_tile(player.pos)
 	var feat := m.revealed_feature_at(player.pos)
 	if not feat.is_empty() and Ecology.is_interactive(feat):
-		log_msg("Here stands: %s (press 'e' or tap to use)." % Ecology.label(feat), "lore")
+		log_msg("Here stands: %s (use or tap to interact)." % Ecology.label(feat), "lore")
 	var its := m.items_at(player.pos)
 	if its.size() == 1:
 		log_msg("You see here: %s." % item_name(its[0]))

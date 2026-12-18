@@ -981,11 +981,10 @@ func _make_action_grid(cols: int, btn_h: float, sep: int, include_menu: bool = t
 			["Stairs", _act_stairs, "Stairs", ">"],
 			["Srch", _act_search, "search", ""],
 			["Look", _toggle_look, "look", ""],
+			["Wait", func() -> void: _act_dir(Vector2i.ZERO), "Wait", "Spc"],
 		]
 		if world.player.has_trait("mask_stances"):
 			action_specs.insert(6, ["Mask", _show_masks, "masks", ""])
-		else:
-			action_specs.append(["Wait", func() -> void: _act_dir(Vector2i.ZERO), "Wait", "."])
 	else:
 		action_specs = [
 			["Get", _act_pickup, "pickup", ""], ["Bag", _show_inventory, "inventory", ""],
@@ -1557,8 +1556,13 @@ func _refresh() -> void:
 		_log_seen = world.log_serial
 		var lines: PackedStringArray = []
 		for msg in Assist.filter_log(world.messages, settings.log_kinds(), 60):
-			lines.append("[color=#%s]%s[/color]" % [Palette.log_color(String(msg["k"])).to_html(false), _escape(String(msg["t"]))])
+			lines.append("[color=#%s]%s[/color]" % [Palette.log_color(String(msg["k"])).to_html(false), _escape(_format_log_text(String(msg["t"])))])
 		log_view.text = "\n".join(lines)
+
+
+func _format_log_text(t: String) -> String:
+	var prompt := "(tap to use)" if settings.touch_controls else "(press %s or tap to use)" % _key_name("interact")
+	return t.replace("(use or tap to interact)", prompt).replace("(press 'e' or tap to use)", prompt)
 
 
 ## One-time onboarding hint, posted to the log. Advice only: it needs no input,
@@ -1767,7 +1771,7 @@ func _update_threats(p: Actor) -> void:
 				_update_aim_visual()
 			else:
 				_on_tile_inspected(fpos))
-		_bind_explain(row_btn, func() -> Dictionary: return Explain.tile(world, db, fpos))
+		_bind_explain(row_btn, func() -> Dictionary: return Explain.tile(world, db, fpos, settings))
 		_threats_box.add_child(row_btn)
 
 
@@ -1876,6 +1880,7 @@ func _update_action_highlights() -> void:
 	_set_btn_accent("Build", has_pts, Palette.FALSE_SUN)
 	_set_btn_accent("Rest", safe_wounded, Palette.GOOD)
 	_set_btn_accent("Mask", high_risk, Palette.LUX)
+	_set_btn_accent("Wait", p.has_status("pinned"), Palette.FALSE_SUN)
 
 
 func _sync_mode_bar() -> void:
@@ -1918,6 +1923,25 @@ func _sync_mode_bar() -> void:
 		bs.add_theme_color_override("font_color", Palette.ALERT)
 		bs.focus_mode = Control.FOCUS_NONE
 		_mode_bar.add_child(bs)
+	elif world != null and world.state == World.State.PLAYING and world.player.has_status("pinned"):
+		_mode_bar.visible = true
+		var rem := world.player.status_turns("pinned")
+		var bw := _btn("Wait 1 Turn (Space) — Pinned (%d)" % rem, func() -> void: _act_dir(Vector2i.ZERO))
+		bw.custom_minimum_size.y = bh
+		bw.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		bw.add_theme_color_override("font_color", Palette.FALSE_SUN)
+		bw.focus_mode = Control.FOCUS_NONE
+		_bind_explain(bw, Explain.action("Wait", settings, world))
+		var bf := _btn("Fire (%s)" % _key_name("fire"), _act_fire)
+		bf.custom_minimum_size.y = bh
+		bf.focus_mode = Control.FOCUS_NONE
+		_bind_explain(bf, Explain.action("fire", settings, world))
+		var ba := _btn("Act (%s)" % _key_name("abilities"), _show_abilities)
+		ba.custom_minimum_size.y = bh
+		ba.focus_mode = Control.FOCUS_NONE
+		_bind_explain(ba, Explain.action("abilities", settings, world))
+		for b in [bw, bf, ba]:
+			_mode_bar.add_child(b)
 	else:
 		_mode_bar.visible = false
 
@@ -2220,7 +2244,7 @@ func _update_aim_visual() -> void:
 	map.aim_path = tr["path"]
 	map.queue_redraw()
 	var foe := world.current_floor().actor_at(t)
-	var hint := "Tap tile or Enter/f to confirm; Tab cycles foes; Esc cancels."
+	var hint := "Tap tile or Enter/%s to confirm; Tab cycles foes; Esc cancels." % _key_name("fire")
 	if foe != null and not foe.is_player:
 		var dist := Grid.chebyshev(world.player.pos, t)
 		var pct := Combat.ranged_hit_chance(world.player, foe, dist, int(aim_mode.get("acc", 0)), String(aim_mode.get("dtype", "physical")))
@@ -2373,7 +2397,7 @@ func _on_tile_hovered(p: Vector2i) -> void:
 	_hover_active = true
 	if tooltip != null:
 		if rich:
-			tooltip.show_immediate(Explain.tile(world, db, p), get_viewport().get_mouse_position())
+			tooltip.show_immediate(Explain.tile(world, db, p, settings), get_viewport().get_mouse_position())
 		else:
 			tooltip.hide_now()
 
@@ -2418,6 +2442,10 @@ func _on_tile_tapped(p: Vector2i) -> void:
 			return
 		world.player_move(p - me)
 		_after_action()
+		return
+	if world.player.has_status("pinned"):
+		world.player_move(Grid.sign_vec(p - me))
+		_refresh()
 		return
 	var path := Pathing.path_to(world.current_floor(), me, p, true)
 	if path.is_empty():
@@ -2470,6 +2498,10 @@ func _process(delta: float) -> void:
 			map.marker = next
 			map.queue_redraw()
 			break
+		if world.player.has_status("pinned"):
+			travel.clear()
+			_sync_mode_bar()
+			break
 		world.player_move(next - me)
 		var spotted: Actor = null
 		for a in world.visible_hostiles():
@@ -2489,10 +2521,10 @@ func _process(delta: float) -> void:
 
 
 const KEY_DIRS := {
-	KEY_UP: Vector2i(0, -1), KEY_KP_8: Vector2i(0, -1), KEY_K: Vector2i(0, -1),
-	KEY_DOWN: Vector2i(0, 1), KEY_KP_2: Vector2i(0, 1), KEY_J: Vector2i(0, 1),
-	KEY_LEFT: Vector2i(-1, 0), KEY_KP_4: Vector2i(-1, 0), KEY_H: Vector2i(-1, 0),
-	KEY_RIGHT: Vector2i(1, 0), KEY_KP_6: Vector2i(1, 0), KEY_L: Vector2i(1, 0),
+	KEY_UP: Vector2i(0, -1), KEY_KP_8: Vector2i(0, -1), KEY_K: Vector2i(0, -1), KEY_W: Vector2i(0, -1),
+	KEY_DOWN: Vector2i(0, 1), KEY_KP_2: Vector2i(0, 1), KEY_J: Vector2i(0, 1), KEY_S: Vector2i(0, 1),
+	KEY_LEFT: Vector2i(-1, 0), KEY_KP_4: Vector2i(-1, 0), KEY_H: Vector2i(-1, 0), KEY_A: Vector2i(-1, 0),
+	KEY_RIGHT: Vector2i(1, 0), KEY_KP_6: Vector2i(1, 0), KEY_L: Vector2i(1, 0), KEY_D: Vector2i(1, 0),
 	KEY_KP_7: Vector2i(-1, -1), KEY_Y: Vector2i(-1, -1),
 	KEY_KP_9: Vector2i(1, -1), KEY_U: Vector2i(1, -1),
 	KEY_KP_1: Vector2i(-1, 1), KEY_B: Vector2i(-1, 1),
@@ -2598,7 +2630,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			vp.set_input_as_handled()
 		if k.keycode == KEY_TAB:
 			_cycle_aim()
-		elif k.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_F]:
+		elif k.keycode in [KEY_ENTER, KEY_KP_ENTER] or _matched_shortcut(k) == "fire":
 			_confirm_aim()
 		elif kdirs.has(k.keycode):
 			var fm := world.current_floor()
@@ -3569,11 +3601,11 @@ func _show_help() -> void:
 	if world == null or world.state != World.State.PLAYING:
 		return
 	var col := _open_overlay("Controls, Legend & Formulas", Palette.FALSE_SUN)
-	var preset_name := "Modern WASD (WASD + QEZC)" if settings.key_preset == "wasd" else "DCSS / Vi (Arrows, Numpad, hjklyubn)"
+	var preset_name := "WASD 8-Way (WASD + QEZC)" if settings.key_preset == "wasd" else "DCSS / Vi + WASD (Arrows, Numpad, WASD, hjklyubn)"
 	col.add_child(UiTheme.make_section_header("Movement & Tactics", Palette.GOLD, _fs(0.98)))
 	var mv_lbl := _label("Control preset: %s\nMove / Bump Attack: Arrows, Numpad, or %s\nRun straight: Shift + Direction   Wait 1 turn: . / 5 / Space\nCautious Auto-Fight: %s (melee, ranged, or safe approach)\nAuto-Explore: %s   Rest until healed: %s / ⇧5\nStairs / Gate: > / < / Enter   Look: %s (Tab cycles, Enter travels)\nQuick-Use consumable: %s   Quick-Drop: %s   Talents: 1–6   Menus: a–p" % [
 		preset_name,
-		"WASD + QEZC" if settings.key_preset == "wasd" else "hjklyubn",
+		"WASD + QEZC" if settings.key_preset == "wasd" else "WASD (4-way) / hjklyubn",
 		_key_name("autofight"),
 		_key_name("explore"),
 		_key_name("rest"),
@@ -3770,7 +3802,7 @@ func _show_settings(back: Callable) -> void:
 
 	if _settings_tab in ["all", "play"]:
 		col.add_child(UiTheme.make_section_header("Controls & Gameplay", Palette.GOLD, _fs(0.95)))
-		var preset_lbl := "DCSS / Vi" if settings.key_preset == "dcss" else "Modern WASD"
+		var preset_lbl := "DCSS / Vi + WASD" if settings.key_preset == "dcss" else "WASD 8-Way"
 		col.add_child(tip.call(_btn("Control preset: %s" % preset_lbl, func() -> void:
 			settings.set_key_preset("wasd" if settings.key_preset == "dcss" else "dcss")
 			rebuild.call()), "key_preset"))
@@ -3841,11 +3873,12 @@ func _show_controls(back: Callable) -> void:
 			_capture_action = ""
 			_controls_note = ""
 			_show_settings(back))
-	var preset_lbl := "DCSS / Vi" if settings.key_preset == "dcss" else "Modern WASD"
+	var preset_lbl := "DCSS / Vi + WASD" if settings.key_preset == "dcss" else "WASD 8-Way"
 	var pbtn := _btn("Control preset: %s" % preset_lbl, func() -> void:
 		settings.set_key_preset("wasd" if settings.key_preset == "dcss" else "dcss")
 		settings.save_to_disk()
-		_controls_note = "Preset switched to %s." % ("Modern WASD" if settings.key_preset == "wasd" else "DCSS / Vi")
+		_log_seen = -1
+		_controls_note = "Preset switched to %s." % ("WASD 8-Way (QEZC)" if settings.key_preset == "wasd" else "DCSS / Vi + WASD")
 		_show_controls(back))
 	_bind_explain(pbtn, Explain.setting("key_preset"))
 	col.add_child(pbtn)
@@ -3866,6 +3899,7 @@ func _show_controls(back: Callable) -> void:
 	col.add_child(_btn("Reset to defaults", func() -> void:
 		settings.reset_shortcuts()
 		settings.save_to_disk()
+		_log_seen = -1
 		_controls_note = "Shortcuts reset."
 		_show_controls(back)))
 	var done := _btn("Back", func() -> void:
@@ -3887,6 +3921,7 @@ func _finish_capture(keycode: int) -> void:
 		_controls_note = why if why != "" else "%s is now %s." % [String(GameSettings.SHORTCUT_DEFAULTS[action][0]), GameSettings.key_display(keycode)]
 		if why == "":
 			settings.save_to_disk()
+			_log_seen = -1
 	_show_controls(_build_game_screen if screen == Screen.GAME else _show_title)
 
 
