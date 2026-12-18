@@ -10,7 +10,7 @@ extends RefCounted
 ## policy that learned the signature tree won far more often as Ophite Binder
 ## and Rite Cantor than generic play did (docs/M7 findings); no human claim.
 
-const ORDER: Array[String] = ["calling", "elite", "unknown_item", "rest", "explore"]
+const ORDER: Array[String] = ["calling", "miss", "brace", "elite", "unknown_item", "rest", "explore"]
 
 
 ## Talent id to learn first in the calling's signature tree: the lowest tier,
@@ -60,6 +60,13 @@ static func _text_if_due(w: World, hid: String) -> String:
 		"calling":
 			if w.player.talent_points > 0 and calm and _no_talents(w.player):
 				return calling_text(w.db, w.player.class_id)
+		"miss":
+			if w.player_missed_once:
+				return "That miss was odds, not a malfunction: hit chance is 70 + 5 x (Accuracy - Evasion)%, clamped 5-95% (ranged also loses 5% per tile beyond 3). Miss log lines now show the chance that was rolled. Raise Accuracy (gear, talents), wear down their Evasion, sidestep out of their reach, or strike an unaware foe - those always hit. Inspect any foe (hover or Look) to see your hit % against it."
+		"brace":
+			var armor := w.player.equipped("armor")
+			if armor != null and int(armor.def(w.db).get("defense", 0)) > 0:
+				return "Armor protects passively every turn - there is no separate shield slot. To actively block, gain Braced (+3 Defense, +1 Evasion, +15% physical resist, 5 turns): Fallen Knights learn Shield Brace, Preliator Wardens learn Iron Posture, and other talents/items can brace you too. The Braced pill in the status strip shows turns left. See Controls (?) for Blocking."
 		"elite":
 			for a in w.visible_hostiles():
 				if a.is_elite:

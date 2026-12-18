@@ -500,6 +500,10 @@ func _show_title() -> void:
 	sub.add_theme_font_override("font", UiTheme.font_body_italic())
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	inner.add_child(sub)
+	if OS.has_feature("web"):
+		var snd := _label("Sound is switched on by your browser after your first click or keypress.", Palette.TEXT_DIM, 0.78)
+		snd.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		inner.add_child(snd)
 	var rule := ColorRect.new()
 	rule.color = Color(Palette.GOLD, 0.42)
 	rule.custom_minimum_size = Vector2(0.0, 1.0)
@@ -3715,7 +3719,7 @@ func _show_help() -> void:
 	col.add_child(UiTheme.make_section_header("Inventory & Status Badges", Palette.GOLD, _fs(0.98)))
 	col.add_child(_label(Explain.badge_legend(), Palette.RECORD, 0.84))
 	col.add_child(UiTheme.make_section_header("Core Rules", Palette.GOLD, _fs(0.98)))
-	col.add_child(_label("Hit chance = 70% + 5% × (Accuracy − Evasion), clamped 5%–95%.\nPhysical damage subtracts Defense (min 1). Fire, Cold, Radiant & Void bypass Defense and scale by Resist %.\nElemental combos: Fire + Chilled = Thermal Shock (+4 & Sundered); Cold + Burning = Scalding Steam (+3 & Fog).", Palette.TEXT_DIM, 0.82))
+	col.add_child(_label("Hit chance = 70% + 5% × (Accuracy − Evasion), clamped 5%–95% (ranged: −5% per tile beyond 3). Miss lines in the log show the chance rolled. Inspect any foe (hover or Look) to see your hit % against it; striking an unaware foe always hits.\nBlocking = Braced: there is no shield slot — armor protects passively. Braced grants +3 Defense, +1 Evasion, +15% physical resist for 5 turns (Fallen Knight: Shield Brace; Preliator Warden: Iron Posture; other talents/items can brace you). The status pill shows turns left.\nPhysical damage subtracts Defense (min 1). Fire, Cold, Radiant & Void bypass Defense and scale by Resist %.\nElemental combos: Fire + Chilled = Thermal Shock (+4 & Sundered); Cold + Burning = Scalding Steam (+3 & Fog).", Palette.TEXT_DIM, 0.82))
 	var rebind_btn := _btn("Keyboard shortcuts & preset...", func() -> void: _show_controls(_build_game_screen))
 	_overlay_bind(rebind_btn, Explain.make("Customize Controls", "Switch between DCSS/Vi and Modern WASD, or rebind individual commands."))
 	col.add_child(rebind_btn)

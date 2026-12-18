@@ -32,6 +32,7 @@ var _active_deck: int = 0
 var _music_tween: Tween
 var _stream_cache: Dictionary = {}
 var _music_manifest: Dictionary = {}
+var _web_unlocked := false
 
 
 func _ready() -> void:
@@ -62,6 +63,34 @@ func ensure_manifest() -> void:
 func manifest_contexts() -> Dictionary:
 	ensure_manifest()
 	return _music_manifest
+
+
+## Web only: browsers start the AudioContext suspended until a user
+## gesture, and streams begun before that unlock can stay silent even
+## though Godot reports them playing. On the first click/keypress,
+## restart the active music/ambience decks so they actually sound.
+func _input(event: InputEvent) -> void:
+	if _web_unlocked or not OS.has_feature("web"):
+		return
+	var gesture := false
+	if event is InputEventMouseButton:
+		gesture = (event as InputEventMouseButton).pressed
+	elif event is InputEventKey:
+		gesture = (event as InputEventKey).pressed
+	if not gesture:
+		return
+	_web_unlocked = true
+	_restart_decks()
+
+
+func _restart_decks() -> void:
+	for deck in [_music_decks[_active_deck] if not _music_decks.is_empty() else null, _ambience_decks[_active_amb_deck] if not _ambience_decks.is_empty() else null]:
+		if deck == null or not (deck as AudioStreamPlayer).playing or (deck as AudioStreamPlayer).stream == null:
+			continue
+		var p := deck as AudioStreamPlayer
+		var pos := p.get_playback_position()
+		p.stop()
+		p.play(pos)
 
 
 func _exit_tree() -> void:

@@ -43,11 +43,13 @@ static func mitigate(raw: int, defender: Actor, dmg_type: String, pierce_def: in
 
 static func resolve(attacker: Actor, defender: Actor, rng: Rng) -> Dictionary:
 	var dtype := attacker.melee_damage_type()
-	var result := {"hit": false, "crit": false, "damage": 0, "type": dtype, "resist": 0, "sneak": false}
+	var result := {"hit": false, "crit": false, "damage": 0, "type": dtype, "resist": 0, "sneak": false, "chance": 100}
 	var sneak := attacker.has_trait("sneak_attack") and not defender.is_player and not defender.awake
 	result["sneak"] = sneak
-	if not sneak and rng.d100() > hit_chance(attacker, defender):
-		return result
+	if not sneak:
+		result["chance"] = hit_chance(attacker, defender)
+		if rng.d100() > int(result["chance"]):
+			return result
 	result["hit"] = true
 	var crit_pct := attacker.stat("crit") + (50 if sneak else 0)
 	var exec_rank := attacker.talent_rank("executioners_vow")
@@ -79,11 +81,13 @@ static func resolve(attacker: Actor, defender: Actor, rng: Rng) -> Dictionary:
 static func resolve_ranged(attacker: Actor, defender: Actor, dist: int, dice: String,
 		item_acc: int, item_crit: int, dmg_type: String, rng: Rng,
 		item_dmg: int = 0, pierce_bonus: int = 0, always_hit: bool = false) -> Dictionary:
-	var result := {"hit": false, "crit": false, "damage": 0, "type": dmg_type, "resist": 0, "sneak": false}
+	var result := {"hit": false, "crit": false, "damage": 0, "type": dmg_type, "resist": 0, "sneak": false, "chance": 100}
 	var sneak := attacker.has_trait("sneak_attack") and not defender.is_player and not defender.awake and dist <= 4
 	result["sneak"] = sneak
-	if not sneak and not always_hit and rng.d100() > ranged_hit_chance(attacker, defender, dist, item_acc, dmg_type):
-		return result
+	if not sneak and not always_hit:
+		result["chance"] = ranged_hit_chance(attacker, defender, dist, item_acc, dmg_type)
+		if rng.d100() > int(result["chance"]):
+			return result
 	result["hit"] = true
 	var crit_pct := attacker.ranged_crit_stat() + item_crit + (50 if sneak else 0)
 	var exec_rank := attacker.talent_rank("executioners_vow")

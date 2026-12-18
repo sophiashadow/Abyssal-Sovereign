@@ -117,7 +117,7 @@ Automated checks verified the full simulation, UX, and safety suite (`231/231` t
 | **Orientations** | Desktop `16:9` window, mobile **Portrait** (`9:16` / `9:20`), mobile **Landscape**, safe-area/notch readability |
 | **Visual Modes** | **Tiles** mode vs **Glyph** mode (`Settings -> Render mode`), text scaling (`1.0×`–`1.75×`), camera zoom |
 | **Accessibility** | **High Contrast** on/off, **Deutan/Protan**, **Tritan**, **Reduced Motion**, **Instant Actions**, **Narrative Banners** off |
-| **Audio States** | Default footstep-off quietness vs opt-in **Footstep sounds** toggle, audio enabled (music + Sphere ambience crossfade + SFX balance) vs **100% Silent / Master 0%** play vs app background/focus loss |
+| **Audio States** | Default footstep-off quietness vs opt-in **Footstep sounds** toggle, audio enabled (music + Sphere ambience crossfade + SFX balance) vs **100% Silent / Master 0%** play vs app background/focus loss. On **web**, browsers start the AudioContext suspended: the title screen notes sound starts after the first click/keypress, and the game restarts its music/ambience decks on that first gesture (2026-12-18, from a GitHub Pages report of total silence). Automated check: `python3 tools/web_audio_smoke.py` (headless Chrome, fresh profile — reused profiles serve stale service-worker cache and can fake failures/successes). Still verify audibly on your real browser/device and note browser + OS in the report. |
 
 ---
 
