@@ -42,11 +42,46 @@ func test_hints_never_change_the_world() -> void:
 
 func test_explore_hint_waits_for_calm_and_some_turns() -> void:
 	var w := _plain(null)
-	var seen := {"calling": true, "elite": true, "unknown_item": true, "rest": true}
+	var seen := {"calling": true, "miss": true, "brace": true, "elite": true, "unknown_item": true, "rest": true}
 	eq(Hints.next(w, seen).size(), 0, "nothing to say on turn zero")
 	w.turns = 25
 	eq(String(Hints.next(w, seen).get("id", "")), "explore", "explore hint after a little play")
-	eq(Hints.next(w, {"calling": true, "elite": true, "unknown_item": true, "rest": true, "explore": true}).size(), 0, "all seen, silent")
+	eq(Hints.next(w, {"calling": true, "miss": true, "brace": true, "elite": true, "unknown_item": true, "rest": true, "explore": true}).size(), 0, "all seen, silent")
+
+
+func test_miss_hint_after_first_player_miss() -> void:
+	var w := TestHelpers.ascii_world([
+		"#######",
+		"#@.g..#",
+		"#######",
+	], {"g": "ghoul"}, "human", "fallen_knight", 71)
+	var foe := TestHelpers.monster(w, "ghoul")
+	foe.base["evasion"] = 30
+	var expected := Combat.hit_chance(w.player, foe)
+	var found := ""
+	for _i in 60:
+		foe.hp = foe.stat("max_hp")
+		w._attack(w.player, foe)
+		if w.player_missed_once:
+			found = String(w.messages[w.messages.size() - 1]["t"])
+			break
+	ok(w.player_missed_once, "evasive foe eventually makes the player miss")
+	ok(found.contains("(%d%% to hit)" % expected), "miss log shows the rolled chance (%s)" % found)
+	var seen := {"calling": true}
+	var h := Hints.next(w, seen)
+	eq(String(h.get("id", "")), "miss", "miss hint due after first miss")
+	ok(String(h.get("text", "")).contains("70 + 5"), "miss hint explains the formula")
+
+
+func test_brace_hint_when_armor_equipped() -> void:
+	var w := _plain(null)
+	var armor := w.player.equipped("armor")
+	ok(armor != null and int(armor.def(w.db).get("defense", 0)) > 0, "fixture starts in armor")
+	var h := Hints.next(w, {"calling": true, "miss": true})
+	eq(String(h.get("id", "")), "brace", "brace hint due once armored and earlier hints seen")
+	var txt := String(h.get("text", ""))
+	ok(txt.contains("no separate shield slot"), "brace hint says armor is passive, no shield slot")
+	ok(txt.contains("Shield Brace") and txt.contains("Iron Posture"), "brace hint names the blocking talents")
 
 
 func test_no_hint_after_the_run_ends() -> void:

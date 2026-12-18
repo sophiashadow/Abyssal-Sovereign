@@ -149,6 +149,17 @@ func test_kills_award_xp_and_levels() -> void:
 	eq(w.player.stat("max_hp"), max_before + 6, "knight 5 + human 1 per level")
 
 
+func test_resolve_reports_the_rolled_hit_chance() -> void:
+	var w := _duel("human", "fallen_knight")
+	var mon := TestHelpers.monster(w, "catalogued_dead")
+	mon.awake = true
+	var r := Combat.resolve(w.player, mon, w.rng)
+	eq(int(r["chance"]), Combat.hit_chance(w.player, mon), "melee result carries hit_chance")
+	w.player.equipped("ranged")
+	var rr := Combat.resolve_ranged(w.player, mon, 4, "1d6", 1, 0, "physical", w.rng)
+	eq(int(rr["chance"]), Combat.ranged_hit_chance(w.player, mon, 4, 1, "physical"), "ranged result carries ranged_hit_chance")
+
+
 func test_soul_siphon_heals_on_kill() -> void:
 	var w := _duel("human", "occultist")
 	var mon := TestHelpers.monster(w, "catalogued_dead")

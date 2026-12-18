@@ -85,6 +85,9 @@ var event_serial: int = 0
 
 var _player_dist := PackedInt32Array()
 var _player_dist_pos := Vector2i(-99999, -99999)
+## Transient (never saved): set when the player's attack misses, so the
+## once-only "miss" hint can explain hit chance. See Hints.
+var player_missed_once := false
 
 
 # ---------------------------------------------------------------- creation
@@ -904,7 +907,8 @@ func player_fire(target_pos: Vector2i = Vector2i(-1, -1)) -> bool:
 	_remember_player(foe)
 	if not res["hit"]:
 		_emit_event("ranged_shot", {"from": player.pos, "to": foe.pos, "hit": false, "dmg_type": dtype})
-		log_msg("Your shot misses the %s." % foe.name, "combat")
+		player_missed_once = true
+		log_msg("Your shot misses the %s%s." % [foe.name, _miss_suffix(res)], "combat")
 		return _finish_player_action(COST_ATTACK)
 	var dmg := int(res["damage"])
 	_emit_event("ranged_shot", {"from": player.pos, "to": foe.pos, "hit": true, "dmg_type": dtype, "amount": dmg})
@@ -917,6 +921,11 @@ func player_fire(target_pos: Vector2i = Vector2i(-1, -1)) -> bool:
 	if foe.is_alive() and st != "":
 		apply_status(foe, st)
 	return _finish_player_action(COST_ATTACK)
+
+
+## "(72% to hit)" suffix for a miss log line, from Combat's rolled chance.
+func _miss_suffix(res: Dictionary, at_you: bool = false) -> String:
+	return " (%d%% to hit%s)" % [int(res.get("chance", 0)), " you" if at_you else ""]
 
 
 func _combat_note(res: Dictionary) -> String:
@@ -980,7 +989,8 @@ func _throw_consumable(it: Item, index: int, d: Dictionary, target_pos: Vector2i
 			foe.awake = true
 			_remember_player(foe)
 			if not res["hit"]:
-				log_msg("Your %s misses the %s." % [d["name"], foe.name], "combat")
+				player_missed_once = true
+				log_msg("Your %s misses the %s%s." % [d["name"], foe.name, _miss_suffix(res)], "combat")
 			else:
 				var hit_d := int(res["damage"])
 				if alch_flask:
@@ -1679,7 +1689,8 @@ func _run_talent_effect(eff: String, td: Dictionary, target: Actor, target_pos: 
 				if target.is_alive():
 					apply_status(target, "sundered")
 			else:
-				log_msg("Your sunder misses the %s." % target.name, "combat")
+				player_missed_once = true
+				log_msg("Your sunder misses the %s%s." % [target.name, _miss_suffix(r)], "combat")
 			return COST_ATTACK
 		"iron_cleave":
 			var foes: Array[Actor] = []
@@ -1723,7 +1734,8 @@ func _run_talent_effect(eff: String, td: Dictionary, target: Actor, target_pos: 
 						if target.is_alive():
 							apply_status(target, "sundered")
 			else:
-				log_msg("Your charge misses the %s." % target.name, "combat")
+				player_missed_once = true
+				log_msg("Your charge misses the %s%s." % [target.name, _miss_suffix(r)], "combat")
 			update_fov()
 			return COST_ATTACK
 		"shield_brace":
@@ -1881,7 +1893,8 @@ func _run_talent_effect(eff: String, td: Dictionary, target: Actor, target_pos: 
 			foe.awake = true
 			_remember_player(foe)
 			if not res["hit"]:
-				log_msg("Your crippling shot misses the %s." % foe.name, "combat")
+				player_missed_once = true
+				log_msg("Your crippling shot misses the %s%s." % [foe.name, _miss_suffix(res)], "combat")
 				return COST_ATTACK
 			var dmg := int(res["damage"]) + 2
 			log_msg("Crippling Shot strikes the %s for %d%s!" % [foe.name, dmg, _combat_note(res)], "combat")
@@ -1971,7 +1984,8 @@ func _run_talent_effect(eff: String, td: Dictionary, target: Actor, target_pos: 
 						target.pos = push_to
 						_on_actor_enter_tile(target, push_to)
 			else:
-				log_msg("Your bash misses the %s." % target.name, "combat")
+				player_missed_once = true
+				log_msg("Your bash misses the %s%s." % [target.name, _miss_suffix(r)], "combat")
 			return COST_ATTACK
 		"threshold_hold":
 			_remove_status(player, "pinned")
@@ -2021,7 +2035,8 @@ func _run_talent_effect(eff: String, td: Dictionary, target: Actor, target_pos: 
 			foe.awake = true
 			_remember_player(foe)
 			if not res["hit"]:
-				log_msg("%s misses the %s." % [td["name"], foe.name], "combat")
+				player_missed_once = true
+				log_msg("%s misses the %s%s." % [td["name"], foe.name, _miss_suffix(res)], "combat")
 				return COST_ATTACK
 			var dmg := int(res["damage"])
 			if eff == "barbed_quarrel":
@@ -2059,7 +2074,8 @@ func _run_talent_effect(eff: String, td: Dictionary, target: Actor, target_pos: 
 					if w_st != "" and target.is_alive():
 						apply_status(target, w_st)
 				else:
-					log_msg("Twin Quarrel misses the %s." % target.name, "combat")
+					player_missed_once = true
+					log_msg("Twin Quarrel misses the %s%s." % [target.name, _miss_suffix(res)], "combat")
 			return COST_ATTACK
 		"pinning_volley":
 			var hits := 0
@@ -3716,7 +3732,7 @@ func _try_monster_special(m: FloorMap, mon: Actor) -> int:
 	mon.flags["spec_cd"] = maxi(2, cd - cd_red)
 	var res := Combat.resolve_ranged(mon, player, dist, rdice, int(mon.base.get("accuracy", 0)), 0, dtype, rng)
 	if not res["hit"]:
-		log_msg("The %s %s you and misses." % [mon.name, label], "combat")
+		log_msg("The %s %s you and misses%s." % [mon.name, label, _miss_suffix(res, true)], "combat")
 		return COST_ATTACK
 	var dmg := int(res["damage"])
 	log_msg("The %s %s you for %d%s!" % [mon.name, label, dmg, _combat_note(res)], "danger")
@@ -3747,7 +3763,9 @@ func _attack(attacker: Actor, defender: Actor) -> void:
 	var whom := "you" if defender.is_player else "the %s" % defender.name
 	if not r["hit"]:
 		_emit_event("melee_miss", {"actor_id": attacker.id, "from": attacker.pos, "to": defender.pos, "is_player": attacker.is_player})
-		log_msg("%s miss%s %s." % [who, "" if attacker.is_player else "es", whom], "combat")
+		if attacker.is_player:
+			player_missed_once = true
+		log_msg("%s miss%s %s%s." % [who, "" if attacker.is_player else "es", whom, _miss_suffix(r, defender.is_player)], "combat")
 		return
 	var verb := "hit" if attacker.is_player else "hits"
 	if r["sneak"]:
