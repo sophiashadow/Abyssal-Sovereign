@@ -7,7 +7,7 @@
     {"id": "iron_cleave", "name": "Iron Cleave", "class_id": "fallen_knight", "tree": "Oathbreaker", "tier": 2, "kind": "active", "max_rank": 1, "prereq": "sunder_strike", "cost": 4, "cooldown": 7, "range": 1,
      "description": "Sweep all adjacent foes with your weapon.", "effect": "iron_cleave"},
     {"id": "executioners_vow", "name": "Executioner's Vow", "class_id": "fallen_knight", "tree": "Oathbreaker", "tier": 3, "kind": "passive", "max_rank": 3, "prereq": "iron_cleave",
-     "description": "Passive: against foes below half health, gain +5% crit and +2 damage per rank.", "mods": {"crit": 2}},
+     "description": "Passive: against foes below half health, gain +5% crit and +2 damage per rank."},
     {"id": "sever_guard", "name": "Sever Guard", "class_id": "fallen_knight", "tree": "Oathbreaker", "tier": 2, "kind": "passive", "max_rank": 2, "prereq": "sunder_strike", "mods": {"might": 1, "accuracy": 1},
      "description": "Passive: +1 Might and +1 accuracy per rank."},
 
@@ -21,7 +21,7 @@
      "description": "Mend 6 + Might health and gain Braced for 5 turns.", "effect": "unyielding_march"},
 
     {"id": "break_the_chain", "name": "Break the Chain", "class_id": "fallen_knight", "tree": "Dominion Apostate", "tier": 1, "kind": "active", "max_rank": 1, "cost": 3, "cooldown": 6, "range": 0, "targeting": "self",
-     "description": "Shatter Isolation, Monopolized Sight, and Bleeding, and gain Apostate Focus for 5 turns.", "effect": "break_the_chain"},
+     "description": "Shatter Isolation, Monopolized Sight, Bleeding, Pinned, and Entangled, unbind curses, reset Subjugation, and gain Apostate Focus.", "effect": "break_the_chain"},
     {"id": "ward_breaker", "name": "Ward Breaker", "class_id": "fallen_knight", "tree": "Dominion Apostate", "tier": 2, "kind": "passive", "max_rank": 3, "prereq": "break_the_chain",
      "description": "Passive: +2 damage per rank against Dominion foes and guardians."},
     {"id": "apostate_vigor", "name": "Apostate Vigor", "class_id": "fallen_knight", "tree": "Dominion Apostate", "tier": 2, "kind": "passive", "max_rank": 2, "prereq": "break_the_chain", "mods": {"max_hp": 5},
@@ -137,7 +137,7 @@
      "description": "Loose two rapid ranged shots at a visible foe.", "effect": "twin_quarrel"},
 
     {"id": "snare_shot", "name": "Hamstring Shot", "class_id": "tithe_marksman", "tree": "Corridor Control", "tier": 1, "kind": "active", "max_rank": 1, "cost": 3, "cooldown": 5, "range": 6, "damage_type": "physical", "targeting": "enemy",
-     "description": "Shoot a visible foe to deal ranged damage and inflict Pinned (or Chilled).", "effect": "crippling_shot"},
+     "description": "Shoot a visible foe for ranged damage +2 and inflict Chilled (or Pinned if unaware).", "effect": "crippling_shot"},
     {"id": "vault_step", "name": "Vault Step", "class_id": "tithe_marksman", "tree": "Corridor Control", "tier": 1, "kind": "active", "max_rank": 1, "cost": 2, "cooldown": 4, "range": 0, "targeting": "self",
      "description": "Spring 2 tiles away from adjacent foes and gain Veiled.", "effect": "backstep"},
     {"id": "long_sight", "name": "Corridor Sight", "class_id": "tithe_marksman", "tree": "Corridor Control", "tier": 2, "kind": "passive", "max_rank": 3, "prereq": "snare_shot", "mods": {"sight": 1, "agility": 1},
@@ -164,7 +164,7 @@
      "description": "Blast all visible foes within 4 tiles for 4 + Will Void damage and inflict Sundered.", "effect": "unmaking_chorus"},
 
     {"id": "chain_reversal", "name": "Chain Reversal", "class_id": "rite_weaver", "tree": "Counter-Litany", "tier": 1, "kind": "active", "max_rank": 1, "cost": 3, "cooldown": 6, "range": 0, "targeting": "self",
-     "description": "Cleanse Isolation, Monopolized Sight, Bleeding, Pinned, and step back Subjugation by 2.", "effect": "break_the_chain"},
+     "description": "Cleanse Isolation, Monopolized Sight, Bleeding, Pinned, and Entangled, unbind curses, reset Subjugation, and gain Apostate Focus.", "effect": "break_the_chain"},
     {"id": "cantor_ear", "name": "Cantor's Ear", "class_id": "rite_weaver", "tree": "Counter-Litany", "tier": 2, "kind": "passive", "max_rank": 3, "prereq": "chain_reversal", "mods": {"accuracy": 1, "sight": 1},
      "description": "Passive: +1 accuracy and +1 sight per rank."},
     {"id": "radiant_rebuke", "name": "Radiant Rebuke", "class_id": "rite_weaver", "tree": "Counter-Litany", "tier": 2, "kind": "active", "max_rank": 1, "prereq": "chain_reversal", "cost": 4, "cooldown": 6, "range": 4, "damage_type": "radiant", "targeting": "enemy",
@@ -188,14 +188,14 @@
     {"id": "frost_tincture", "name": "Rime Crucible", "class_id": "false_light_alchemist", "tree": "Volatile Flasks", "tier": 2, "kind": "active", "max_rank": 1, "prereq": "alchemical_bomb", "cost": 3, "cooldown": 5, "range": 4, "damage_type": "cold", "targeting": "enemy",
      "description": "Shatter grave-frost across a 1-tile radius for 4 + Will Cold damage and Chilled.", "effect": "frost_tincture"},
     {"id": "thermal_catalysis", "name": "Thermal Catalysis", "class_id": "false_light_alchemist", "tree": "Volatile Flasks", "tier": 3, "kind": "active", "max_rank": 1, "prereq": "bitter_distillate", "cost": 5, "cooldown": 8, "range": 3, "damage_type": "fire", "targeting": "self",
-     "description": "Detonate Fire & Frost around you within 3 tiles for 5 + Will damage and Sundered.", "effect": "thermal_catalysis"},
+     "description": "Detonate volatile Fire around you within 3 tiles for 5 + Will damage and Sundered.", "effect": "thermal_catalysis"},
 
     {"id": "volatile_salve", "name": "Compound Salve", "class_id": "false_light_alchemist", "tree": "Remedial Craft", "tier": 1, "kind": "active", "max_rank": 1, "cost": 3, "cooldown": 6, "range": 0, "targeting": "self",
      "description": "Mend 6 + Will health and clear Bleeding, Burning, and Chilled.", "effect": "volatile_salve"},
     {"id": "steady_dosage", "name": "Steady Dosage", "class_id": "false_light_alchemist", "tree": "Remedial Craft", "tier": 2, "kind": "passive", "max_rank": 3, "prereq": "volatile_salve", "mods": {"max_hp": 4, "evasion": 1},
      "description": "Passive: +4 max HP and +1 evasion per rank."},
     {"id": "cleanse_vapor", "name": "Cleansing Vapor", "class_id": "false_light_alchemist", "tree": "Remedial Craft", "tier": 2, "kind": "active", "max_rank": 1, "prereq": "volatile_salve", "cost": 4, "cooldown": 7, "range": 0, "targeting": "self",
-     "description": "Transmute Reckoning, Isolation, Dissolution, and Exposure into 6 + Will HP.", "effect": "transmute_pain"},
+     "description": "Transmute Reckoning, Isolation, Dissolution, Exposure, and Hexed, unbind curses, reduce Subjugation by 3, and mend 6 + Will HP.", "effect": "transmute_pain"},
     {"id": "philosophers_loan", "name": "Measured Gold", "class_id": "false_light_alchemist", "tree": "Remedial Craft", "tier": 3, "kind": "active", "max_rank": 1, "prereq": "steady_dosage", "cost": 5, "cooldown": 9, "range": 0, "targeting": "self",
      "description": "Distill False Light briefly (+2 accuracy/damage/regen) without adding Apotheosis.", "effect": "philosophers_loan"},
 
@@ -231,7 +231,7 @@
     {"id": "quiet_breath", "name": "Quiet Breath", "class_id": "ophite_binder", "tree": "Margin Step", "tier": 2, "kind": "passive", "max_rank": 3, "prereq": "slip_the_margin", "mods": {"max_hp": 3, "crit": 4},
      "description": "Passive: +3 max HP and +4% crit per rank."},
     {"id": "unwork_chains", "name": "Unwork the Chain", "class_id": "ophite_binder", "tree": "Margin Step", "tier": 2, "kind": "active", "max_rank": 1, "prereq": "slip_the_margin", "cost": 3, "cooldown": 6, "range": 0, "targeting": "self",
-     "description": "Shatter Isolation, Fog, Bleeding, Pinned, and Entangled.", "effect": "break_the_chain"},
+     "description": "Shatter Isolation, Fog, Bleeding, Pinned, and Entangled, unbind curses, reset Subjugation, and gain Apostate Focus.", "effect": "break_the_chain"},
     {"id": "margin_collapse", "name": "Margin Collapse", "class_id": "ophite_binder", "tree": "Margin Step", "tier": 3, "kind": "active", "max_rank": 1, "prereq": "quiet_breath", "cost": 5, "cooldown": 8, "range": 3, "damage_type": "void", "targeting": "self",
      "description": "Erupt void across all visible foes within 3 tiles for 4 + Will damage and Sundered.", "effect": "unmaking_chorus"}
   ]

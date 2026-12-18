@@ -888,7 +888,7 @@ func _throw_consumable(it: Item, index: int, d: Dictionary, target_pos: Vector2i
 		log_msg("Your throw is blocked by stone.", "info")
 		return false
 	var dtype := String(d.get("damage_type", "physical"))
-	var flask_bonus := 2 if (player.has_trait("alchemical_potency") and String(d.get("glyph", "")) == "!") else 0
+	var alch_flask := player.has_trait("alchemical_potency") and String(d.get("glyph", "")) == "!"
 	if aoe > 0:
 		var center: Vector2i = foe.pos if foe != null else Vector2i(tr["impact"])
 		var targets: Array[Actor] = []
@@ -900,7 +900,9 @@ func _throw_consumable(it: Item, index: int, d: Dictionary, target_pos: Vector2i
 		for a in targets:
 			a.awake = true
 			_remember_player(a)
-			var raw := Dice.roll(String(d["damage"]), rng) + flask_bonus
+			var raw := Dice.roll(String(d["damage"]), rng)
+			if alch_flask:
+				raw = maxi(1, int(roundf(float(raw) * 1.35)))
 			var mit := Combat.mitigate(raw, a, dtype)
 			log_msg("The %s blasts the %s for %d (%s)." % [d["name"], a.name, int(mit["damage"]), dtype], "combat")
 			apply_damage(a, int(mit["damage"]), player.name, dtype)
@@ -917,7 +919,9 @@ func _throw_consumable(it: Item, index: int, d: Dictionary, target_pos: Vector2i
 			if not res["hit"]:
 				log_msg("Your %s misses the %s." % [d["name"], foe.name], "combat")
 			else:
-				var hit_d := int(res["damage"]) + flask_bonus
+				var hit_d := int(res["damage"])
+				if alch_flask:
+					hit_d = maxi(1, int(roundf(float(hit_d) * 1.35)))
 				log_msg("Your %s strikes the %s for %d%s." % [d["name"], foe.name, hit_d, _combat_note(res)], "combat")
 				apply_damage(foe, hit_d, player.name, dtype)
 				if foe.is_alive() and d.has("status"):
@@ -1440,6 +1444,9 @@ func player_switch_mask(mask_id: String) -> bool:
 		return false
 	if player.mask == mask_id:
 		return false
+	if mask_id != "bare_face" and player.mask_seized_turns() > 0:
+		log_msg("Your Mask is still seized (%d turns remaining). Wear Bare Face to cool off." % player.mask_seized_turns(), "info")
+		return false
 	if mask_id == Masks.UNION_ID:
 		var reason := can_unify_venefica()
 		if reason != "":
@@ -1463,6 +1470,7 @@ func player_switch_mask(mask_id: String) -> bool:
 					player.unlock_venefica(false)
 					log_msg("All three Masks have answered: Lux Venefica can now be unified (m).", "good")
 				_maybe_surface_venefica_naming()
+	player.resource = mini(player.resource, player.max_resource())
 	_emit_event("mask_switch", {"pos": player.pos, "mask": player.mask})
 	update_fov()
 	var cost := COST_WAIT / 2 if player.talent_rank("quick_shift") > 0 else COST_WAIT
@@ -1576,7 +1584,7 @@ func player_use_talent(tid: String, target_pos: Vector2i = Vector2i(-1, -1)) -> 
 	var max_cd := int(td.get("cooldown", 0))
 	if max_cd > 0:
 		player.cooldowns[tid] = max_cd
-	if player.has_trait("chain_binder") and eff_name in ["hex_sigil", "chain_shackle", "unmake_record", "crippling_shot", "warden_challenge", "alchemical_bomb", "frost_tincture", "pinning_volley", "sunder_strike"]:
+	if player.has_trait("chain_binder") and eff_name in ["hex_sigil", "chain_shackle", "unmake_record", "crippling_shot", "warden_challenge", "alchemical_bomb", "frost_tincture", "pinning_volley", "sunder_strike", "unmaking_chorus", "radiant_rebuke", "arterial_cut", "defiant_decree", "warden_bash", "bulwark_slam", "piercing_bolt", "barbed_quarrel", "beacon_shot", "thermal_catalysis"]:
 		subjugation = maxi(0, subjugation - 1)
 	return _finish_player_action(action_cost)
 
@@ -1648,6 +1656,8 @@ func _run_talent_effect(eff: String, td: Dictionary, target: Actor, target_pos: 
 			return COST_ATTACK
 		"shield_brace":
 			apply_status(player, "braced")
+			if String(td.get("id", "")) == "iron_posture":
+				player.resource = mini(player.max_resource(), player.resource + 4)
 			log_msg("You brace behind your guard.", "good")
 			return COST_WAIT
 		"unyielding_march":
@@ -1726,7 +1736,8 @@ func _run_talent_effect(eff: String, td: Dictionary, target: Actor, target_pos: 
 			apply_damage(target, dmg, player.name, dtype)
 			return COST_ATTACK
 		"unmake_record":
-			var mit := Combat.mitigate(5 + will_v + cambion_bonus, target, dtype)
+			var base_u := 6 if String(td.get("id", "")) == "null_litany" else 5
+			var mit := Combat.mitigate(base_u + will_v + cambion_bonus, target, dtype)
 			var dmg := int(mit["damage"])
 			target.awake = true
 			_remember_player(target)
@@ -1830,9 +1841,15 @@ func _run_talent_effect(eff: String, td: Dictionary, target: Actor, target_pos: 
 			apply_damage(target, dmg, player.name, c_dtype)
 			return COST_ATTACK
 		"backstep":
+			if player.has_status("pinned"):
+				log_msg("You cannot leap while pinned in place.", "danger")
+				return -1
 			var foe := nearest_visible_hostile(1)
 			if foe == null:
 				apply_status(player, "veiled")
+				for s in player.statuses:
+					if s["id"] == "veiled":
+						s["turns"] = mini(int(s["turns"]), 2)
 				log_msg("You tumble backward into shadow.", "good")
 				return COST_WAIT
 			var step_dir := Grid.sign_vec(player.pos - foe.pos)
@@ -1856,6 +1873,9 @@ func _run_talent_effect(eff: String, td: Dictionary, target: Actor, target_pos: 
 							best = q
 				player.pos = best
 			apply_status(player, "veiled")
+			for s in player.statuses:
+				if s["id"] == "veiled":
+					s["turns"] = mini(int(s["turns"]), 2)
 			update_fov()
 			log_msg("You vault back out of reach.", "good")
 			return COST_WAIT
@@ -1985,7 +2005,8 @@ func _run_talent_effect(eff: String, td: Dictionary, target: Actor, target_pos: 
 			log_msg("Suppression Volley strikes %d foe%s!" % [hits, "" if hits == 1 else "s"], "combat")
 			return COST_ATTACK
 		"hex_sigil", "radiant_rebuke", "chain_shackle":
-			var base_d := (5 if eff == "radiant_rebuke" else (4 if eff == "hex_sigil" else 3)) + will_v + cambion_bonus
+			var is_solar := String(td.get("id", "")) == "solar_distillate"
+			var base_d := (6 if is_solar else (5 if eff == "radiant_rebuke" else (4 if eff == "hex_sigil" else 3))) + will_v + cambion_bonus
 			var mit := Combat.mitigate(base_d, target, dtype)
 			var dmg := int(mit["damage"])
 			target.awake = true
@@ -1993,7 +2014,7 @@ func _run_talent_effect(eff: String, td: Dictionary, target: Actor, target_pos: 
 			log_msg("%s strikes the %s for %d (%s)!" % [td["name"], target.name, dmg, dtype], "combat")
 			apply_damage(target, dmg, player.name, dtype)
 			if target.is_alive():
-				var st_id := "exposure" if eff == "radiant_rebuke" else ("hexed" if eff == "hex_sigil" else "pinned")
+				var st_id := "hexed" if (is_solar or eff == "hex_sigil") else ("exposure" if eff == "radiant_rebuke" else "pinned")
 				apply_status(target, st_id)
 			return COST_ATTACK
 		"summon_ward_sigil":
@@ -2059,6 +2080,9 @@ func _run_talent_effect(eff: String, td: Dictionary, target: Actor, target_pos: 
 			return COST_WAIT
 		"philosophers_loan":
 			apply_status(player, "false_light")
+			for s in player.statuses:
+				if s["id"] == "false_light":
+					s["turns"] = mini(int(s["turns"]), 8)
 			log_msg("Measured Gold brightens your hand without waking the Architect's eye.", "good")
 			return COST_WAIT
 	return -1
@@ -3248,7 +3272,7 @@ func apply_status(a: Actor, sid: String) -> void:
 		if a.is_alive():
 			apply_status(a, "perception_fog")
 		return
-	if sid == "bleeding" and a.has_status("sundered"):
+	if sid == "bleeding" and a.has_status("sundered") and not a.has_status("bleeding"):
 		log_msg("Hemorrhage tears through %s's sundered guard!" % ("your" if a.is_player else "the " + a.name + "'s"), "combat")
 		apply_damage(a, 3, "hemorrhage", "physical")
 		if not a.is_alive():
@@ -3281,6 +3305,8 @@ func _remove_status(a: Actor, sid: String) -> void:
 	for i in range(a.statuses.size() - 1, -1, -1):
 		if a.statuses[i]["id"] == sid:
 			a.statuses.remove_at(i)
+	if a.is_player:
+		a.resource = mini(a.resource, a.max_resource())
 
 
 # ---------------------------------------------------------------- monsters
@@ -3334,7 +3360,7 @@ func _monster_turn(mon: Actor) -> int:
 			var mit := Combat.mitigate(raw, player, dtype)
 			var dmg := int(mit["damage"])
 			log_msg("The %s's telegraphed blow crushes you for %d (%s)!" % [mon.name, dmg, dtype], "danger")
-			apply_damage(player, dmg, mon.name, dtype)
+			apply_damage(player, dmg, mon.name, dtype, true)
 			if player.is_alive():
 				apply_status(player, "sundered")
 		else:
@@ -3445,7 +3471,7 @@ func _try_monster_special(m: FloorMap, mon: Actor) -> int:
 		var raw := Dice.roll("1d6", rng) + maxi(1, depth / 2)
 		var mit := Combat.mitigate(raw, player, "radiant")
 		log_msg("The %s calls down a Judgment Nova for %d (radiant)!" % [mon.name, int(mit["damage"])], "danger")
-		apply_damage(player, int(mit["damage"]), mon.name, "radiant")
+		apply_damage(player, int(mit["damage"]), mon.name, "radiant", true)
 		if player.is_alive():
 			apply_status(player, "exposure")
 		return COST_WAIT
@@ -3519,7 +3545,7 @@ func _try_monster_special(m: FloorMap, mon: Actor) -> int:
 	if drain_res and player.resource > 0:
 		player.resource = maxi(0, player.resource - 2)
 		log_msg("Your %s drains by 2!" % player.resource_label().to_lower(), "danger")
-	apply_damage(player, dmg, mon.name, dtype)
+	apply_damage(player, dmg, mon.name, dtype, true)
 	if player.is_alive() and sid != "" and rng.chance_pct(70):
 		apply_status(player, sid)
 	return COST_ATTACK
@@ -3610,7 +3636,7 @@ func _apply_damage_combos(target: Actor, amount: int, dmg_type: String) -> int:
 	return amount
 
 
-func apply_damage(target: Actor, amount: int, source: String, dmg_type: String = "physical") -> void:
+func apply_damage(target: Actor, amount: int, source: String, dmg_type: String = "physical", is_ranged_or_special: bool = false) -> void:
 	if amount <= 0 and dmg_type != "physical":
 		log_msg("%s resists completely." % ("You" if target.is_player else "The " + target.name), "info")
 		return
@@ -3622,7 +3648,7 @@ func apply_damage(target: Actor, amount: int, source: String, dmg_type: String =
 				break
 	if dmg_type == "cold" and amount > 0 and current_floor().get_tile(target.pos) == Tiles.WATER_SHALLOW:
 		amount = maxi(1, int(roundf(float(amount) * 1.25)))
-	if target.is_player and target.has_trait("bulwark_stance") and amount > 1 and (target.has_status("braced") or int(target.flags.get("wait_turn", -1)) == turns):
+	if is_ranged_or_special and target.is_player and target.has_trait("bulwark_stance") and amount > 1 and (target.has_status("braced") or int(target.flags.get("wait_turn", -1)) == turns):
 		amount = maxi(1, amount * 3 / 4)
 	amount = _apply_damage_combos(target, amount, dmg_type)
 	if telemetry != null:

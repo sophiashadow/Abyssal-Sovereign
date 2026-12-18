@@ -19,7 +19,7 @@ const DEFS := {
 	},
 	"nyx": {
 		"name": "Nyx",
-		"summary": "+2 evasion, +25% Void resist, -25% Radiant resist; unaware foes notice half as easily. Risk: Dissolution.",
+		"summary": "+2 evasion, +25% Void resist, -25% Radiant resist; -1 Subjugation gain, unaware foes notice half as easily, and Veil Step grants Veiled. Risk: Dissolution.",
 		"mods": {"evasion": 2},
 		"resists": {"void": 25, "radiant": -25},
 		"seizure": "dissolution",
@@ -27,7 +27,7 @@ const DEFS := {
 	},
 	"eris": {
 		"name": "Eris",
-		"summary": "+2 damage, +1 accuracy, +25% Fire resist, -25% Cold resist; halts natural regen. Risk: Isolation.",
+		"summary": "+2 damage, +1 accuracy, +25% Fire resist, -25% Cold resist; halts natural regen and passive Subjugation decay. Risk: Isolation.",
 		"mods": {"damage": 2, "accuracy": 1},
 		"resists": {"fire": 25, "cold": -25},
 		"seizure": "isolation",
@@ -35,7 +35,7 @@ const DEFS := {
 	},
 	"lilith": {
 		"name": "Lilith",
-		"summary": "+2 sight, +2 will, +25% Radiant resist; foes notice 2 tiles farther. Risk: Exposure.",
+		"summary": "+2 sight, +2 will, +25% Radiant resist; Monopolized Sight immunity, automatic trap/secret detection, +2 Gaze of Lilith damage, and foes notice 2 tiles farther. Risk: Exposure.",
 		"mods": {"sight": 2, "will": 2},
 		"resists": {"radiant": 25},
 		"seizure": "exposure",
