@@ -1,0 +1,137 @@
+name: Auto Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version_tag:
+        description: "Release tag (e.g. v1.0.0-rc.3)"
+        required: true
+        type: string
+        default: "v1.0.0-rc.3"
+      publish_release:
+        description: "Create or update GitHub Release (leave false for dry-run artifacts only)"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  package-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21 (for Android APK export/signing)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Cache Godot 4.7.2 & Export Templates
+        uses: actions/cache@v4
+        with:
+          path: |
+            .tools
+            ~/.local/share/godot/export_templates/4.7.2.stable
+          key: godot-web-templates-4.7.2-stable
+
+      - name: Install Godot 4.7.2 + Export Templates
+        run: ./tools/setup_godot.sh --templates
+
+      - name: Configure ephemeral Android debug keystore & Godot editor settings
+        run: |
+          mkdir -p ~/.config/godot
+          KEYSTORE="$RUNNER_TEMP/debug.keystore"
+          if [ ! -f "$KEYSTORE" ]; then
+            keytool -genkeypair -v -keystore "$KEYSTORE" -alias androiddebugkey \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass android -keypass android \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+          SDK_DIR="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          cat > ~/.config/godot/editor_settings-4.7.tres <<EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/debug_keystore = "$KEYSTORE"
+          export/android/debug_keystore_pass = "android"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/android_sdk_path = "$SDK_DIR"
+          EOF
+
+      - name: Import project resources
+        run: ./.tools/godot --headless --path . --import
+
+      - name: Run full automated test gate
+        run: ./tools/test.sh
+
+      - name: Resolve release tag
+        id: meta
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            TAG="${GITHUB_REF_NAME}"
+          else
+            TAG="${{ inputs.version_tag }}"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          case "$TAG" in
+            *-*) echo "prerelease=true" >> "$GITHUB_OUTPUT" ;;
+            *)   echo "prerelease=false" >> "$GITHUB_OUTPUT" ;;
+          esac
+
+      - name: Export & package all 4 platforms
+        run: ./tools/package_rc.sh "${{ steps.meta.outputs.tag }}"
+
+      - name: Smoke-test Linux tarball binary headlessly
+        run: |
+          TAG="${{ steps.meta.outputs.tag }}"
+          STAGE="$RUNNER_TEMP/linux_smoke"
+          rm -rf "$STAGE"
+          mkdir -p "$STAGE"
+          tar -xzf "build/release/abyssal-sovereign-${TAG}-linux-x86_64.tar.gz" -C "$STAGE"
+          cd "$STAGE/abyssal-sovereign-${TAG}-linux-x86_64"
+          bash -n install.sh uninstall.sh
+          ./abyssal-sovereign.x86_64 --headless --audio-driver Dummy --quit-after 5
+
+      - name: Upload workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: abyssal-sovereign-${{ steps.meta.outputs.tag }}
+          path: build/release/*
+
+      - name: Publish GitHub Release
+        if: github.event_name == 'push' || inputs.publish_release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ steps.meta.outputs.tag }}"
+          FILES=(
+            "build/release/abyssal-sovereign-${TAG}-linux-x86_64.tar.gz"
+            "build/release/abyssal-sovereign-${TAG}-windows-x86_64.zip"
+            "build/release/abyssal-sovereign-${TAG}-web.zip"
+            "build/release/abyssal-sovereign-${TAG}-android-debug.apk"
+            "build/release/SHA256SUMS.txt"
+          )
+          PRE_FLAG=""
+          if [ "${{ steps.meta.outputs.prerelease }}" = "true" ]; then
+            PRE_FLAG="--prerelease"
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" --clobber "${FILES[@]}"
+            gh release edit "$TAG" --notes-file docs/release/RELEASE_NOTES.md
+          else
+            gh release create "$TAG" $PRE_FLAG \
+              --title "Abyssal Sovereign ${TAG}" \
+              --notes-file docs/release/RELEASE_NOTES.md \
+              "${FILES[@]}"
+          fi

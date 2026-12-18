@@ -116,6 +116,11 @@ Players do **not** need Godot installed — use the prebuilt releases above. For
 ./tools/package_rc.sh v1.0.0-rc.2
 ```
 
+GitHub Actions automation (`.github/workflows/`):
+- `ci.yml` runs `./tools/test.sh` automatically on every push/PR to `main`.
+- `pages.yml` builds and deploys the HTML5 WebGL2 build to GitHub Pages on `main` pushes.
+- `release.yml` automatically runs tests, packages all 4 platforms + `SHA256SUMS.txt`, smoke-tests the Linux tarball, and publishes a GitHub Release whenever a `v*` tag is pushed (or runs as a dry-run via `workflow_dispatch`).
+
 Optional tooling in `tools/`:
 - `python3 tools/gen_sprites.py` — regenerate sprite atlases, woodcut emblems, and launcher icons.
 - `python3 tools/gen_audio.py` — regenerate RMS-mastered offline `.ogg` SFX and ambience loops.
