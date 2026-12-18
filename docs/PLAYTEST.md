@@ -7,7 +7,7 @@ All automated balance figures (`balance/` and `docs/M9_REPORT.md`) come from det
 
 ## 1. Downloads, Platform Support & Installation (`v1.0.0-rc.2`)
 
-Download prebuilt archives directly from [**GitHub Releases (`v1.0.0-rc.2`)**](https://github.com/sophiashadow/Abyssal-Sovereign/releases/tag/v1.0.0-rc.2) + [`SHA256SUMS.txt`](https://github.com/sophiashadow/Abyssal-Sovereign/releases/download/v1.0.0-rc.2/SHA256SUMS.txt) (**no Godot install or compiling needed**):
+Download prebuilt archives directly from [**GitHub Releases (`v1.0.0-rc.2`)**](https://github.com/sophiashadow/Abyssal-Sovereign/releases/tag/v1.0.0-rc.2) + [`SHA256SUMS.txt`](https://github.com/sophiashadow/Abyssal-Sovereign/releases/download/v1.0.0-rc.2/SHA256SUMS.txt), or play the live WebGL2 build on **GitHub Pages**: **https://sophiashadow.github.io/Abyssal-Sovereign/** (**no Godot install or compiling needed**):
 
 **Linux 1-command run:**
 ```sh
@@ -96,8 +96,8 @@ Full install, uninstall, OS save locations, and upgrade notes live in `docs/INST
 
 When filing a playtest bug report or feedback note on [**GitHub Issues**](https://github.com/sophiashadow/Abyssal-Sovereign/issues), please include:
 
-1. **Version & Package:** e.g. `v1.0.0-rc.2 (Linux portable)` or `(Android debug APK)`
-2. **Seed & Descent Setup:** Run Seed (shown in HUD / Character sheet / Death summary), Difficulty Profile (`Initiate` / `Exile` / `Adversary` / `Sovereign`), Origin & Calling
+1. **Version & Package:** e.g. `v1.0.0-rc.2 (Linux portable)` or `(Web / GitHub Pages)`
+2. **Morgue File / Run Summary:** Click **Copy Morgue** on the Death/Victory screen (or attach the auto-saved file from `user://morgues/`) — it automatically captures Seed, Origin/Calling, Profile, Depth, Turn, Gear, Talents, and your **Final Moments** log!
 3. **Where It Happened:** Sphere & Floor depth (e.g. `Depth 2 — Mercury`), Turn count, Mode (`Tiles` or `Glyph`, Portrait/Landscape resolution)
 4. **Steps to Reproduce:** What action/button/key was pressed right before the issue
 5. **Attachments (no personal info required):** Screenshot + relevant save file (`run.save.json` / `settings.cfg` from the OS user folder listed in `docs/INSTALL.md`) and console log if on desktop.

@@ -644,10 +644,18 @@ func _show_create() -> void:
 	descent_vb.add_child(pf_desc)
 	col.add_child(descent_card)
 
+	var seed_row := HBoxContainer.new()
+	seed_row.add_theme_constant_override("separation", 8)
 	var seed_edit := LineEdit.new()
 	seed_edit.placeholder_text = "Seed (blank for random)"
+	seed_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	seed_edit.custom_minimum_size.y = 44.0 * s
-	col.add_child(seed_edit)
+	seed_row.add_child(seed_edit)
+	var daily_btn := _btn("Daily Seed", func() -> void:
+		seed_edit.text = Morgue.daily_label(), 126.0 * s)
+	_bind_explain(daily_btn, Explain.make("Daily Seed", "Fills today's shared offline daily seed (%s) so friends can race the exact same dungeon." % Morgue.daily_label(), "", "100% deterministic & offline", Palette.GOLD))
+	seed_row.add_child(daily_btn)
+	col.add_child(seed_row)
 
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
@@ -3593,6 +3601,13 @@ func _show_pause() -> void:
 		_reg_hotkey(i, b)
 		_overlay_bind(b, item[2])
 		col.add_child(b)
+	var copy_seed_btn := _btn("Copy Seed (%d)" % world.run_seed, Callable())
+	copy_seed_btn.pressed.connect(func() -> void:
+		DisplayServer.clipboard_set(str(world.run_seed))
+		copy_seed_btn.text = "Seed Copied!")
+	_overlay_bind(copy_seed_btn, Explain.make("Copy Run Seed", "Copies seed %d to your clipboard so anyone can replay this exact dungeon layout." % world.run_seed, "", "0 turns", Palette.GOLD))
+	_reg_hotkey(pause_items.size(), copy_seed_btn)
+	col.add_child(copy_seed_btn)
 	if resume != null:
 		resume.call_deferred("grab_focus")
 
@@ -4299,7 +4314,40 @@ func _show_end() -> void:
 		th_n, "thread" if th_n == 1 else "threads",
 		world.way_return, world.way_serpent, world.apotheosis
 	], Palette.RECORD, 0.85))
+	var morgue_text := Morgue.format(world, db)
+	var morgue_path := MorgueIO.save(morgue_text, world.run_seed, won)
+	var moments := Morgue.last_moments(world, 6)
+	if not moments.is_empty():
+		col.add_child(UiTheme.make_section_header("Final Moments", Palette.GOLD, _fs(0.95)))
+		var mf := PanelContainer.new()
+		mf.add_theme_stylebox_override("panel", UiTheme.box(Color(Palette.VOID, 0.85), Palette.PANEL_EDGE, 4, 8, 1))
+		var m_lines: PackedStringArray = []
+		for m in moments:
+			m_lines.append(_format_log_text(m))
+		var ml := _label("\n".join(m_lines), Palette.TEXT_DIM, 0.8)
+		UiTheme.style_mono_label(ml)
+		mf.add_child(ml)
+		col.add_child(mf)
 	col.add_child(_label("Death is permanent: this run's save has been erased.", Palette.TEXT_DIM, 0.8) if not won else _label("This run's save has been erased.", Palette.TEXT_DIM, 0.8))
+	var share_row := HBoxContainer.new()
+	share_row.add_theme_constant_override("separation", 8)
+	var copy_morgue := _btn("Copy Morgue", Callable())
+	copy_morgue.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	copy_morgue.pressed.connect(func() -> void:
+		DisplayServer.clipboard_set(morgue_text)
+		copy_morgue.text = "Morgue Copied!")
+	var m_tip := "Copies your full run summary, gear, talents, and final moments to the clipboard." + (" Auto-saved to %s." % morgue_path if morgue_path != "" else "")
+	_overlay_bind(copy_morgue, Explain.make("Copy Run Morgue", m_tip, "", "Shareable plain-text run report", Palette.GOLD))
+	share_row.add_child(copy_morgue)
+	var end_seed_btn := _btn("Copy Seed", Callable())
+	end_seed_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var run_seed_val := world.run_seed
+	end_seed_btn.pressed.connect(func() -> void:
+		DisplayServer.clipboard_set(str(run_seed_val))
+		end_seed_btn.text = "Seed Copied!")
+	_overlay_bind(end_seed_btn, Explain.make("Copy Run Seed", "Copies seed %d so another player can retry this exact labyrinth." % run_seed_val, "", "Seed: %d" % run_seed_val, Palette.GOLD))
+	share_row.add_child(end_seed_btn)
+	col.add_child(share_row)
 	var again := _btn("New run", func() -> void:
 		world = null
 		_show_create())

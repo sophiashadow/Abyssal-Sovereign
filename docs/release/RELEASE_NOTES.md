@@ -41,6 +41,10 @@
 - **UI & Adversarial Bounds:** `tools/ui_smoke.gd` (`39 steps, 0 failures` across `1280x720`, `2340x1080`, `720x1280`) and `tools/ui_rc2_adversarial.gd` (`40 steps, 0 failures` across `1280x720`, `720x1280`, `480x800`).
 - **Prebuilt Packages & Linux Smoke:** All 4 `v1.0.0-rc.2` packages built via `./tools/package_rc.sh v1.0.0-rc.2`, checked against zero-leak & `SHA256SUMS.txt` verification, and the extracted Linux tarball binary (`abyssal-sovereign.x86_64`) passed `--audio-driver Dummy --quit-after 30` with exit `0`.
 
+### 4. Morgue Files, Daily Seed, GitHub Actions CI & Pages Web Build (`main`)
+- **Morgue Files & Final Moments (`Morgue`, `MorgueIO`):** Every Death/Victory screen now displays your last `6` **Final Moments** log entries cleanly, auto-saves an atomic plain-text Morgue dump (`user://morgues/morgue_<victory|loss>_<seed>_<ts>.txt`), and provides 1-click **Copy Morgue** and **Copy Seed** buttons (plus **Copy Seed** in Pause and **Daily Seed** in Character Creation for shared offline runs).
+- **Automated CI & Live Web Build:** Added `.github/workflows/ci.yml` (`./tools/test.sh` on every push/PR with pinned Godot `4.7.2.stable`) and `.github/workflows/pages.yml` deploying the WebGL2 HTML5 build to https://sophiashadow.github.io/Abyssal-Sovereign/.
+
 ---
 
 ## RC2 Audio, Mobile & Stability Fixes (Included)

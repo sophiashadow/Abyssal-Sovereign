@@ -8,8 +8,13 @@ Abyssal Sovereign combines classical deterministic dungeon crawling, occult-medi
 
 ---
 
-## Quick Start — Linux (No Build Required)
+## Quick Start — Play Now (Zero Build Required)
 
+### Browser (GitHub Pages — Instant WebGL2 Playtest)
+Play directly in Chrome/Firefox (offline PWA / IndexedDB saves once loaded):  
+**https://sophiashadow.github.io/Abyssal-Sovereign/** *(automatically built & deployed from `main` via `.github/workflows/pages.yml`)*
+
+### Linux (`x86_64` Portable Tarball)
 Download the prebuilt Linux `x86_64` tarball (`GL Compatibility`, zero Godot install needed) and run it in one command:
 
 ```sh
@@ -69,7 +74,7 @@ See [`docs/INSTALL.md`](docs/INSTALL.md) for OS save-directory locations, backup
 
 ## Core Features
 
-- **Deterministic Seeded Procedural Generation:** Every run seed generates `21` active dungeon floors per run (`7` main-spine floors + `14` randomly selected branch floors out of `28` total definitions) using `10` composable room archetypes, procedural traps/hazards/interactive sites, rolled item affixes (`46` affixes), per-run shuffled unknown consumable/scroll disguises, and a seeded `8`-thread narrative pool — sharing a seed reproduces the exact same labyrinth.
+- **Deterministic Seeded Procedural Generation, Daily Seed & Morgue Files:** Every run seed generates `21` active dungeon floors per run (`7` main-spine floors + `14` randomly selected branch floors out of `28` total definitions) using `10` composable room archetypes, procedural traps/hazards/interactive sites, rolled item affixes (`46` affixes), per-run shuffled unknown consumable/scroll disguises, and a seeded `8`-thread narrative pool — sharing a seed reproduces the exact same labyrinth. Includes a 1-click **Daily Seed** (`daily:YYYY-MM-DD`), in-run **Copy Seed**, and automatic end-of-run plain-text **Morgue File** export (`user://morgues/` + **Final Moments** cause-of-death log & **Copy Morgue** button).
 - **Deep Character Creation:** `8` Origins × `8` Callings (`64` combinations) and `104` talents across `24` talent trees, including Veil-Touched affinities and Mask stances.
 - **Seven Planetary Spheres (`28` Floors):** Descend from *Sphere 1 — Moon* through *Saturn*, spanning `86` monsters (`76` archetypes + `15` Sphere guardians and bosses) and side branches.
 - **Occult Ars Moriendi & Gear:** `165` base items, `46` affixes, `12` equipment sets, `26` named artifacts, `16` interactive Relics (repeatable Relic Work vs irreversible Transmutation), and inline `[▲]/[▼]/[?]/[☠]` inventory comparison tags.
