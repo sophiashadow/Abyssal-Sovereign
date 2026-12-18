@@ -24,7 +24,7 @@
 | **M6.6 World Threads** | 24 | Procedural multi-stage quest threads (`the_unrecorded_tally` .. `clean_flagstones_at_saturn`) | `Proposed` | Confirm tone and non-moralizing outcomes |
 | **M7.8 Descent Profiles** | 4 | `Initiate`, `Exile`, `Adversary`, `Sovereign` (`content/core/difficulty.json`) | `Provisional` | Finalize profile names and parameter balance after human playtest |
 | **M8.9 Presentation Frames** | 12 frames | `content/presentation/narrative_frames.json` (`frame.*` loc keys) | `Canon-derived` | Confirm banner prose preserves ambiguity |
-| **M8.8 Soundtrack Contexts** | 16 titles | `content/presentation/soundtrack_manifest.json` (`Litany of the Unwritten Door`, etc.) | `placeholder_liturgical_temp` | Approve titles / supply VENEFICA LUX studio recordings |
+| **M8.8 Soundtrack Contexts** | 16 titles | `content/presentation/soundtrack_manifest.json` (`Litany of the Unwritten Door`, etc.) | `approved_flow_lyria` (all 16 stems replaced 2026-12-17, `685ecb5`) | Approve titles / optional future VENEFICA LUX studio stem swap |
 
 ---
 

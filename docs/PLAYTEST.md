@@ -1,6 +1,6 @@
-# Abyssal Sovereign — External Human Playtest & Accessibility Guide (`main` over `v1.0.0-rc.2`)
+# Abyssal Sovereign — External Human Playtest & Accessibility Guide (`main` over `v1.0.0-rc.3`)
 
-**Status:** Owner exploratory smoke on `v1.0.0-rc.1` drove `v1.0.0-rc.2` audio/mobile fixes, followed by the **Quality & Modernization Pass**, full **16-track Google Flow Music (Lyria 4)** soundtrack integration (`685ecb5`), and the **Modern UI, DCSS/WASD Controls, Universal Hover Explainability & Occult Typography Overhaul** on `main`; **structured external human playtesting has not yet been run.**  
+**Status:** Owner exploratory smoke on `v1.0.0-rc.1` drove `v1.0.0-rc.2` audio/mobile fixes, followed by the **Quality & Modernization Pass**, full **16-track Google Flow Music (Lyria 4)** soundtrack integration (`685ecb5`), the **Modern UI, DCSS/WASD Controls, Universal Hover Explainability & Occult Typography Overhaul**, the `v1.0.0-rc.3` release, and later `main` commits (full-floor Dungeon Map, sim-audit parity fixes, difficulty pass, UX clarity / web-audio pass); **structured external human playtesting has not yet been run.**  
 All automated balance figures (`balance/` and `docs/M9_REPORT.md`) come from deterministic bot policies (`baseline`, `explorer`, `narrative`, `specialist`), and UI geometry checks come from simulated viewports (`tools/ui_smoke.gd`, `tools/ui_rc2_adversarial.gd`). Human playtesting on physical desktop and Android hardware is invited before tuning difficulty profiles, finalizing Depth 2 Vault Enumerator pressure, replacing provisional sprites (`provisional_m9_asset`), or promoting to `v1.0.0`.
 
 ---

@@ -2,7 +2,16 @@
 
 For the next agent: Antigravity, Gemini, Codex, Claude or any other. Read `AGENTS.md` first; its rules win over this file. Update this file at every stop.
 
-## State as of 2026-11-27 (`v1.0.0-rc.2` complete locally on `main`; `v1.0.0-rc.1` published on GitHub)
+## Current state (2026-12-18, `main` at `1e8d488`, after `v1.0.0-rc.3`)
+
+- **Released:** `v1.0.0-rc.3` is the latest GitHub Pre-Release (tag at `5035533`), with Linux, Windows, Web and Android debug packages plus `SHA256SUMS.txt`. `main` has **14 commits after the `v1.0.0-rc.3` tag**: the full-floor Dungeon Map, the sim-audit parity fixes, the difficulty pass, and the UX clarity / web-audio pass. The version string is still `1.0.0-rc.3`; no newer tag or release exists.
+- **Live web build:** GitHub Pages (https://sophiashadow.github.io/Abyssal-Sovereign/) deploys from `main`, so it includes the post-`rc.3` commits.
+- **CI:** GitHub Actions CI (`.github/workflows/ci.yml`) has been active since 2026-12-17 and runs on pushes and pull requests to `main`. Earlier "There is no CI" notes below are historical records from M6.10 and M7.
+- **Save version:** `World.SAVE_VERSION := 12`.
+- **Next gate:** External Playtest & Final `v1.0.0` Release Gate (open; see `ROADMAP.md` and `docs/RELEASE_CHECKLIST.md`). Still open: structured human playtesting (`docs/PLAYTEST.md`), Windows runtime, Web IndexedDB persistence, physical Android re-test, Android release signing, canon ledger review, and the audible web-audio retest on the reporting player's device.
+- The sections below are kept as the milestone-by-milestone record.
+
+## Historical state as of 2026-11-27 (`v1.0.0-rc.2` complete locally on `main`; `v1.0.0-rc.1` published on GitHub)
 
 - **Branch:** `main` (default branch on `origin`, github.com/sophiashadow/Abyssal-Sovereign), preserving full commit history from `ccr-c6f8b898-fu2jtp` and `fac51e8`.
 - **Milestones:** M0–M5 (`fac51e8`, Depth Pass complete), **M6 Breadth Pass (M6.1–M6.10 COMPLETE, save v11):**
@@ -30,7 +39,7 @@ For the next agent: Antigravity, Gemini, Codex, Claude or any other. Read `AGENT
     - Linux release: `build/linux/abyssal-sovereign.x86_64` (`71M`, `--audio-driver Dummy --quit-after 30` exited `0` cleanly, `0` script/content errors).
     - Android debug APK: `build/android/abyssal-sovereign-debug.apk` (`56M`, `177` files, `apksigner verify` SHA-256 `777545a61a5baa73f685da7d04c543ab18bbb2a4bb7d6dc266a20546787a00e5`).
     - Windows export: `build/windows/abyssal-sovereign.exe` (`105M`); Web export: `build/web/index.html` (`5.5K`).
-- **NOT_RUN:** Windows runtime execution, Web browser `user://` IndexedDB persistence check, physical Android device install/playtest (no `adb` device connected), release-signed Android APK (no owner keystore outside repo), and M5.2–M6.10 human playtesting. There is no CI.
+- **NOT_RUN:** Windows runtime execution, Web browser `user://` IndexedDB persistence check, physical Android device install/playtest (no `adb` device connected), release-signed Android APK (no owner keystore outside repo), and M5.2–M6.10 human playtesting. There is no CI. *(Historical, as of M6.10: GitHub Actions CI has been active since 2026-12-17.)*
 
 ## M7 Refinement Pass: complete and merged (PR #1, merge commit `361a40f`, 2026-11-27)
 
@@ -61,7 +70,7 @@ Spec: `docs/M7_SPEC.md`. Owner authorized a push after each task (2026-11-26); n
   - Exports (Godot 4.7.2 templates, SHA-512 checked): Linux built and launched under xvfb (exit 0, gameplay not driven); Windows built, runtime NOT_RUN; Web built, persistence NOT_RUN; Android debug APK built, `apksigner verify` passes, device install NOT_RUN.
   - Report: `docs/M7_REPORT.md` (datasets, reproduction commands, known defects, playtest requirements, structured M8 recommendations).
 - **Merged:** PR #1 into `main` on owner instruction (2026-11-27). Nothing released or published. M8 not started.
-- **NOT_RUN:** human playtest, Windows runtime, Web persistence, physical Android install, release-signed APK, CI (none exists).
+- **NOT_RUN:** human playtest, Windows runtime, Web persistence, physical Android install, release-signed APK, CI (none exists). *(Historical, as of M7: GitHub Actions CI has been active since 2026-12-17.)*
 
 ## Known-Defect & Observation Register (M6.10 items, status after M7)
 
@@ -87,7 +96,7 @@ Spec: `docs/M7_SPEC.md`. Owner authorized a push after each task (2026-11-26); n
 - `docs/WORLD_MANIFEST.md` & `content/lore/world_manifest.json`: portable setting manifest (`schema_version: 1`).
 - `docs/CONTENT_SCHEMA.md`: the JSON content format enforced by `tests/test_content.gd`.
 
-## Next assignment: Milestone 8 — The Incarnation Pass (In Progress)
+## Historical assignment: Milestone 8 — The Incarnation Pass (completed 2026-11-27; current next gate is External Playtest & Final `v1.0.0`, see Current state above)
 
 Spec: `docs/M8_SPEC.md`.
 
