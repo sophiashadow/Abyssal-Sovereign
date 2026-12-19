@@ -18,7 +18,7 @@ var tile_size_index: int = 4
 ## M8.2 presentation & accessibility preferences (never affect simulation).
 var render_mode: String = "tiles" ## "tiles" or "glyph"
 var integer_scale: bool = true
-var camera_zoom: float = 1.0
+var camera_zoom: float = 1.25
 var decorative_lighting: bool = true
 var minimap_enabled: bool = true
 var dock_minimap_sidebar: bool = true

@@ -1,4 +1,4 @@
-# Abyssal Sovereign — Credits, Licenses & Asset Provenance (`v1.0.0-rc.2`)
+# Abyssal Sovereign — Credits, Licenses & Asset Provenance (`v1.0.0-rc.4`)
 
 ## Game Design, Simulation & Engineering
 - **Project:** *Abyssal Sovereign* (Original Traditional Roguelike set beneath Terra Tenebrae)

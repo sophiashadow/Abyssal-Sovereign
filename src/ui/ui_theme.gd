@@ -195,7 +195,7 @@ static func style_primary_button(b: Button, settings: GameSettings) -> void:
 	var bg := Palette.PORPHYRY.lightened(0.08) if hc else Palette.PORPHYRY
 	b.add_theme_stylebox_override("normal", box(bg, edge, pad, 5, 2, true))
 	b.add_theme_stylebox_override("hover", box(Palette.PORPHYRY_LIGHT, Palette.FALSE_SUN, pad, 5, 2, true))
-	b.add_theme_stylebox_override("pressed", box(Palette.PORPHYRY_LIGHT.lightened(0.08), Palette.LUX, pad, 5, 2, false))
+	b.add_theme_stylebox_override("pressed", box(Palette.PORPHYRY_LIGHT.lightened(0.08), Palette.FALSE_SUN, pad, 5, 2, false))
 	b.add_theme_stylebox_override("hover_pressed", box(Palette.PORPHYRY_LIGHT.lightened(0.08), Palette.FALSE_SUN, pad, 5, 2, false))
 	b.add_theme_color_override("font_color", Palette.IVORY)
 	b.add_theme_color_override("font_hover_color", Palette.FALSE_SUN)

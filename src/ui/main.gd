@@ -482,18 +482,22 @@ func _show_title() -> void:
 	add_child(backdrop)
 	move_child(backdrop, 1)
 	var card := PanelContainer.new()
-	UiTheme.style_card(card, settings, Palette.GOLD if settings.high_contrast else Palette.PANEL_EDGE, int(18 * settings.text_scale()))
+	var title_bg := Color("#16101a", 0.94) if settings.high_contrast else Color(Palette.PANEL, 0.80)
+	var title_edge := Palette.FALSE_SUN if settings.high_contrast else Color(Palette.GOLD, 0.42)
+	card.add_theme_stylebox_override("panel", UiTheme.box(title_bg, title_edge, int(18 * settings.text_scale()), 6, 1, true))
 	col.add_child(card)
 	var inner := VBoxContainer.new()
 	inner.add_theme_constant_override("separation", int(10 * settings.text_scale()))
 	card.add_child(inner)
-	var crest := _emblem_rect("title_crest", 88.0 * settings.text_scale())
+	var crest := _emblem_rect("title_crest", 92.0 * settings.text_scale())
 	if crest != null:
 		var cc := CenterContainer.new()
 		cc.add_child(crest)
 		inner.add_child(cc)
-	var title := _label("ABYSSAL SOVEREIGN", Palette.LUX, 2.2)
+	var title := _label("ABYSSAL SOVEREIGN", Palette.IVORY, 2.2)
 	UiTheme.style_title_label(title, _fs(2.05))
+	title.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.75))
+	title.add_theme_constant_override("shadow_offset_y", 2)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	inner.add_child(title)
 	var sub := _label("A descent beneath Terra Tenebrae", Palette.RECORD, 1.0)
@@ -581,7 +585,7 @@ func _show_create() -> void:
 	var s := settings.text_scale()
 	var col := _menu_column(1080.0)
 	col.add_theme_constant_override("separation", int(8 * s))
-	var hdr_lbl := _label("Who descends?", Palette.LUX, 1.4)
+	var hdr_lbl := _label("Who descends?", Palette.GOLD, 1.4)
 	UiTheme.style_title_label(hdr_lbl, _fs(1.4))
 	col.add_child(hdr_lbl)
 
@@ -792,7 +796,7 @@ func _start_game(w: World) -> void:
 	if world.turns == 0:
 		var op := frames.opening_frame()
 		if not op.is_empty():
-			_show_banner("ABYSSAL SOVEREIGN", String(op.get("title", "")), String(op.get("subtitle", "")), "sphere_%d" % sp, Palette.LUX)
+			_show_banner("ABYSSAL SOVEREIGN", String(op.get("title", "")), String(op.get("subtitle", "")), "sphere_%d" % sp, Palette.GOLD)
 	else:
 		var sf := frames.sphere_frame(sp)
 		if not sf.is_empty():
@@ -802,7 +806,7 @@ func _start_game(w: World) -> void:
 func _reset_layout_and_view() -> void:
 	var vp := get_viewport_rect().size
 	var portrait := vp.y > vp.x and vp.x > 0.0
-	settings.camera_zoom = 1.5 if (OS.has_feature("mobile") or portrait) else 1.0
+	settings.camera_zoom = 1.5 if (OS.has_feature("mobile") or portrait) else 1.25
 	settings.save_to_disk()
 	_hud_stats_expanded = false
 	look_mode = false
@@ -1179,14 +1183,15 @@ func _build_game_screen() -> void:
 	log_box.add_child(log_view)
 
 	_sphere_icon = _emblem_rect("sphere_%d" % clampi(world.depth, 1, 7), (32.0 if portrait else 34.0) * minf(s, 1.2))
-	var hp_col_init := Palette.color_for_mode(Palette.GOOD, "good", settings.color_mode, settings.high_contrast)
-	var subj_col_init := Palette.color_for_mode(Palette.ALERT, "danger", settings.color_mode, settings.high_contrast)
+	var hp_col_init := Palette.color_for_mode(Color("#4e8c78"), "good", settings.color_mode, settings.high_contrast)
+	var res_col_init := Color("#744675")
+	var subj_col_init := Palette.color_for_mode(Palette.BLOOD.lightened(0.18), "danger", settings.color_mode, settings.high_contrast)
 	if is_desktop:
 		var bar_fs := clampi(_fs(0.66), 11, 14)
 		var hp_pair := _make_labeled_bar(hp_col_init, 17.0, bar_fs)
 		_hp_bar = hp_pair["bar"]
 		_hp_bar_lbl = hp_pair["label"]
-		var res_pair := _make_labeled_bar(Palette.LUX, 15.0, bar_fs)
+		var res_pair := _make_labeled_bar(res_col_init, 15.0, bar_fs)
 		_res_bar = res_pair["bar"]
 		_res_bar_lbl = res_pair["label"]
 		var xp_pair := _make_labeled_bar(Palette.GOLD.darkened(0.15), 13.0, clampi(bar_fs - 1, 10, 13))
@@ -1201,7 +1206,7 @@ func _build_game_screen() -> void:
 		_bind_explain(_subj_bar, func() -> Dictionary: return Explain.vital("subjugation", world))
 	else:
 		_hp_bar = _make_bar(hp_col_init, 9.0)
-		_res_bar = _make_bar(Palette.LUX, 7.0)
+		_res_bar = _make_bar(res_col_init, 7.0)
 		_subj_bar = _make_bar(subj_col_init, 5.0)
 		_hud_compact = _label("", Palette.TEXT, 0.82)
 		_hud_compact.autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -1436,7 +1441,13 @@ func _build_game_screen() -> void:
 		side.add_child(_make_quick_bar(s, false, side_fs))
 		var act_bh := clampf(30.0 * minf(s, 1.15), 27.0, 38.0)
 		side.add_child(_make_action_grid(3, act_bh, 3, false, true, side_fs, true))
-		side.add_child(_make_sheet_strip(clampf(27.0 * minf(s, 1.12), 25.0, 34.0), 3, side_fs))
+		var sheet_sep := HSeparator.new()
+		sheet_sep.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		side.add_child(sheet_sep)
+		var sheet_lbl := _label("Sheets & Menu", Palette.TEXT_DIM, 0.64)
+		UiTheme.style_title_label(sheet_lbl, clampi(_fs(0.64), 10, 12))
+		side.add_child(sheet_lbl)
+		side.add_child(_make_sheet_strip(clampf(25.0 * minf(s, 1.12), 23.0, 32.0), 3, side_fs))
 	else:
 		var hdr := HBoxContainer.new()
 		hdr.add_theme_constant_override("separation", 8)
@@ -1662,14 +1673,14 @@ func _update_hud() -> void:
 		var em := registry.make_atlas_texture(registry.emblem_region("sphere_%d" % clampi(world.depth, 1, 7)))
 		if em != null:
 			_sphere_icon.texture = em
-	var hp_col := Palette.color_for_mode(Palette.GOOD if p.hp * 2 > mx else (Palette.FALSE_SUN if p.hp * 4 > mx else Palette.ALERT), "good" if p.hp * 2 > mx else "danger", settings.color_mode, settings.high_contrast)
+	var hp_col := Palette.color_for_mode(Color("#4e8c78") if p.hp * 2 > mx else (Palette.FALSE_SUN if p.hp * 4 > mx else Palette.ALERT), "good" if p.hp * 2 > mx else "danger", settings.color_mode, settings.high_contrast)
 	var sphere := String(fd.get("sphere", ""))
 	var rkind := String(fd.get("region_kind", "spine"))
 	var rtag := "" if rkind == "spine" else " [%s]" % rkind.capitalize()
 	if _hud_header != null:
 		var sp_line := "S%d (%s): %s%s" % [world.depth, sphere, fd.get("name", ""), rtag] if sphere != "" else "D%d: %s%s" % [world.depth, fd.get("name", ""), rtag]
 		_hud_header.text = "[b][color=#%s]%s[/color][/b] · [color=#%s][code]Turn %d[/code][/color]\n%s %s\n[color=#%s]%s[/color]" % [
-			Palette.LUX.to_html(false), _escape(p.name),
+			Palette.IVORY.to_html(false), _escape(p.name),
 			Palette.TEXT_DIM.to_html(false), world.turns,
 			db.get_def("species", p.species_id)["name"], db.get_def("classes", p.class_id)["name"],
 			Palette.GOLD.to_html(false), sp_line,
@@ -1683,7 +1694,7 @@ func _update_hud() -> void:
 		_hud_compact.add_theme_color_override("font_color", hp_col if foes_n == 0 else Palette.TEXT)
 	if hud != null:
 		var t: PackedStringArray = []
-		t.append("[b][color=#%s]%s[/color][/b]" % [Palette.LUX.to_html(false), _escape(p.name)])
+		t.append("[b][color=#%s]%s[/color][/b]" % [Palette.IVORY.to_html(false), _escape(p.name)])
 		t.append("%s %s, level %d" % [db.get_def("species", p.species_id)["name"], db.get_def("classes", p.class_id)["name"], p.level])
 		t.append("Health [color=#%s]%d / %d[/color]" % [hp_col.to_html(false), p.hp, mx])
 		if p.resource_label() != "":
@@ -3759,12 +3770,12 @@ func _show_settings(back: Callable) -> void:
 		back.call()
 	var col: VBoxContainer
 	if screen == Screen.GAME:
-		col = _open_overlay("Settings", Palette.LUX, finish)
+		col = _open_overlay("Settings", Palette.GOLD, finish)
 	else:
 		_clear()
 		_menu_back = finish
 		col = _menu_column(620.0)
-		_subscreen_header(col, "Settings", Palette.LUX, finish)
+		_subscreen_header(col, "Settings", Palette.GOLD, finish)
 	var parent_scroll := col.get_parent() as ScrollContainer
 	_settings_scroll = parent_scroll
 	var rebuild := func() -> void:
@@ -3994,7 +4005,7 @@ func _show_controls(back: Callable) -> void:
 		_clear()
 		_menu_back = func() -> void: _show_settings(back)
 		col = _menu_column(620.0)
-		_subscreen_header(col, "Keyboard shortcuts", Palette.LUX, func() -> void:
+		_subscreen_header(col, "Keyboard shortcuts", Palette.GOLD, func() -> void:
 			_capture_action = ""
 			_controls_note = ""
 			_show_settings(back))
@@ -4072,7 +4083,7 @@ func _show_inventory() -> void:
 	var drop_mode := _inv_drop_mode
 	var p := world.player
 	var title := "Pack — Drop Item (%d/%d)" if drop_mode else "Pack (%d/%d)"
-	var col := _open_overlay(title % [p.inventory.size(), Actor.INVENTORY_LIMIT], Palette.ALERT if drop_mode else Palette.LUX)
+	var col := _open_overlay(title % [p.inventory.size(), Actor.INVENTORY_LIMIT], Palette.ALERT if drop_mode else Palette.GOLD)
 	_inv_drop_mode = drop_mode
 	var first: Button = null
 	if not drop_mode:

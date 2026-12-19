@@ -8,7 +8,7 @@
 
 ## Overview
 - **Genre:** Turn-based Traditional Roguelike / Dark Occult Fantasy
-- **Version:** `v1.0.0-rc.3` (Pre-Release)
+- **Version:** `v1.0.0-rc.4` (Pre-Release)
 - **Repository & Downloads:** https://github.com/sophiashadow/Abyssal-Sovereign ([Releases](https://github.com/sophiashadow/Abyssal-Sovereign/releases) · [Issues](https://github.com/sophiashadow/Abyssal-Sovereign/issues))
 - **Platforms:** Linux (`x86_64`), Windows (`x86_64`), Android (`ARMv7`/`ARM64`), Web (`HTML5`/`PWA`)
 - **Distribution Model:** Standalone offline packages; zero DRM, zero accounts, zero analytics, zero ads, zero IAP.
@@ -22,7 +22,7 @@
 - **Modern Roguelike UX & Controls:** Switchable **DCSS / Vi** and **Modern WASD** presets, cautious `Tab` Auto-Fight, `Shift+Dir` corridor running, `Q` Quick-Use, `D` Quick-Drop, live keycaps displayed on buttons, docked sidebar minimap & Visible Threats roster, `?` Keybind & Legend Help, and universal hover/focus explanations across every UI element and explored map tile — alongside viewport-locked mobile Portrait & Landscape touch docks (`1.75×` text scale verified across `480x800`–`2340x1080`, Left-Handed flip, Android Back routing, `1.5×` default zoom + `Fit`).
 - **Typography & Accessibility First:** Bundled SIL OFL 1.1 **Cinzel**, **Alegreya**, and **JetBrains Mono** fonts, real-time Tiles <-> Glyph toggle, colorblind palettes (`Deutan/Protan`, `Tritan`), `High Contrast`, text & tile scaling, camera zoom, `Reduced Motion`, `Instant Actions`, optional narrative framing banners, quiet-by-default footsteps, and full sound-off playability across 6 volume buses.
 
-## Packaged Sizes (`v1.0.0-rc.3` Pre-Release) & System Guidance
+## Packaged Sizes (`v1.0.0-rc.4` Pre-Release) & System Guidance
 
 - **Measured Archive Sizes (`v1.0.0-rc.2`/`v1.0.0-rc.3`) (with bundled 16-track Flow/Lyria `.ogg` soundtrack & SIL OFL fonts):**
   - Linux (`x86_64` portable `.tar.gz` with `./install.sh` / `./uninstall.sh`): `76 MB`

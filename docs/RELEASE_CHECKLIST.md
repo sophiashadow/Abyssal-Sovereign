@@ -1,4 +1,4 @@
-# Abyssal Sovereign (`v1.0.0-rc.3`, `main` after `rc.3`) — Release Candidate Checklist
+# Abyssal Sovereign (`v1.0.0-rc.4`) — Release Candidate Checklist
 
 **Current state (2026-12-18):** `v1.0.0-rc.3` is the latest published GitHub Pre-Release, with Linux, Windows, Web and Android debug packages plus `SHA256SUMS.txt`. `main` has 14 commits after the `v1.0.0-rc.3` tag (Dungeon Map, sim-audit parity fixes, difficulty pass, UX clarity / web-audio pass), and GitHub Pages serves `main`. The open gates in section 2 still apply to current `main`.
 
