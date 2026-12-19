@@ -140,6 +140,6 @@ Optional tooling in `tools/`:
 
 - [`docs/INSTALL.md`](docs/INSTALL.md) — Installation, uninstallation, OS `user://` save paths, backup/recovery, and upgrade compatibility
 - [`docs/PLAYTEST.md`](docs/PLAYTEST.md) — External human playtest & accessibility guide
-- [`docs/release/`](docs/release/) — `RELEASE_NOTES.md`, `PRODUCT_KIT.md`, `PRIVACY.md`, `CREDITS_AND_LICENSES.md`
+- [`docs/release/`](docs/release/) — `RELEASE_NOTES.md`, `PRODUCT_KIT.md`, `PRIVACY.md`, `CREDITS_AND_LICENSES.md`, `ITCH_IO_LAUNCH_KIT.md` (free/PWYW launch checklist, copy/paste page copy, trailer and community-post templates)
 - [`ARCHITECTURE.md`](ARCHITECTURE.md) & [`DESIGN.md`](DESIGN.md) — Layer boundaries (`core`, `content`, `gen`, `sim`, `persistence`, `ui`), mechanics, and balance findings
 - [`ROADMAP.md`](ROADMAP.md), [`docs/M9_REPORT.md`](docs/M9_REPORT.md), [`docs/RC2_DEFECT_REGISTER.md`](docs/RC2_DEFECT_REGISTER.md), [`docs/RC2_REPORT.md`](docs/RC2_REPORT.md), & [`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md) — Milestone history, defect register, verification results, and open `v1.0.0` release gates
