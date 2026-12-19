@@ -1,12 +1,26 @@
-# Abyssal Sovereign — Release Notes (`v1.0.0-rc.3`)
+# Abyssal Sovereign — Release Notes (`v1.0.0-rc.4`)
 
-**Pre-Release Tag:** `v1.0.0-rc.3` (includes RC2 Stabilization + Quality & Modernization Pass + 16-Track Flow/Lyria Soundtrack + Modern UI/DCSS Controls/Universal Tooltips/Occult Typography Overhaul)  
-**Previous Checkpoints:** `v1.0.0-rc.2` (`a62291f`), `v1.0.0-rc.1` (`483a0d8` Pre-Release)  
+**Pre-Release Tag:** `v1.0.0-rc.4` (Phone/Touch Control Scaling, Godot 4.7.2 Web Audio Bus Fix, Miss/Blocking UX Clarity, Difficulty Pass, Sim-Audit Parity Fixes, & Full-Floor Dungeon Map)  
+**Previous Checkpoints:** `v1.0.0-rc.3` (`5035533`), `v1.0.0-rc.2` (`a62291f`), `v1.0.0-rc.1` (`483a0d8` Pre-Release)  
 **Repository:** https://github.com/sophiashadow/Abyssal-Sovereign  
 **Engine:** Godot `4.7.2.stable` (`GL Compatibility`)  
-**Save Compatibility:** `SAVE_VERSION := 12` (automatic migration intact for `v1`–`v12`; RC1 saves remain compatible)
+**Save Compatibility:** `SAVE_VERSION := 12` (automatic migration intact for `v1`–`v12`; RC1–RC3 saves remain compatible)
 
-> **Linux Playtester Quick Start (No Build Required):** Download `abyssal-sovereign-v1.0.0-rc.3-linux-x86_64.tar.gz`, extract, and run `./abyssal-sovereign.x86_64` — or run `./install.sh` inside the extracted folder for one-step desktop menu + `~/.local/bin/abyssal-sovereign` setup (`./uninstall.sh` removes cleanly while preserving saves).
+> **Linux Playtester Quick Start (No Build Required):** Download `abyssal-sovereign-v1.0.0-rc.4-linux-x86_64.tar.gz`, extract, and run `./abyssal-sovereign.x86_64` — or run `./install.sh` inside the extracted folder for one-step desktop menu + `~/.local/bin/abyssal-sovereign` setup (`./uninstall.sh` removes cleanly while preserving saves).
+
+---
+
+## New in `v1.0.0-rc.4` (Since `v1.0.0-rc.3`)
+
+- **Independent Control Scaling for Phone & Touch (`GameSettings.control_scale`, `Main`):**
+  - Added **Control size** stepper in **Settings → Display** (`[0.85, 1.0, 1.15, 1.3, 1.5, 1.75]`, defaulting to `1.0×` desktop and **`1.3×` on mobile**).
+  - Removed tight hard clamps on D-pad cells, action buttons, quick bar, `Stats` button, and Settings `−`/`+` steppers so thumb controls scale comfortably while remaining viewport-bounded across `480×800`, `720×1280`, `1280×720`, and `2340×1080`.
+  - Switches the portrait action grid to 3 columns when `control_scale >= 1.5` so button labels remain legible.
+- **Web Audio Bus Layout Fix (`PR #3`):** Defined the default audio bus layout to restore Godot 4.7.2 web audio, plus first-gesture deck restart for suspended browser AudioContexts.
+- **UX Clarity — Misses & Blocking (`Combat`, `Hints`, `Main`):** Miss log lines now display the rolled hit chance (`(72% to hit)`), with once-only onboarding hints for misses and Braced blocking (`?` Controls overlay updated).
+- **Difficulty Pass & Sim-Audit Parity Fixes:** Boss phase 2 + adaptive ward (depth ≥ 3), LOS-weighted ranged AI, flanking fast/ambush foes, smarter support prioritization, role-complementary squads from D3, and codex/persistence audit fixes.
+- **Canon Sign-Off & CI Hygiene (`PR #3`):** Recorded owner canon sign-off and enabled UI smoke suites in CI.
+- **Verification (`v1.0.0-rc.4`):** `tests/run_tests.gd` **`254/254` passed (`5331` checks)**; `tools/ui_smoke.gd` (`39/39` at `720×1280` & `1280×720`); `tools/ui_rc2_adversarial.gd` (`40/40` at `480×800`, `720×1280`, `1280×720`, `2340×1080`).
 
 ---
 
