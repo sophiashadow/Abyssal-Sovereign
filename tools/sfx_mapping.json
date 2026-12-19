@@ -1,0 +1,200 @@
+{
+  "schema": "sfx_mapping",
+  "version": 1,
+  "source_root": "~/Downloads",
+  "note": "Source archives stay in Downloads; only mastered 44.1 kHz mono OGG outputs are committed.",
+  "cues": {
+    "melee_hit": {
+      "source": "Sonniss.com-GDC2026-GameAudioBundle2of5/David Dumais Audio - Melee Weapons Sound Effects Pack 2/METLImpt_METAL SWING HIT Weapon Swing To Metallic Body Impact And Resonant Tail 01_DDUMAIS_MWP2.wav",
+      "start_s": 0.35,
+      "max_s": 0.28,
+      "supplier": "David Dumais Audio — Melee Weapons Sound Effects Pack 2 (Sonniss GDC 2026)",
+      "license": "sonniss-royaltyfree-gdc2026",
+      "note": "steel swing-to-body impact"
+    },
+    "melee_crit": {
+      "source": "kenney_impact-sounds/Audio/impactMetal_heavy_001.ogg",
+      "start_s": 0.0,
+      "max_s": 0.36,
+      "supplier": "Kenney — Impact Sounds",
+      "license": "cc0-kenney",
+      "note": "heavy resonant metal strike"
+    },
+    "melee_miss": {
+      "source": "Sonniss.com-GDC2026-GameAudioBundle2of5/David Dumais Audio - Melee Weapons Sound Effects Pack 2/METLFric_SWING SCRAPE Swift Melee Weapon Swing With A Long Blade 14_DDUMAIS_MWP2.wav",
+      "start_s": 0.0,
+      "max_s": 0.22,
+      "supplier": "David Dumais Audio — Melee Weapons Sound Effects Pack 2 (Sonniss GDC 2026)",
+      "license": "sonniss-royaltyfree-gdc2026",
+      "note": "dry blade swing / whoosh"
+    },
+    "boss_attack": {
+      "source": "kenney_impact-sounds/Audio/impactBell_heavy_003.ogg",
+      "start_s": 0.0,
+      "max_s": 0.65,
+      "supplier": "Kenney — Impact Sounds",
+      "license": "cc0-kenney",
+      "note": "deep bell-thud / stone strike"
+    },
+    "ranged_fire": {
+      "source": "kenney_rpg-audio/Audio/drawKnife1.ogg",
+      "start_s": 0.06,
+      "max_s": 0.26,
+      "supplier": "Kenney — RPG Audio",
+      "license": "cc0-kenney",
+      "note": "bow draw / bolt release snap"
+    },
+    "spell_cast": {
+      "source": "Sonniss.com-GDC2026-GameAudioBundle2of5/Epic Stock Media - Fantasy Game 2 - Sound Kit for Enchanted Realms/MAGAngl_Magic Light Spell Enchantment Potion Effect Tonal Bright 03_ESM_FG2.wav",
+      "start_s": 0.0,
+      "max_s": 0.55,
+      "supplier": "Epic Stock Media — Fantasy Game 2 (Sonniss GDC 2026)",
+      "license": "sonniss-royaltyfree-gdc2026",
+      "note": "occult air-ignition chime"
+    },
+    "chain_strike": {
+      "source": "Sonniss.com-GDC2026-GameAudioBundle1of5/344 Audio - Elemental Palette Designed Vol. 1/METLMisc_Metal, Slow Whoosh, Rattle, Pass By x4 01_344 Audio_Elemental Palette Designed Vol 1.wav",
+      "start_s": 0.0,
+      "max_s": 0.52,
+      "supplier": "344 Audio — Elemental Palette Designed Vol. 1 (Sonniss GDC 2026)",
+      "license": "sonniss-royaltyfree-gdc2026",
+      "note": "iron chain rattle + lash"
+    },
+    "trap_trigger": {
+      "source": "Sonniss.com-GDC2026-GameAudioBundle2of5/Epic Stock Media - HD Lock And Mechanism Sound Design Kit/MECHLtch_Click Deep Mechanism Latch Button Nearfield Thunk 02_ESM_HDLM.wav",
+      "start_s": 0.0,
+      "max_s": 0.25,
+      "supplier": "Epic Stock Media — HD Lock And Mechanism Sound Design Kit (Sonniss GDC 2026)",
+      "license": "sonniss-royaltyfree-gdc2026",
+      "note": "mechanical iron snap"
+    },
+    "door_open": {
+      "source": "kenney_rpg-audio/Audio/doorOpen_1.ogg",
+      "start_s": 0.0,
+      "max_s": 0.6,
+      "supplier": "Kenney — RPG Audio",
+      "license": "cc0-kenney",
+      "note": "heavy vault door unlatch/creak"
+    },
+    "ui_click": {
+      "source": "kenney_ui-audio/Audio/click2.ogg",
+      "start_s": 0.0,
+      "max_s": 0.06,
+      "supplier": "Kenney — UI Audio",
+      "license": "cc0-kenney",
+      "note": "muted parchment/wood tick"
+    },
+    "ui_confirm": {
+      "source": "kenney_interface-sounds/Audio/confirmation_003.ogg",
+      "start_s": 0.0,
+      "max_s": 0.13,
+      "supplier": "Kenney — Interface Sounds",
+      "license": "cc0-kenney",
+      "note": "soft dry stone/brass tap"
+    },
+    "heal": {
+      "source": "Sonniss.com-GDC2026-GameAudioBundle2of5/CB_Sounddesign - Applicable Sounds - Organic UI and Building Games SFX/GAMEMisc_Magic Creation 23_CB Sounddesign_APPlicable Sounds.wav",
+      "start_s": 0.05,
+      "max_s": 0.55,
+      "supplier": "CB Sounddesign — Organic UI and Building Games SFX (Sonniss GDC 2026)",
+      "license": "sonniss-royaltyfree-gdc2026",
+      "note": "warm restorative wash"
+    },
+    "identify": {
+      "source": "kenney_interface-sounds/Audio/glass_002.ogg",
+      "start_s": 0.0,
+      "max_s": 0.13,
+      "supplier": "Kenney — Interface Sounds",
+      "license": "cc0-kenney",
+      "note": "crystalline glass ping"
+    },
+    "discovery": {
+      "source": "Sonniss.com-GDC2026-GameAudioBundle2of5/Cinematic Sound Design - User Interface/Button Arp Twinkle.wav",
+      "start_s": 0.0,
+      "max_s": 0.8,
+      "supplier": "Cinematic Sound Design — User Interface (Sonniss GDC 2026)",
+      "license": "sonniss-royaltyfree-gdc2026",
+      "note": "quiet resonant bell/chord"
+    },
+    "mask_switch": {
+      "source": "kenney_rpg-audio/Audio/bookClose.ogg",
+      "start_s": 0.0,
+      "max_s": 0.24,
+      "supplier": "Kenney — RPG Audio",
+      "license": "cc0-kenney",
+      "note": "hollow ceramic/bone clack"
+    },
+    "contract_sign": {
+      "source": "Sonniss.com-GDC2026-GameAudioBundle2of5/Cinematic Sound Design - Paper Foley/Encyclopedia Glossy Page Turn Muted.wav",
+      "start_s": 0.0,
+      "max_s": 0.42,
+      "supplier": "Cinematic Sound Design — Paper Foley (Sonniss GDC 2026)",
+      "license": "sonniss-royaltyfree-gdc2026",
+      "note": "quill scratch / paper seal"
+    },
+    "relic_work": {
+      "source": "Sonniss.com-GDC2026-GameAudioBundle2of5/Epic Stock Media - HD Lock And Mechanism Sound Design Kit/MACHMech_Mechanism Counting Machine Interact Loose Container Short 01_ESM_HDLM.wav",
+      "start_s": 0.0,
+      "max_s": 0.27,
+      "supplier": "Epic Stock Media — HD Lock And Mechanism Sound Design Kit (Sonniss GDC 2026)",
+      "license": "sonniss-royaltyfree-gdc2026",
+      "note": "delicate brass mechanism"
+    },
+    "relic_transmute": {
+      "source": "Sonniss.com-GDC2026-GameAudioBundle2of5/Epic Stock Media - Elemental Mutation Whooshes and Impacts/GLASMvmt_Whoosh Glass Crystal Fragments Sharp Shards Dry 05_ESM_EMWI.wav",
+      "start_s": 1.15,
+      "max_s": 0.75,
+      "supplier": "Epic Stock Media — Elemental Mutation Whooshes and Impacts (Sonniss GDC 2026)",
+      "license": "sonniss-royaltyfree-gdc2026",
+      "note": "glass shatter + hum"
+    },
+    "seal_break": {
+      "source": "Sonniss.com-GDC2026-GameAudioBundle2of5/Alexander Kopeikin - 100 kHz Designed Ice/ice, crack, ice block snapping-001.wav",
+      "start_s": 0.5,
+      "max_s": 0.7,
+      "supplier": "Alexander Kopeikin — 100 kHz Designed Ice (Sonniss GDC 2026)",
+      "license": "sonniss-royaltyfree-gdc2026",
+      "note": "heavy stone crack / lock give"
+    },
+    "death": {
+      "source": "kenney_impact-sounds/Audio/impactBell_heavy_000.ogg",
+      "start_s": 0.0,
+      "max_s": 1.4,
+      "supplier": "Kenney — Impact Sounds",
+      "license": "cc0-kenney",
+      "note": "somber low funerary toll"
+    },
+    "victory": {
+      "source": "Sonniss.com-GDC2026-GameAudioBundle4of5/Sonic Bat - Music Boxes/SBmb_Music Box A 013.wav",
+      "start_s": 0.05,
+      "max_s": 1.55,
+      "supplier": "Sonic Bat — Music Boxes (Sonniss GDC 2026)",
+      "license": "sonniss-royaltyfree-gdc2026",
+      "note": "dignified bell/music-box cadence"
+    },
+    "step_stone": {
+      "source": "kenney_impact-sounds/Audio/footstep_concrete_002.ogg",
+      "start_s": 0.0,
+      "max_s": 0.12,
+      "supplier": "Kenney — Impact Sounds",
+      "license": "cc0-kenney",
+      "note": "single damp stone footstep"
+    },
+    "step_water": {
+      "source": "Sonniss.com-GDC2026-GameAudioBundle2of5/Epic Stock Media - Elemental Mutation Whooshes and Impacts/WATRImpt_Impact Water Deep Submerge Bubble Drown Ship Hit 05_ESM_EMWI.wav",
+      "start_s": 0.0,
+      "max_s": 0.2,
+      "supplier": "Epic Stock Media — Elemental Mutation Whooshes and Impacts (Sonniss GDC 2026)",
+      "license": "sonniss-royaltyfree-gdc2026",
+      "note": "single shallow water footstep"
+    },
+    "step_grate": {
+      "source": "kenney_impact-sounds/Audio/impactMetal_light_001.ogg",
+      "start_s": 0.0,
+      "max_s": 0.25,
+      "supplier": "Kenney — Impact Sounds",
+      "license": "cc0-kenney",
+      "note": "single iron grate clink"
+    }
+  }
+}

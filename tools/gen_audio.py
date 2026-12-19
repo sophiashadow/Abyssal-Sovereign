@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Deterministic procedural dark liturgical SFX, Sphere ambience & placeholder music mastering (M9.5).
 
+Warning: `main()` regenerates `assets/audio/sfx/*.ogg` as procedural placeholders.
+Since the licensed SFX swap, those 24 cues are maintained by `tools/import_sfx.py`
+(`tools/sfx_mapping.json`) and tagged `approved`; re-run the importer afterwards
+if you only meant to regenerate ambience or placeholder music.
+
 Generates 44.1 kHz OGG Vorbis assets (libvorbis -q:a 3) with RMS normalization and
 soft true-peak limiting, and updates content/presentation/asset_provenance.json
 while preserving existing sprite/icon provenance entries.

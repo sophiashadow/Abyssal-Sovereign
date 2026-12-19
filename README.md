@@ -132,7 +132,7 @@ Optional tooling in `tools/`:
 ## Privacy, Credits & Licenses
 
 - **Privacy:** 100% offline single-player software — zero telemetry, zero analytics, zero ads, and zero accounts. All saves stay local under your OS `user://` directory. See [`docs/release/PRIVACY.md`](docs/release/PRIVACY.md).
-- **Engine & Asset Notices:** Powered by Godot Engine `4.7.2` (MIT License) with bundled SIL OFL 1.1 typography (`Cinzel`, `Alegreya`, `JetBrains Mono` in `assets/fonts/`). Currently bundled sprites/SFX/ambience (`provisional_m9_asset`) are project-original procedural assets, and all `16` liturgical soundtrack stems (`approved_flow_lyria`) are owner-generated via Google Flow Music (Lyria 4) with zero unauthorized third-party media. See [`docs/release/CREDITS_AND_LICENSES.md`](docs/release/CREDITS_AND_LICENSES.md).
+- **Engine & Asset Notices:** Powered by Godot Engine `4.7.2` (MIT License) with bundled SIL OFL 1.1 typography (`Cinzel`, `Alegreya`, `JetBrains Mono` in `assets/fonts/`). Bundled sprites and Sphere ambience remain project-original procedural assets (`provisional_m9_asset`); the `24` SFX cues (`approved`) were re-mastered from Kenney CC0 and Sonniss GDC 2026 royalty-free recordings, and all `16` liturgical soundtrack stems (`approved_flow_lyria`) are owner-generated via Google Flow Music (Lyria 4). No unlicensed third-party media is bundled. See [`docs/release/CREDITS_AND_LICENSES.md`](docs/release/CREDITS_AND_LICENSES.md).
 
 ---
 
