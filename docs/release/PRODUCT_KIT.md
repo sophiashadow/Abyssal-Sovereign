@@ -8,13 +8,13 @@
 
 ## Overview
 - **Genre:** Turn-based Traditional Roguelike / Dark Occult Fantasy
-- **Version:** `v1.0.0-rc.4` (Pre-Release)
+- **Version:** `v1.0.0-rc.5` (Pre-Release)
 - **Repository & Downloads:** https://github.com/sophiashadow/Abyssal-Sovereign ([Releases](https://github.com/sophiashadow/Abyssal-Sovereign/releases) · [Issues](https://github.com/sophiashadow/Abyssal-Sovereign/issues))
 - **Platforms:** Linux (`x86_64`), Windows (`x86_64`), Android (`ARMv7`/`ARM64`), Web (`HTML5`/`PWA`)
 - **Distribution Model:** Standalone offline packages; zero DRM, zero accounts, zero analytics, zero ads, zero IAP.
 
 ## Feature Highlights
-- **True Deterministic Simulation:** Turn-based grid tactics, seeded generation, `SAVE_VERSION := 12` with `v1`–`v12` save compatibility, and strict separation of rules from UI (`231` automated tests / `5149` checks + adversarial UI bounds checks).
+- **True Deterministic Simulation:** Turn-based grid tactics, seeded generation, `SAVE_VERSION := 12` with `v1`–`v12` save compatibility, and strict separation of rules from UI (`256` automated tests / `5380` checks + adversarial UI bounds checks).
 - **Deep Archetype Variety:** `8` Origins, `8` Callings, `104` talents across `24` trees, plus dynamic Veil/Mask stances under False Light pressure.
 - **Seven Distinct Spheres:** Moon, Mercury, Venus, Sun, Mars, Jupiter, and Saturn — each with distinct visual tilesets, ambient soundscapes, Google Flow Music (Lyria 4) themes, elemental hazards, side branches, and Sphere bosses (`15` bosses/guardians across `86` monsters).
 - **Tactical Equipment & Relics:** `165` base items, `46` affixes, `12` sets, `26` named artifacts, inline `[▲]/[▼]/[?]/[☠]` comparison indicators, and `16` Relics supporting repeatable Work and irreversible Transmutation.
@@ -22,9 +22,9 @@
 - **Modern Roguelike UX & Controls:** Switchable **DCSS / Vi** and **Modern WASD** presets, cautious `Tab` Auto-Fight, `Shift+Dir` corridor running, `Q` Quick-Use, `D` Quick-Drop, live keycaps displayed on buttons, docked sidebar minimap & Visible Threats roster, `?` Keybind & Legend Help, and universal hover/focus explanations across every UI element and explored map tile — alongside viewport-locked mobile Portrait & Landscape touch docks (`1.75×` text scale verified across `480x800`–`2340x1080`, Left-Handed flip, Android Back routing, `1.5×` default zoom + `Fit`).
 - **Typography & Accessibility First:** Bundled SIL OFL 1.1 **Cinzel**, **Alegreya**, and **JetBrains Mono** fonts, real-time Tiles <-> Glyph toggle, colorblind palettes (`Deutan/Protan`, `Tritan`), `High Contrast`, text & tile scaling, camera zoom, `Reduced Motion`, `Instant Actions`, optional narrative framing banners, quiet-by-default footsteps, and full sound-off playability across 6 volume buses.
 
-## Packaged Sizes (`v1.0.0-rc.4` Pre-Release) & System Guidance
+## Packaged Sizes (`v1.0.0-rc.5` Pre-Release) & System Guidance
 
-- **Measured Archive Sizes (`v1.0.0-rc.2`/`v1.0.0-rc.3`) (with bundled 16-track Flow/Lyria `.ogg` soundtrack & SIL OFL fonts):**
+- **Measured Archive Sizes (`v1.0.0-rc.5`) (with bundled 16-track Flow/Lyria `.ogg` soundtrack, licensed SFX & SIL OFL fonts):**
   - Linux (`x86_64` portable `.tar.gz` with `./install.sh` / `./uninstall.sh`): `76 MB`
   - Windows (`x86_64` portable `.zip`): `86 MB`
   - Web (`.zip`): `59 MB`

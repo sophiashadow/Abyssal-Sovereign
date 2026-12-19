@@ -1,10 +1,10 @@
-# Abyssal Sovereign (`v1.0.0-rc.4`)
+# Abyssal Sovereign (`v1.0.0-rc.5`)
 
 **An original turn-based traditional roguelike set in a sealed, seven-layered labyrinth beneath Terra Tenebrae.**
 
 Abyssal Sovereign combines classical deterministic dungeon crawling, occult-medieval Gnostic theology, multi-faction contracts, and dual graphical/ASCII presentation — built with Godot `4.7.2` to run **100% offline** with zero accounts, ads, subscriptions, or telemetry.
 
-> **Playtest Release Ready (`v1.0.0-rc.4` Pre-Release):** No compiling or Godot install required! Download the prebuilt package below (including the **Quality & Modernization Pass**, **16-track Google Flow Music / Lyria 4** soundtrack, and **Modern Roguelike UX, DCSS/WASD Controls, Universal Hover Explainability & Occult Typography** overhaul; verified with `231/231` tests / `5149` checks). Windows runtime, Web IndexedDB persistence, physical Android RC2 re-testing, structured external human playtest rounds (`docs/PLAYTEST.md`), and external commissioned artwork (`provisional_m9_asset`) remain open prior to final `v1.0.0`.
+> **Playtest Release Ready (`v1.0.0-rc.5` Pre-Release):** No compiling or Godot install required! Download the prebuilt package below (including the **Quality & Modernization Pass**, **16-track Google Flow Music / Lyria 4** soundtrack, and **Modern Roguelike UX, DCSS/WASD Controls, Universal Hover Explainability & Occult Typography** overhaul; verified with `256/256` tests / `5380` checks). Windows runtime, Web IndexedDB persistence, physical Android RC2 re-testing, structured external human playtest rounds (`docs/PLAYTEST.md`), and external commissioned artwork (`provisional_m9_asset`) remain open prior to final `v1.0.0`.
 
 ---
 
@@ -18,8 +18,8 @@ Play directly in Chrome/Firefox (offline PWA / IndexedDB saves once loaded):
 Download the prebuilt Linux `x86_64` tarball (`GL Compatibility`, zero Godot install needed) and run it in one command:
 
 ```sh
-curl -fL https://github.com/sophiashadow/Abyssal-Sovereign/releases/download/v1.0.0-rc.4/abyssal-sovereign-v1.0.0-rc.4-linux-x86_64.tar.gz | tar -xz
-cd abyssal-sovereign-v1.0.0-rc.4-linux-x86_64
+curl -fL https://github.com/sophiashadow/Abyssal-Sovereign/releases/download/v1.0.0-rc.5/abyssal-sovereign-v1.0.0-rc.5-linux-x86_64.tar.gz | tar -xz
+cd abyssal-sovereign-v1.0.0-rc.5-linux-x86_64
 ./abyssal-sovereign.x86_64
 ```
 
@@ -27,22 +27,22 @@ Optional 1-step desktop menu + CLI install (`~/.local/bin/abyssal-sovereign`): r
 
 ---
 
-## Download Prebuilt Releases (`v1.0.0-rc.4`)
+## Download Prebuilt Releases (`v1.0.0-rc.5`)
 
-Grab direct files from [**GitHub Releases (`v1.0.0-rc.4`)**](https://github.com/sophiashadow/Abyssal-Sovereign/releases/tag/v1.0.0-rc.4) + [`SHA256SUMS.txt`](https://github.com/sophiashadow/Abyssal-Sovereign/releases/download/v1.0.0-rc.4/SHA256SUMS.txt):
+Grab direct files from [**GitHub Releases (`v1.0.0-rc.5`)**](https://github.com/sophiashadow/Abyssal-Sovereign/releases/tag/v1.0.0-rc.5) + [`SHA256SUMS.txt`](https://github.com/sophiashadow/Abyssal-Sovereign/releases/download/v1.0.0-rc.5/SHA256SUMS.txt):
 
 | Platform | Direct Download | Verification Status | Quick Start |
 |---|---|---|---|
-| **Linux (`x86_64`)** | [`abyssal-sovereign-v1.0.0-rc.4-linux-x86_64.tar.gz`](https://github.com/sophiashadow/Abyssal-Sovereign/releases/download/v1.0.0-rc.4/abyssal-sovereign-v1.0.0-rc.4-linux-x86_64.tar.gz) | `231/231` tests (`5149` checks), `ui_smoke` (`39/39`), `ui_rc2_adversarial` (`40/40`), & tarball binary smoke passed (`GL Compatibility`) | Extract tarball and run `./abyssal-sovereign.x86_64` (or `./install.sh`) |
-| **Windows (`x86_64`)** | [`abyssal-sovereign-v1.0.0-rc.4-windows-x86_64.zip`](https://github.com/sophiashadow/Abyssal-Sovereign/releases/download/v1.0.0-rc.4/abyssal-sovereign-v1.0.0-rc.4-windows-x86_64.zip) | Exported — Windows runtime **`NOT_RUN`** | Extract zip and launch `abyssal-sovereign.exe` |
-| **Android (`ARMv7`/`ARM64`)** | [`abyssal-sovereign-v1.0.0-rc.4-android-debug.apk`](https://github.com/sophiashadow/Abyssal-Sovereign/releases/download/v1.0.0-rc.4/abyssal-sovereign-v1.0.0-rc.4-android-debug.apk) | Leak-free APK exported & debug-signed; simulated `480x800`–`2340x1080` passed; physical phone re-test pending | Sideload APK via `adb install` or Android package installer |
-| **Web (`HTML5` / `PWA`)** | [`abyssal-sovereign-v1.0.0-rc.4-web.zip`](https://github.com/sophiashadow/Abyssal-Sovereign/releases/download/v1.0.0-rc.4/abyssal-sovereign-v1.0.0-rc.4-web.zip) | Exported — browser & IndexedDB runtime **`NOT_RUN`** | Extract and serve over HTTP (`python3 -m http.server 8080`), then open `http://localhost:8080/index.html` |
+| **Linux (`x86_64`)** | [`abyssal-sovereign-v1.0.0-rc.5-linux-x86_64.tar.gz`](https://github.com/sophiashadow/Abyssal-Sovereign/releases/download/v1.0.0-rc.5/abyssal-sovereign-v1.0.0-rc.5-linux-x86_64.tar.gz) | `256/256` tests (`5380` checks), `ui_smoke` (`39/39`), `ui_rc2_adversarial` (`40/40`), & tarball binary smoke passed (`GL Compatibility`) | Extract tarball and run `./abyssal-sovereign.x86_64` (or `./install.sh`) |
+| **Windows (`x86_64`)** | [`abyssal-sovereign-v1.0.0-rc.5-windows-x86_64.zip`](https://github.com/sophiashadow/Abyssal-Sovereign/releases/download/v1.0.0-rc.5/abyssal-sovereign-v1.0.0-rc.5-windows-x86_64.zip) | Exported — Windows runtime **`NOT_RUN`** | Extract zip and launch `abyssal-sovereign.exe` |
+| **Android (`ARMv7`/`ARM64`)** | [`abyssal-sovereign-v1.0.0-rc.5-android-debug.apk`](https://github.com/sophiashadow/Abyssal-Sovereign/releases/download/v1.0.0-rc.5/abyssal-sovereign-v1.0.0-rc.5-android-debug.apk) | Leak-free APK exported & debug-signed; simulated `480x800`–`2340x1080` passed; physical phone re-test pending | Sideload APK via `adb install` or Android package installer |
+| **Web (`HTML5` / `PWA`)** | [`abyssal-sovereign-v1.0.0-rc.5-web.zip`](https://github.com/sophiashadow/Abyssal-Sovereign/releases/download/v1.0.0-rc.5/abyssal-sovereign-v1.0.0-rc.5-web.zip) | Exported — browser & IndexedDB runtime **`NOT_RUN`** | Extract and serve over HTTP (`python3 -m http.server 8080`), then open `http://localhost:8080/index.html` |
 
 See [`docs/INSTALL.md`](docs/INSTALL.md) for OS save-directory locations, backup/recovery, upgrades (`v1`–`v12`), and uninstallation.
 
 ---
 
-## What's New (`v1.0.0-rc.4`)
+## What's New (`v1.0.0-rc.5`)
 
 - **DCSS & WASD Controls + Live Keycap Buttons:**
   - **Cautious Auto-Fight (`Tab`):** Executes 1 tactical step (melee adjacent threat, fire/throw equipped ranged/projectile, or safely approach) and automatically refuses below `35%` HP, while `entangled`/`bleeding`/impaired, or onto hazards/revealed traps.
@@ -55,8 +55,10 @@ See [`docs/INSTALL.md`](docs/INSTALL.md) for OS save-directory locations, backup
   - **Bundled SIL OFL 1.1 Fonts (`assets/fonts/`):** *Cinzel* display titles, *Alegreya* + *Alegreya Italic* body/lore, and *JetBrains Mono* tabular numbers, keycaps, and Classic Glyph mode.
   - **Sidebar Rebalance:** Docked `MinimapView` in the desktop right sidebar with **`Map ⤢`** (`Shift+M`) / right-click expansion to a full interactive **Dungeon Map** (with terrain/hazard/loot/POI colors, glyph markers, hover inspection, and 1-click POI travel), an interactive **Visible Threats** roster (hover highlights map tile; click inspects/aims), grouped tactical actions + 3×2 Sheet Strip, and clickable log filter pills (`All | Combat | Dangers | Story`), while keeping RC2's viewport-locked mobile portrait/landscape touch dock intact.
 - **Full 16-Track Liturgical Soundtrack (`685ecb5`):** Replaced all `16` temporary music loops with owner-generated **Google Flow Music (Lyria 4)** stems mastered to `-19.0 dBFS` RMS with 3.0s crossfades and Sanctuary region routing (`content/presentation/soundtrack_manifest.json`).
+- **Licensed SFX Swap (`5ea43fe`):** All `24` procedural SFX cues replaced with trimmed, RMS-mastered `44.1 kHz` mono masters from Kenney CC0 (`11` cues) and Sonniss GDC 2026 royalty-free recordings (`13` cues) via `tools/import_sfx.py`; per-cue provenance tagged `approved` in `asset_provenance.json` and credited in `CREDITS_AND_LICENSES.md`.
+- **UI Palette, Zoom & Sidebar Polish (`a9ccb9d`):** `LUX` magenta demoted from structural chrome to a rare occult accent (gold/ivory/blood structure), warmer title astrolabe, default desktop zoom `1.25×` (mobile `1.5×`), and a grouped Sheets strip so tactical actions stay primary.
 - **Quiet-by-Default Audio & Mobile Touch Foundations (`v1.0.0-rc.2`):** Opt-in movement footsteps (off by default), `MAX_SFX_PER_BATCH := 3`, floating portrait `Stats ▾` drawer, permanently pinned 3×3 touch D-pad verified up to `1.75×` text scale across `480x800`–`2340x1080`, `Fit` recenter, and `SAVE_VERSION := 12` backwards-compatible saves.
-- **Verified Automatically:** **`231/231` automated tests (`5149` checks)** (`./tools/test.sh`), `tools/ui_smoke.gd` (`39 steps, 0 failures` across 3 viewports), and `tools/ui_rc2_adversarial.gd` (`40 steps, 0 failures` across desktop, compact portrait, and landscape viewports).
+- **Verified Automatically:** **`256/256` automated tests (`5380` checks)** (`./tools/test.sh`), `tools/ui_smoke.gd` (`39 steps, 0 failures` across 3 viewports), and `tools/ui_rc2_adversarial.gd` (`40 steps, 0 failures` across desktop, compact portrait, and landscape viewports).
 
 ---
 
@@ -113,7 +115,7 @@ Players do **not** need Godot installed — use the prebuilt releases above. For
 ./tools/verify.sh --exports
 
 # Export and package portable RC archives + SHA256SUMS into build/release/
-./tools/package_rc.sh v1.0.0-rc.4
+./tools/package_rc.sh v1.0.0-rc.5
 ```
 
 GitHub Actions automation (`.github/workflows/`):

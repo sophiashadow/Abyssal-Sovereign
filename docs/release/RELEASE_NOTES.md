@@ -1,12 +1,21 @@
-# Abyssal Sovereign — Release Notes (`v1.0.0-rc.4`)
+# Abyssal Sovereign — Release Notes (`v1.0.0-rc.5`)
 
-**Pre-Release Tag:** `v1.0.0-rc.4` (Phone/Touch Control Scaling, Godot 4.7.2 Web Audio Bus Fix, Miss/Blocking UX Clarity, Difficulty Pass, Sim-Audit Parity Fixes, & Full-Floor Dungeon Map)  
-**Previous Checkpoints:** `v1.0.0-rc.3` (`5035533`), `v1.0.0-rc.2` (`a62291f`), `v1.0.0-rc.1` (`483a0d8` Pre-Release)  
+**Pre-Release Tag:** `v1.0.0-rc.5` (UI Palette/Zoom/Sidebar Polish, Licensed CC0/Sonniss SFX Swap, itch.io Launch Kit, Phone/Touch Control Scaling, Godot 4.7.2 Web Audio Bus Fix, Miss/Blocking UX Clarity, Difficulty Pass, Sim-Audit Parity Fixes, & Full-Floor Dungeon Map)  
+**Previous Checkpoints:** `v1.0.0-rc.4` (`1f937e3`), `v1.0.0-rc.3` (`5035533`), `v1.0.0-rc.2` (`a62291f`), `v1.0.0-rc.1` (`483a0d8` Pre-Release)  
 **Repository:** https://github.com/sophiashadow/Abyssal-Sovereign  
 **Engine:** Godot `4.7.2.stable` (`GL Compatibility`)  
 **Save Compatibility:** `SAVE_VERSION := 12` (automatic migration intact for `v1`–`v12`; RC1–RC3 saves remain compatible)
 
-> **Linux Playtester Quick Start (No Build Required):** Download `abyssal-sovereign-v1.0.0-rc.4-linux-x86_64.tar.gz`, extract, and run `./abyssal-sovereign.x86_64` — or run `./install.sh` inside the extracted folder for one-step desktop menu + `~/.local/bin/abyssal-sovereign` setup (`./uninstall.sh` removes cleanly while preserving saves).
+> **Linux Playtester Quick Start (No Build Required):** Download `abyssal-sovereign-v1.0.0-rc.5-linux-x86_64.tar.gz`, extract, and run `./abyssal-sovereign.x86_64` — or run `./install.sh` inside the extracted folder for one-step desktop menu + `~/.local/bin/abyssal-sovereign` setup (`./uninstall.sh` removes cleanly while preserving saves).
+
+---
+
+## New in `v1.0.0-rc.5` (Since `v1.0.0-rc.4`)
+
+- **UI Palette, Zoom & Sidebar Polish (`a9ccb9d`):** Demoted `LUX` magenta (`#e0008f`) from structural chrome to a rare occult accent; title screen now reads warm ivory over a more visible astrolabe with a hairline gold border; opening banner and modal headers use `GOLD`; HUD bars use muted verdigris/plum/blood tones. Default desktop camera zoom raised `1.0 → 1.25` (mobile portrait stays `1.5`) and the six sheet buttons (`Atlas`, `Threads`, `People`, `Codex`, `Help`, `Menu`) grouped under a quiet Sheets strip so tactical actions stay primary.
+- **Licensed SFX Swap (`5ea43fe`):** Replaced all `24` procedural SFX with trimmed, RMS-mastered `44.1 kHz` mono OGG masters from Kenney CC0 (`11` cues) and Sonniss GDC 2026 royalty-free recordings (`13` cues), imported by `tools/import_sfx.py` from `tools/sfx_mapping.json`, with per-cue provenance tagged `approved`.
+- **itch.io Launch Kit (`4cc0498`):** Added `docs/release/ITCH_IO_LAUNCH_KIT.md` (free/PWYW page copy, upload checklist, trailer storyboard, community post templates) and `tools/make_trailer_gif.sh`.
+- **Verification (`v1.0.0-rc.5`):** `tests/run_tests.gd` **`256/256` passed (`5380` checks)**.
 
 ---
 
