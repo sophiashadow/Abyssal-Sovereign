@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Build all four platform targets and stage portable RC packages + SHA256SUMS.
-# Usage: tools/package_rc.sh [version_tag]   (default: v1.0.0-rc.5)
+# Usage: tools/package_rc.sh [version_tag]   (default: v1.0.0-rc.6)
 set -eu
 cd "$(dirname "$0")/.."
 
-VERSION="${1:-v1.0.0-rc.5}"
+VERSION="${1:-v1.0.0-rc.6}"
 PREFIX="abyssal-sovereign-$VERSION"
 OUT_DIR="build/release"
 STAGE="build/_rc_stage"

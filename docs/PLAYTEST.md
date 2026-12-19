@@ -1,27 +1,27 @@
-# Abyssal Sovereign — External Human Playtest & Accessibility Guide (`main` over `v1.0.0-rc.5`)
+# Abyssal Sovereign — External Human Playtest & Accessibility Guide (`main` over `v1.0.0-rc.6`)
 
 **Status:** Owner exploratory smoke on `v1.0.0-rc.1` drove `v1.0.0-rc.2` audio/mobile fixes, followed by the **Quality & Modernization Pass**, full **16-track Google Flow Music (Lyria 4)** soundtrack integration (`685ecb5`), the **Modern UI, DCSS/WASD Controls, Universal Hover Explainability & Occult Typography Overhaul**, the `v1.0.0-rc.3` release, the `v1.0.0-rc.4` version bump, and later `main` commits (full-floor Dungeon Map, sim-audit parity fixes, difficulty pass, UX clarity / web-audio pass, UI palette/zoom/sidebar polish, licensed CC0/Sonniss SFX swap); **structured external human playtesting has not yet been run.**  
 All automated balance figures (`balance/` and `docs/M9_REPORT.md`) come from deterministic bot policies (`baseline`, `explorer`, `narrative`, `specialist`), and UI geometry checks come from simulated viewports (`tools/ui_smoke.gd`, `tools/ui_rc2_adversarial.gd`). Human playtesting on physical desktop and Android hardware is invited before tuning difficulty profiles, finalizing Depth 2 Vault Enumerator pressure, replacing provisional sprites (`provisional_m9_asset`), or promoting to `v1.0.0`.
 
 ---
 
-## 1. Downloads, Platform Support & Installation (`v1.0.0-rc.5`)
+## 1. Downloads, Platform Support & Installation (`v1.0.0-rc.6`)
 
-Download prebuilt archives directly from [**GitHub Releases (`v1.0.0-rc.5`)**](https://github.com/sophiashadow/Abyssal-Sovereign/releases/tag/v1.0.0-rc.5) + [`SHA256SUMS.txt`](https://github.com/sophiashadow/Abyssal-Sovereign/releases/download/v1.0.0-rc.5/SHA256SUMS.txt), or play the live WebGL2 build on **GitHub Pages**: **https://sophiashadow.github.io/Abyssal-Sovereign/** (**no Godot install or compiling needed**):
+Download prebuilt archives directly from [**GitHub Releases (`v1.0.0-rc.6`)**](https://github.com/sophiashadow/Abyssal-Sovereign/releases/tag/v1.0.0-rc.6) + [`SHA256SUMS.txt`](https://github.com/sophiashadow/Abyssal-Sovereign/releases/download/v1.0.0-rc.6/SHA256SUMS.txt), or play the live WebGL2 build on **GitHub Pages**: **https://sophiashadow.github.io/Abyssal-Sovereign/** (**no Godot install or compiling needed**):
 
 **Linux 1-command run:**
 ```sh
-curl -fL https://github.com/sophiashadow/Abyssal-Sovereign/releases/download/v1.0.0-rc.5/abyssal-sovereign-v1.0.0-rc.5-linux-x86_64.tar.gz | tar -xz
-cd abyssal-sovereign-v1.0.0-rc.5-linux-x86_64 && ./abyssal-sovereign.x86_64
+curl -fL https://github.com/sophiashadow/Abyssal-Sovereign/releases/download/v1.0.0-rc.6/abyssal-sovereign-v1.0.0-rc.6-linux-x86_64.tar.gz | tar -xz
+cd abyssal-sovereign-v1.0.0-rc.6-linux-x86_64 && ./abyssal-sovereign.x86_64
 ```
 *(Or run `./install.sh` inside that folder for a desktop menu icon + `~/.local/bin/abyssal-sovereign` launcher.)*
 
 | Platform | Prebuilt Download | Verification Status | Launch & Install |
 |---|---|---|---|
-| **Linux (x86_64)** | [`abyssal-sovereign-v1.0.0-rc.5-linux-x86_64.tar.gz`](https://github.com/sophiashadow/Abyssal-Sovereign/releases/download/v1.0.0-rc.5/abyssal-sovereign-v1.0.0-rc.5-linux-x86_64.tar.gz) | `256/256` tests (`5380` checks), `ui_smoke` (`39/39`), `ui_rc2_adversarial` (`40/40`), & tarball binary smoke passed (`GL Compatibility`) | Extract tarball and run `./abyssal-sovereign.x86_64` (or `./install.sh`) |
-| **Windows (x86_64)** | [`abyssal-sovereign-v1.0.0-rc.5-windows-x86_64.zip`](https://github.com/sophiashadow/Abyssal-Sovereign/releases/download/v1.0.0-rc.5/abyssal-sovereign-v1.0.0-rc.5-windows-x86_64.zip) | Exported — runtime **`NOT_RUN`** on Windows | Extract zip to any folder and launch `abyssal-sovereign.exe` |
-| **Android (ARMv7 / ARM64)** | [`abyssal-sovereign-v1.0.0-rc.5-android-debug.apk`](https://github.com/sophiashadow/Abyssal-Sovereign/releases/download/v1.0.0-rc.5/abyssal-sovereign-v1.0.0-rc.5-android-debug.apk) | APK exported & leak-free; simulated `480x800`–`2340x1080` passed; physical device RC2 re-test pending | Enable "Install unknown apps" / sideload debug APK via `adb install abyssal-sovereign-v1.0.0-rc.5-android-debug.apk` |
-| **Web (HTML5 / PWA)** | [`abyssal-sovereign-v1.0.0-rc.5-web.zip`](https://github.com/sophiashadow/Abyssal-Sovereign/releases/download/v1.0.0-rc.5/abyssal-sovereign-v1.0.0-rc.5-web.zip) | Exported — browser & IndexedDB runtime **`NOT_RUN`** | Extract zip and serve over local HTTP (e.g. `python3 -m http.server 8080`), then open `http://localhost:8080/index.html` (avoid `file://`) |
+| **Linux (x86_64)** | [`abyssal-sovereign-v1.0.0-rc.6-linux-x86_64.tar.gz`](https://github.com/sophiashadow/Abyssal-Sovereign/releases/download/v1.0.0-rc.6/abyssal-sovereign-v1.0.0-rc.6-linux-x86_64.tar.gz) | `258/258` tests ( `5410` checks), `ui_smoke` (`39/39`), `ui_rc2_adversarial` (`40/40`), & tarball binary smoke passed (`GL Compatibility`) | Extract tarball and run `./abyssal-sovereign.x86_64` (or `./install.sh`) |
+| **Windows (x86_64)** | [`abyssal-sovereign-v1.0.0-rc.6-windows-x86_64.zip`](https://github.com/sophiashadow/Abyssal-Sovereign/releases/download/v1.0.0-rc.6/abyssal-sovereign-v1.0.0-rc.6-windows-x86_64.zip) | Exported — runtime **`NOT_RUN`** on Windows | Extract zip to any folder and launch `abyssal-sovereign.exe` |
+| **Android (ARMv7 / ARM64)** | [`abyssal-sovereign-v1.0.0-rc.6-android-debug.apk`](https://github.com/sophiashadow/Abyssal-Sovereign/releases/download/v1.0.0-rc.6/abyssal-sovereign-v1.0.0-rc.6-android-debug.apk) | APK exported & leak-free; simulated `480x800`–`2340x1080` passed; physical device RC2 re-test pending | Enable "Install unknown apps" / sideload debug APK via `adb install abyssal-sovereign-v1.0.0-rc.6-android-debug.apk` |
+| **Web (HTML5 / PWA)** | [`abyssal-sovereign-v1.0.0-rc.6-web.zip`](https://github.com/sophiashadow/Abyssal-Sovereign/releases/download/v1.0.0-rc.6/abyssal-sovereign-v1.0.0-rc.6-web.zip) | Exported — browser & IndexedDB runtime **`NOT_RUN`** | Extract zip and serve over local HTTP (e.g. `python3 -m http.server 8080`), then open `http://localhost:8080/index.html` (avoid `file://`) |
 
 Full install, uninstall, OS save locations, and upgrade notes live in `docs/INSTALL.md`. *(Contributors wanting to run/modify source can fetch Godot `4.7.2.stable` automatically with `./tools/setup_godot.sh --run`.)*
 
@@ -87,8 +87,8 @@ Full install, uninstall, OS save locations, and upgrade notes live in `docs/INST
 - **Provisional Art (`provisional_m9_asset`):** Procedural pixel-art atlases were upgraded in M9.1 with silhouettes, radial lantern lighting, 15 bosses, and 24 woodcut emblems, but signature art assets have not yet been replaced by external commissioned illustrations (tracked in `docs/ASSET_BACKLOG.md`).
 - **Soundtrack & Audio (`approved_flow_lyria` / `approved` / `provisional_m9_asset`):** All `16` liturgical soundtrack context stems have been integrated with owner-generated Google Flow Music (Lyria 4) tracks mastered to `-19.0 dBFS` RMS (with an optional future VENEFICA LUX studio swap tracked in `soundtrack_manifest.json`); the `24` combat/interface SFX are licensed re-masters (`approved`; Kenney CC0 + Sonniss GDC 2026 royalty-free), while Sphere ambience remains procedural `provisional_m9_asset`. Ordinary footsteps are off by default (**Settings -> Footstep sounds**).
 - **Typography (`SIL OFL 1.1`):** Bundled `Cinzel`, `Alegreya`, and `JetBrains Mono` fonts cover all UI and Classic Glyph cells offline (`assets/fonts/`); dedicated screen-reader integration remains open.
-- **Pending Platform Runtimes:** `256/256` automated tests (`5380` checks), Linux desktop smoke/binary launch, and simulated multi-viewport UI tests (`480x800`–`2340x1080`) passed on `main`; physical Windows runtime, Web IndexedDB persistence, and physical Android hardware re-testing remain `NOT_RUN`.
-- **Debug Android Signing:** `abyssal-sovereign-v1.0.0-rc.5-android-debug.apk` uses a development debug keystore; store distribution requires external owner keystore signing (`docs/INSTALL.md`).
+- **Pending Platform Runtimes:** `258/258` automated tests ( `5410` checks), Linux desktop smoke/binary launch, and simulated multi-viewport UI tests (`480x800`–`2340x1080`) passed on `main`; physical Windows runtime, Web IndexedDB persistence, and physical Android hardware re-testing remain `NOT_RUN`.
+- **Debug Android Signing:** `abyssal-sovereign-v1.0.0-rc.6-android-debug.apk` uses a development debug keystore; store distribution requires external owner keystore signing (`docs/INSTALL.md`).
 - **Lore & Balance Finalization Pending Review:** `docs/OWNER_CANON_LEDGER.md` lists open Canon/naming decisions, and M9.6 flags Depth 2 Vault Enumerator spikes plus early Occultist / Ophite Binder frailty for human difficulty feedback.
 
 ---
@@ -97,7 +97,7 @@ Full install, uninstall, OS save locations, and upgrade notes live in `docs/INST
 
 When filing a playtest bug report or feedback note on [**GitHub Issues**](https://github.com/sophiashadow/Abyssal-Sovereign/issues), please include:
 
-1. **Version & Package:** e.g. `v1.0.0-rc.5 (Linux portable)` or `(Web / GitHub Pages)`
+1. **Version & Package:** e.g. `v1.0.0-rc.6 (Linux portable)` or `(Web / GitHub Pages)`
 2. **Morgue File / Run Summary:** Click **Copy Morgue** on the Death/Victory screen (or attach the auto-saved file from `user://morgues/`) — it automatically captures Seed, Origin/Calling, Profile, Depth, Turn, Gear, Talents, and your **Final Moments** log!
 3. **Where It Happened:** Sphere & Floor depth (e.g. `Depth 2 — Mercury`), Turn count, Mode (`Tiles` or `Glyph`, Portrait/Landscape resolution)
 4. **Steps to Reproduce:** What action/button/key was pressed right before the issue

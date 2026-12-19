@@ -1,4 +1,4 @@
-# Abyssal Sovereign — itch.io Launch Kit (`v1.0.0-rc.5`)
+# Abyssal Sovereign — itch.io Launch Kit (`v1.0.0-rc.6`)
 
 Copy/paste ready material for a **free / pay-what-you-want** itch.io page. The goal is validation, not revenue: put the browser build first, collect real-player signal, and spend nothing on Steam Direct, capsules, or store fees until that signal exists.
 
@@ -6,11 +6,11 @@ Copy/paste ready material for a **free / pay-what-you-want** itch.io page. The g
 
 ## 0. Blockers to clear before publishing
 
-1. **Package/version drift.** Docs and `project.godot` say `v1.0.0-rc.5`. Before uploading, confirm `build/release/` contains **rc.5**-named archives built from the current commit (`tools/package_rc.sh v1.0.0-rc.5`, which runs `tools/export.sh all` and stages four portable packages + `SHA256SUMS.txt`). Do not rename older archives to masquerade as rc.5.
+1. **Package/version drift.** Docs and `project.godot` say `v1.0.0-rc.6`. Before uploading, confirm `build/release/` contains **rc.6**-named archives built from the current commit (`tools/package_rc.sh v1.0.0-rc.6`, which runs `tools/export.sh all` and stages four portable packages + `SHA256SUMS.txt`). Do not rename older archives to masquerade as rc.6.
 2. **Browser runtime check is still `NOT_RUN`.** `docs/PLAYTEST.md` records the Web/AudioContext/IndexedDB check as pending. Before inviting strangers, open the live Pages build in Chrome + Firefox, click once to unlock audio, reload to confirm the save survives IndexedDB, and note browser + OS in a comment on `docs/PLAYTEST.md`.
 3. **Screenshots are stale.** The PNGs under `docs/screenshots/ux/` predate the LUX-demotion / zoom / SFX pass. Recapture on a machine with a display (see §5) or use fresh captures from the live build.
 
-Quality gate before upload: `tools/test.sh` (last run: `256/256` tests, `5380` checks), plus `tools/verify.sh` on a display-equipped machine.
+Quality gate before upload: `tools/test.sh` (last run: `258/258` tests, `5410` checks), plus `tools/verify.sh` on a display-equipped machine.
 
 ---
 
@@ -47,7 +47,7 @@ descend 28 seeded floors across the Seven Planetary Spheres. Permadeath is real:
 a finished run deletes its save, and the game runs fully offline with no accounts,
 ads, telemetry, or microtransactions.
 
-**What is here now (v1.0.0-rc.5 pre-release)**
+**What is here now (v1.0.0-rc.6 pre-release)**
 
 - 28 seeded floors: 7 Sphere floors + 14 branches drawn from 28, with 15 bosses
   across 86 monsters, traps, hazards, and interactive sites.
@@ -73,7 +73,7 @@ runs · `E` uses/interacts · `G` picks up · `I` opens Pack · `>`/`<` uses sta
 
 **Honest status:** this is a pre-release. Sprite atlases are procedural and tagged
 `provisional_m9_asset`; Windows runtime, physical Android, and browser IndexedDB
-checks are still being verified by humans. Automated coverage: 256 tests / 5380
+checks are still being verified by humans. Automated coverage: 258 tests / 5410
 checks. Feedback is genuinely useful right now — especially where you hesitate in
 your first 30 turns.
 
@@ -91,12 +91,12 @@ Source, credits, and issue tracker: https://github.com/sophiashadow/Abyssal-Sove
 | itch.io upload label | File (from `build/release/`) | Notes |
 |---|---|---|
 | `Web (browser) — play in new tab` | no upload needed | Use an **External link** field pointing at the GitHub Pages URL. This is the primary entry point. |
-| `Web (offline zip)` | `abyssal-sovereign-v1.0.0-rc.5-web.zip` | Must be served over HTTP, not opened via `file://`. Optional for testers. |
-| `Linux x86_64 (portable)` | `abyssal-sovereign-v1.0.0-rc.5-linux-x86_64.tar.gz` | Extract, run `./abyssal-sovereign.x86_64`, or `./install.sh` for a desktop launcher. |
-| `Windows x86_64` | `abyssal-sovereign-v1.0.0-rc.5-windows-x86_64.zip` | Extract and run `abyssal-sovereign.exe`. Runtime verification still pending — say so. |
-| `Android (debug APK)` | `abyssal-sovereign-v1.0.0-rc.5-android-debug.apk` | Sideload only; debug-signed, not for Play Store. |
+| `Web (offline zip)` | `abyssal-sovereign-v1.0.0-rc.6-web.zip` | Must be served over HTTP, not opened via `file://`. Optional for testers. |
+| `Linux x86_64 (portable)` | `abyssal-sovereign-v1.0.0-rc.6-linux-x86_64.tar.gz` | Extract, run `./abyssal-sovereign.x86_64`, or `./install.sh` for a desktop launcher. |
+| `Windows x86_64` | `abyssal-sovereign-v1.0.0-rc.6-windows-x86_64.zip` | Extract and run `abyssal-sovereign.exe`. Runtime verification still pending — say so. |
+| `Android (debug APK)` | `abyssal-sovereign-v1.0.0-rc.6-android-debug.apk` | Sideload only; debug-signed, not for Play Store. |
 
-Measured rc.5 sizes: Linux 77 MB, Windows 86 MB, Web 59 MB, Android 105 MB. Always verify the filenames and sizes in `build/release/` at upload time — honesty beats a version-number mismatch.
+Measured rc.6 sizes: Linux 77 MB, Windows 86 MB, Web 59 MB, Android 105 MB. Always verify the filenames and sizes in `build/release/` at upload time — honesty beats a version-number mismatch.
 
  itch.io upload settings: mark Web/HTML5 as "browser game" only if you actually host the zip there; otherwise use external link + plain downloads. Attach `SHA256SUMS.txt` in the description, not as a game upload.
 
@@ -148,7 +148,7 @@ Upload the refreshed `01_title.png`, `04_game.png`, `06_inventory.png`, `11_sett
 
 ### r/roguelikedev — Sharing Saturday
 
-> **Abyssal Sovereign — Sharing Saturday (rc.5)**
+> **Abyssal Sovereign — Sharing Saturday (rc.6)**
 >
 > Turn-based occult roguelike, 7 Spheres, Tiles or ASCII, DCSS/WASD controls, hover explanations on everything. Play in the browser: https://sophiashadow.github.io/Abyssal-Sovereign/
 >
@@ -160,7 +160,7 @@ Upload the refreshed `01_title.png`, `04_game.png`, `06_inventory.png`, `11_sett
 
 ### r/roguelikes — milestone post (only once the build is verified playable)
 
-> **Abyssal Sovereign v1.0.0-rc.5 — playable browser build, looking for blunt first-run feedback**
+> **Abyssal Sovereign v1.0.0-rc.6 — playable browser build, looking for blunt first-run feedback**
 >
 > Traditional turn-based roguelike, permadeath, 64 origin/calling pairings, 28 seeded floors, contracts with real penalties, Tiles + Glyph modes. No download needed: https://sophiashadow.github.io/Abyssal-Sovereign/ (Chrome/Firefox; click once for audio).
 >
@@ -172,7 +172,7 @@ Upload the refreshed `01_title.png`, `04_game.png`, `06_inventory.png`, `11_sett
 
 ### itch.io devlog (first post)
 
-> **rc.5: browser-first playtest**
+> **rc.6: browser-first playtest**
 >
 > Play in the browser: https://sophiashadow.github.io/Abyssal-Sovereign/
 >

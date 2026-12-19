@@ -1,12 +1,21 @@
-# Abyssal Sovereign — Release Notes (`v1.0.0-rc.5`)
+# Abyssal Sovereign — Release Notes (`v1.0.0-rc.6`)
 
-**Pre-Release Tag:** `v1.0.0-rc.5` (UI Palette/Zoom/Sidebar Polish, Licensed CC0/Sonniss SFX Swap, itch.io Launch Kit, Phone/Touch Control Scaling, Godot 4.7.2 Web Audio Bus Fix, Miss/Blocking UX Clarity, Difficulty Pass, Sim-Audit Parity Fixes, & Full-Floor Dungeon Map)  
-**Previous Checkpoints:** `v1.0.0-rc.4` (`1f937e3`), `v1.0.0-rc.3` (`5035533`), `v1.0.0-rc.2` (`a62291f`), `v1.0.0-rc.1` (`483a0d8` Pre-Release)  
+**Pre-Release Tag:** `v1.0.0-rc.6` (Gameplay Polish: Dropped-Item Auto-Pickup Fix, Faction Consequence Clarity, Progression Pacing Pass, UI Palette/Zoom/Sidebar Polish, Licensed CC0/Sonniss SFX Swap, itch.io Launch Kit, Phone/Touch Control Scaling, Godot 4.7.2 Web Audio Bus Fix, Miss/Blocking UX Clarity, Difficulty Pass, Sim-Audit Parity Fixes, & Full-Floor Dungeon Map)  
+**Previous Checkpoints:** `v1.0.0-rc.5` (`c3f9903`), `v1.0.0-rc.4` (`1f937e3`), `v1.0.0-rc.3` (`5035533`), `v1.0.0-rc.2` (`a62291f`), `v1.0.0-rc.1` (`483a0d8` Pre-Release)  
 **Repository:** https://github.com/sophiashadow/Abyssal-Sovereign  
 **Engine:** Godot `4.7.2.stable` (`GL Compatibility`)  
-**Save Compatibility:** `SAVE_VERSION := 12` (automatic migration intact for `v1`–`v12`; RC1–RC3 saves remain compatible)
+**Save Compatibility:** `SAVE_VERSION := 12` (automatic migration intact for `v1`–`v12`; RC1–RC5 saves remain compatible)
 
-> **Linux Playtester Quick Start (No Build Required):** Download `abyssal-sovereign-v1.0.0-rc.5-linux-x86_64.tar.gz`, extract, and run `./abyssal-sovereign.x86_64` — or run `./install.sh` inside the extracted folder for one-step desktop menu + `~/.local/bin/abyssal-sovereign` setup (`./uninstall.sh` removes cleanly while preserving saves).
+> **Linux Playtester Quick Start (No Build Required):** Download `abyssal-sovereign-v1.0.0-rc.6-linux-x86_64.tar.gz`, extract, and run `./abyssal-sovereign.x86_64` — or run `./install.sh` inside the extracted folder for one-step desktop menu + `~/.local/bin/abyssal-sovereign` setup (`./uninstall.sh` removes cleanly while preserving saves).
+
+---
+
+## New in `v1.0.0-rc.6` (Since `v1.0.0-rc.5`)
+
+- **Dropped Items Are Yours to Leave (`5f4845f`):** Items you drop are marked (serialized as the optional `"drp"` key; older saves load unchanged) so automation respects your intent — auto-explore no longer scoops them up underfoot or paths toward them as loot, and tapping your own tile walks past them. An explicit `Get` still picks them up, and the mark clears once carried.
+- **Faction Consequences, Spelled Out (`0986cda`):** The NPC dialog's Back/Refuse choices now state before you click: `+1` Standing with this person, `-1` with any named rival you have met, which way the house leans (and that attested Ways and later colleagues follow it), and the `+2`/`-2` thresholds where help improves or is refused. Log messages repeat the outcome, the People sheet carries a legend with per-person *trusted*/*shut out* tags, and NPC hover tooltips explain a high or bottomed-out Standing.
+- **Progression Pacing Pass (`c21016b`):** Talent points now arrive on even levels only (`2, 4, 6, …`), tier 2 requires level `3` and tier 3 requires level `6` (was: no gate / level `3`), and the XP curve multiplier goes `15 → 16` (triangular) — so most talents no longer land before floor 3. Swept on the `talentdev` dev salt (256 runs per config vs. a clean-worktree baseline): `48.8% → 35.2% / 29.3% / 26.2% / 25.4% / 15.6%` for XP `15 / 16 / 17 / 18 / 25` with the talent levers held constant; `16` is the mildest measured slowdown that keeps both approved levers. Evidence in `balance/CHANGES.md` §8.
+- **Verification (`v1.0.0-rc.6`):** `tests/run_tests.gd` **`258/258` passed (`5410` checks)**.
 
 ---
 
