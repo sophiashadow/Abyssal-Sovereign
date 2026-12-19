@@ -93,9 +93,9 @@ static func explore_step(w: World, st: Dictionary) -> Dictionary:
 			(st["seen"] as Dictionary)[key] = true
 			return _res(false, "%s is here. Decide for yourself; auto-explore never chooses for you." % Ecology.label(feat))
 	var bl: Dictionary = st["bl"]
-	if not m.items_at(me).is_empty() and not bl.has(me):
+	if not bl.has(me) and not takeable_at(w, m, me).is_empty():
 		var carried := w.player.inventory.size()
-		if w.player_pickup() and (w.player.inventory.size() != carried or m.items_at(me).is_empty()):
+		if w.player_pickup(true) and (w.player.inventory.size() != carried or takeable_at(w, m, me).is_empty()):
 			st["hp"] = w.player.hp
 			return _res(true, "")
 		bl[me] = true
@@ -125,6 +125,15 @@ static func _res(acted: bool, stop: String) -> Dictionary:
 	return {"acted": acted, "stop": stop, "done": false}
 
 
+## Ground items automation may take: everything the player did not drop.
+static func takeable_at(w: World, m: FloorMap, p: Vector2i) -> Array:
+	var out: Array = []
+	for it in m.items_at(p):
+		if not it.dropped:
+			out.append(it)
+	return out
+
+
 static func _feature_near(m: FloorMap, p: Vector2i) -> Dictionary:
 	var spots: Array[Vector2i] = [p]
 	for d in Grid.DIRS_8:
@@ -138,7 +147,7 @@ static func _feature_near(m: FloorMap, p: Vector2i) -> Dictionary:
 
 static func _target_live(w: World, m: FloorMap, q: Vector2i) -> bool:
 	for it in m.items_at(q):
-		if w._can_carry(w.player, it):
+		if not it.dropped and w._can_carry(w.player, it):
 			return true
 	for d in Grid.DIRS_8:
 		if m.in_bounds(q + d) and not m.is_explored(q + d):
@@ -153,7 +162,7 @@ static func _pick_target(w: World, m: FloorMap, me: Vector2i, avoid: Dictionary,
 	var best_d := 1 << 30
 	for it in m.items:
 		var q := it.pos
-		if bl.has(q) or avoid.has(q) or q == me or not m.is_explored(q) or not w._can_carry(w.player, it):
+		if it.dropped or bl.has(q) or avoid.has(q) or q == me or not m.is_explored(q) or not w._can_carry(w.player, it):
 			continue
 		var dq := dist[m.idx(q)]
 		if dq >= 0 and dq < best_d:

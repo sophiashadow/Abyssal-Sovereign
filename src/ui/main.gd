@@ -2475,8 +2475,8 @@ func _on_tile_tapped(p: Vector2i) -> void:
 	var fm := world.current_floor()
 	if p == me:
 		var feat_here := fm.revealed_feature_at(me)
-		if not fm.items_at(me).is_empty():
-			world.player_pickup()
+		if not Assist.takeable_at(world, fm, me).is_empty():
+			world.player_pickup(true) # never scoops up a drop you left here; Get does
 		elif Ecology.is_interactive(feat_here):
 			_show_feature(feat_here)
 			return

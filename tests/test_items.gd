@@ -36,6 +36,29 @@ func test_pickup_and_drop() -> void:
 	ok(not TestHelpers.ascii_world(ROOM).player_pickup(), "nothing to take costs no turn")
 
 
+func test_dropped_items_survive_saves_and_refuse_auto_pickup() -> void:
+	var w := TestHelpers.ascii_world(ROOM)
+	_place(w, "rusted_blade", w.player.pos)
+	ok(w.player_pickup(), "loot taken")
+	ok(w.player_drop(w.player.inventory.size() - 1), "dropped on purpose")
+	var ground := w.current_floor().items_at(w.player.pos)
+	eq(ground.size(), 1, "back on the floor")
+	var it := ground[0]
+	ok(it.dropped, "marked as the player's drop")
+	eq(Assist.takeable_at(w, w.current_floor(), w.player.pos).size(), 0, "automation sees nothing to take")
+	var turns_before := w.turns
+	ok(not w.player_pickup(true), "the auto path refuses it")
+	eq(w.turns, turns_before, "refusal costs no turn")
+	var d := it.to_dict()
+	ok(bool(d.get("drp", false)), "the flag serializes")
+	ok(Item.from_dict(d).dropped, "and round-trips")
+	var legacy := d.duplicate()
+	legacy.erase("drp")
+	ok(not Item.from_dict(legacy).dropped, "saves from before the flag load as a normal item")
+	ok(w.player_pickup(), "an explicit Get still takes it")
+	ok(not w.player.inventory.back().dropped, "cleared once carried again")
+
+
 func test_stackables_share_a_slot() -> void:
 	var w := TestHelpers.ascii_world(ROOM) # knights start with one salve
 	var slots := w.player.inventory.size()

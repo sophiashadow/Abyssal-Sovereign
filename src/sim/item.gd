@@ -15,6 +15,9 @@ var mods: Dictionary = {}
 var resists: Dictionary = {}
 var bonus_damage_type: String = ""
 var bonus_status: String = ""
+## True while the player has deliberately left this on the floor. Auto-explore
+## and tap-to-walk ignore it; an explicit Get still takes it.
+var dropped: bool = false
 
 
 func def(db: ContentDB) -> Dictionary:
@@ -113,7 +116,7 @@ func to_dict() -> Dictionary:
 		"id": id, "t": template_id, "q": quantity, "x": pos.x, "y": pos.y,
 		"rar": rarity, "aff": affixes.duplicate(), "buc": buc, "idn": identified,
 		"mods": mods.duplicate(true), "res": resists.duplicate(true),
-		"dt": bonus_damage_type, "st": bonus_status,
+		"dt": bonus_damage_type, "st": bonus_status, "drp": dropped,
 	}
 
 
@@ -132,4 +135,5 @@ static func from_dict(d: Dictionary) -> Item:
 	it.resists = Actor._ints(d.get("res", {}))
 	it.bonus_damage_type = String(d.get("dt", ""))
 	it.bonus_status = String(d.get("st", ""))
+	it.dropped = bool(d.get("drp", false)) # optional: absent in older saves
 	return it

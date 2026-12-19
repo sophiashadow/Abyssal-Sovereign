@@ -57,6 +57,24 @@ func test_explore_collects_items_it_passes() -> void:
 	ok(w.current_floor().items_at(Vector2i(30, 1)).is_empty(), "it left the floor")
 
 
+func test_explore_leaves_dropped_items_on_the_floor() -> void:
+	var w := _world()
+	var it := w._new_item("healing_salve")
+	it.pos = w.player.pos
+	it.dropped = true # the player put it here on purpose
+	w.current_floor().items.append(it)
+	var before := _pack_count(w)
+	var st := Assist.new_state()
+	Assist.explore_run(w, st, 300)
+	eq(_pack_count(w), before, "never scoops a drop back up")
+	ok(w.current_floor().items.has(it), "still on the floor where it was left")
+	ok(it.dropped, "still marked as the player's drop")
+	eq(Assist.takeable_at(w, w.current_floor(), it.pos).size(), 0, "automation sees nothing to take")
+	w.player.pos = it.pos # stand back on it by hand
+	ok(w.player_pickup(), "an explicit Get still takes it")
+	eq(_pack_count(w), before + 1, "in the pack now")
+
+
 func test_explore_stops_for_a_hostile_and_never_attacks() -> void:
 	var w := _world(["######################################", "#@..................................g#", "######################################"], {"g": "ghoul"})
 	var foe := TestHelpers.monster(w, "ghoul")

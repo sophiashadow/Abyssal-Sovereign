@@ -746,19 +746,27 @@ func player_wait() -> bool:
 	return _finish_player_action(COST_WAIT)
 
 
-func player_pickup() -> bool:
+func player_pickup(skip_dropped: bool = false) -> bool:
 	if state != State.PLAYING:
 		return false
 	var here := current_floor().items_at(player.pos)
 	if here.is_empty():
 		log_msg("There is nothing here to take.")
 		return false
-	var it := here[0]
+	var it: Item = null
+	for cand in here:
+		if skip_dropped and cand.dropped:
+			continue
+		it = cand
+		break
+	if it == null:
+		return false # only the player's own drops are here; nothing to auto-take
 	if not _can_carry(player, it):
 		log_msg("Your pack is full.", "danger")
 		return false
 	current_floor().items.erase(it)
 	var shown := item_name(it)
+	it.dropped = false
 	_add_to_inventory(player, it)
 	log_msg("You take the %s." % shown, "good")
 	return _finish_player_action(COST_ITEM)
@@ -770,6 +778,7 @@ func player_drop(index: int) -> bool:
 	var it := player.inventory[index]
 	player.inventory.remove_at(index)
 	it.pos = player.pos
+	it.dropped = true # left here on purpose: automation must not take it back
 	current_floor().items.append(it)
 	log_msg("You drop the %s." % item_name(it))
 	return _finish_player_action(COST_ITEM)

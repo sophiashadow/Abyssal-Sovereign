@@ -10,6 +10,9 @@ const ACTOR_KEYS := ["id", "t", "name", "glyph", "color", "player", "x", "y", "h
 	"stat_points", "talent_points", "resource", "talents", "cooldowns",
 	"resists", "specials", "elite", "flags"]
 const ITEM_KEYS := ["id", "t", "q", "x", "y", "rar", "aff", "buc", "idn", "mods", "res", "dt", "st"]
+# Optional item keys are allowed and absent in older saves: "drp" (the player
+# dropped this item on purpose; automation leaves it alone) is read with a
+# default of false by Item.from_dict, so it must never be required here.
 const FLOOR_KEYS := ["floor_id", "depth", "w", "h", "tiles", "explored", "up", "down", "exit", "actors", "items", "features", "portals"]
 
 
