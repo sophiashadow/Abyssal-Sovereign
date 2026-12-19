@@ -272,6 +272,19 @@ Spec: `docs/M8_SPEC.md`.
 - **Verified:** targeted `test_m7_hints` 7/7, `test_combat` 12/12, `test_m8_audio` 3/3, `test_content` 7/7; full `tools/test.sh` **253 tests, 253 passed, 5327 checks**; `tools/verify.sh --exports` exit 0; `tools/package_rc.sh` exit 0 (SHA256SUMS OK, version still `v1.0.0-rc.3`, no new tag/release); web smoke PASS. Windows/Android runtime NOT_RUN.
 - **Merge & live check (2026-12-18):** committed `17a7e0e` on `ux-web-audio-pass`, merged `--no-ff` as `962be08`, pushed; Pages workflow run succeeded and the **live** build was verified in headless Chrome (fresh profile): boots clean, AudioContext `suspended -> running` on first click, no page exceptions. Local installs re-synced (binary SHA-256 `7890bdfd...` parity across build, `~/.local/opt`, `~/Applications`; release SHA256SUMS `a49200d4` linux / `7882b30f` windows / `d58b9584` web / `790a263c` android). Audible playback on the reporting player's browser/device remains the open retest item — ask for browser/OS if it persists.
 
+### Control Scaling Pass — Phone & Touch Ergonomics (2026-12-19, uncommitted locally on `main`)
+
+- **Problem:** No independent `control_scale` setting existed, and portrait/landscape touch controls were hard-clamped small (`52px`/`54px` D-pad, `42px`/`44px` action buttons, `40px` quick bar), making thumb controls tiny on phones (especially with Godot `canvas_items` + `expand` scaling).
+- **Changed (`src/ui/game_settings.gd`, `src/ui/main.gd`, `src/ui/explain.gd`):**
+  - Added `GameSettings.CONTROL_SCALES` (`[0.85, 1.0, 1.15, 1.3, 1.5, 1.75]`), `control_scale_index` (defaults to `1.0×` desktop, `1.3×` on `OS.has_feature("mobile")`), `control_scale()`, and `[display]` persistence + clamping.
+  - Added `"Control size"` stepper under **Settings → Display** with tooltip explanation in `Explain.setting("control_scale")`.
+  - Scaled quick bar, portrait dock (D-pad, action grid height/columns, font size, `Stats` button, collapsible Stats drawer offset), landscape touch sidebar (`side_w`, D-pad, action grid, font size, `Stats` button), and `_stepper()` `−`/`+` buttons by `control_scale()`, while clamping cleanly against usable viewport width and height so nothing overflows on narrow/short screens.
+- **Verified (local Linux, Godot `4.7.2.stable`, `GL Compatibility`, `DISPLAY=:0`):**
+  - `tests/run_tests.gd`: **`254 tests, 254 passed, 0 failed, 5331 checks, 234.3s`** (new `test_m7_settings::test_control_scale_clamps_and_persists`).
+  - `tools/ui_rc2_adversarial.gd`: `40 steps, 0 failures` at `480x800`, `720x1280`, `1280x720`, and `2340x1080` (now asserts `up_b.size.x >= 44.0` at max `control_scale`).
+  - `tools/ui_smoke.gd`: `39 steps, 0 failures` at `720x1280` and `1280x720`.
+  - **NOT_RUN:** physical Android/phone install, platform exports, and commit/push.
+
 ## Do not
 
 - Modify FALSE LIGHT, Sovereign-Ops or any other repository. FALSE LIGHT documents are read-only sources.

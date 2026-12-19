@@ -86,14 +86,18 @@ func _advance() -> bool:
 			if _find_button(main, "Stats ▴") != null:
 				_press("Stats ▴")
 		6:
-			# Switch to maximum text scale (1.75x) + Left-handed layout.
+			# Switch to maximum text scale (1.75x) + max control scale (1.75x) + Left-handed layout.
 			main.settings.text_scale_index = GameSettings.TEXT_SCALES.size() - 1
+			main.settings.control_scale_index = GameSettings.CONTROL_SCALES.size() - 1
 			main.settings.left_handed = true
 			main._apply_theme()
 			main._build_game_screen()
 			wait = 3
 		7:
 			_assert_movement_bounds("left_handed_max_scale_1.75x")
+			var up_b := _find_button(main, "↑")
+			if up_b != null:
+				_check(up_b.size.x >= 44.0, "max control_scale enlarges D-pad comfortably (got %.1f)" % up_b.size.x)
 			if _find_button(main, "Stats ▾") != null:
 				_press("Stats ▾")
 			wait = 3
@@ -103,6 +107,7 @@ func _advance() -> bool:
 				_press("Stats ▴")
 			# Restore readable scale while testing modals & interactions.
 			main.settings.text_scale_index = 2
+			main.settings.control_scale_index = 1
 			main.settings.left_handed = false
 			main._apply_theme()
 			main._build_game_screen()

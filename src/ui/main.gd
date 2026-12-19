@@ -917,7 +917,9 @@ func _make_dpad(cell: float, sep: int, font_px: int = -1) -> Control:
 func _make_quick_bar(s: float, include_menu: bool = false, font_px: int = -1) -> HBoxContainer:
 	var quick := HBoxContainer.new()
 	quick.add_theme_constant_override("separation", 4)
-	var bh := clampf(32.0 * minf(s, 1.2), 28.0, 40.0)
+	var cs := settings.control_scale()
+	var eff := maxf(minf(s, 1.2), cs)
+	var bh := clampf(34.0 * eff, 30.0, 62.0)
 	_render_btn = _btn("Tiles" if settings.render_mode == "tiles" else "Glyph", func() -> void:
 		settings.render_mode = "glyph" if settings.render_mode == "tiles" else "tiles"
 		settings.save_to_disk()
@@ -1280,9 +1282,13 @@ func _build_game_screen() -> void:
 		bars_col.add_child(_hud_compact)
 		hdr_row.add_child(bars_col)
 		var avail_w := maxf(240.0, vp.x - safe.x - safe.z - 16.0)
-		var dock_fs := clampi(mini(_fs(0.84), int(avail_w / 24.0)), 13, 21)
+		var avail_h := maxf(400.0, vp.y - safe.y - safe.w)
+		var cs := settings.control_scale()
+		var eff_fs := maxf(s, cs * 0.92)
+		var dock_fs := clampi(mini(int(round(20.0 * 0.84 * eff_fs)), int(avail_w / 22.0)), 13, 28)
+		var stats_bh := clampf(34.0 * maxf(minf(s, 1.2), cs), 32.0, 58.0)
 		_stats_btn = _btn("Stats ▴" if _hud_stats_expanded else "Stats ▾", _toggle_stats_drawer, 68.0)
-		_stats_btn.custom_minimum_size.y = clampf(32.0 * minf(s, 1.2), 32.0, 40.0)
+		_stats_btn.custom_minimum_size.y = stats_bh
 		_stats_btn.focus_mode = Control.FOCUS_NONE
 		_bind_explain(_stats_btn, Explain.action("Stats", settings))
 		_compact_btn(_stats_btn, dock_fs)
@@ -1303,10 +1309,13 @@ func _build_game_screen() -> void:
 			var dock_hb := HBoxContainer.new()
 			dock_hb.add_theme_constant_override("separation", 6)
 			dock.add_child(dock_hb)
-			var cell := clampf(avail_w * 0.10, 36.0, 52.0)
+			var base_cell := clampf(avail_w * 0.11, 38.0, 74.0) * cs
+			var max_w_cell := floorf((avail_w - 190.0) / 3.0)
+			var max_h_cell := floorf((avail_h * 0.28) / 3.0)
+			var cell := clampf(base_cell, 36.0, maxf(36.0, minf(84.0, minf(max_w_cell, max_h_cell))))
 			var pad := _make_dpad(cell, 3, dock_fs)
-			var cols := 4 if avail_w >= 640.0 else 3
-			var btn_h := clampf(36.0 * minf(s, 1.18), 34.0, 44.0)
+			var cols := 4 if (avail_w >= 680.0 and cs < 1.5) else 3
+			var btn_h := clampf(38.0 * maxf(minf(s, 1.18), cs), 34.0, maxf(36.0, minf(68.0, floorf(avail_h * 0.085))))
 			var act_grid := _make_action_grid(cols, btn_h, 3, false, true, dock_fs, false)
 			if settings.left_handed:
 				dock_hb.add_child(pad)
@@ -1315,7 +1324,8 @@ func _build_game_screen() -> void:
 				dock_hb.add_child(act_grid)
 				dock_hb.add_child(pad)
 		else:
-			dock.add_child(_make_action_grid(4 if avail_w < 640.0 else 6, clampf(36.0 * minf(s, 1.18), 34.0, 44.0), 3, false, true, dock_fs, false))
+			var p_btn_h := clampf(36.0 * maxf(minf(s, 1.18), cs), 34.0, maxf(36.0, minf(64.0, floorf(avail_h * 0.08))))
+			dock.add_child(_make_action_grid(4 if avail_w < 640.0 else 6, p_btn_h, 3, false, true, dock_fs, false))
 		root.add_child(dock)
 
 		var drawer := PanelContainer.new()
@@ -1329,7 +1339,8 @@ func _build_game_screen() -> void:
 		drawer.anchor_bottom = 0.0
 		drawer.offset_left = safe.x + 8.0
 		drawer.offset_right = -(safe.z + 8.0)
-		drawer.offset_top = safe.y + clampf(94.0 * minf(s, 1.25), 88.0, 128.0)
+		var qb_h := clampf(34.0 * maxf(minf(s, 1.2), cs), 30.0, 62.0)
+		drawer.offset_top = safe.y + clampf(62.0 * minf(s, 1.25) + qb_h + 12.0, 96.0, 172.0)
 		drawer.grow_vertical = Control.GROW_DIRECTION_END
 		var dscroll := ScrollContainer.new()
 		dscroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -1358,9 +1369,11 @@ func _build_game_screen() -> void:
 	left.add_child(log_panel)
 
 	var side_panel := PanelContainer.new()
-	var side_w := clampf((320.0 if settings.touch_controls else 332.0) * minf(s, 1.25), 260.0, vp.x * 0.38)
+	var cs_l := settings.control_scale()
+	var side_w := clampf((320.0 if settings.touch_controls else 332.0) * minf(maxf(s, cs_l * 0.95) if settings.touch_controls else s, 1.4 if settings.touch_controls else 1.25), 260.0, vp.x * (0.44 if settings.touch_controls else 0.38))
 	side_panel.custom_minimum_size.x = side_w
-	var side_fs := clampi(mini(_fs(0.80), int(side_w / 18.0)), 12, 19)
+	var eff_side_fs := maxf(s, cs_l * 0.92) if settings.touch_controls else s
+	var side_fs := clampi(mini(int(round(20.0 * 0.80 * eff_side_fs)), int(side_w / 17.0)), 12, 24 if settings.touch_controls else 19)
 	var side := VBoxContainer.new()
 	side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	side.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -1438,7 +1451,7 @@ func _build_game_screen() -> void:
 		bars.add_child(_subj_bar)
 		hdr.add_child(bars)
 		_stats_btn = _btn("Stats ▴" if _hud_stats_expanded else "Stats ▾", _toggle_stats_drawer, 68.0)
-		_stats_btn.custom_minimum_size.y = 32.0
+		_stats_btn.custom_minimum_size.y = clampf(34.0 * maxf(minf(s, 1.2), cs_l), 32.0, 56.0)
 		_stats_btn.focus_mode = Control.FOCUS_NONE
 		_bind_explain(_stats_btn, Explain.action("Stats", settings))
 		_compact_btn(_stats_btn, side_fs)
@@ -1462,9 +1475,15 @@ func _build_game_screen() -> void:
 		ctrl_vb.add_child(drawer_l)
 		ctrl_vb.add_child(_quick_talents_box)
 		ctrl_vb.add_child(_make_quick_bar(s, false, side_fs))
-		ctrl_vb.add_child(_make_action_grid(4 if side_w >= 290.0 else 3, clampf(34.0 * minf(s, 1.15), 32.0, 42.0), 3, true, true, side_fs, false))
+		var l_btn_h := clampf(36.0 * maxf(minf(s, 1.15), cs_l), 32.0, 62.0)
+		var l_cols := 4 if (side_w >= 290.0 and cs_l < 1.5) else 3
+		ctrl_vb.add_child(_make_action_grid(l_cols, l_btn_h, 3, true, true, side_fs, false))
 		side.add_child(ctrl_scroll)
-		var cell := clampf((vp.y - safe.y - safe.w) * 0.068, 36.0, 54.0)
+		var avail_lh := maxf(300.0, vp.y - safe.y - safe.w)
+		var base_lcell := clampf(avail_lh * 0.078, 38.0, 68.0) * cs_l
+		var max_lw_cell := floorf((side_w - 30.0) / 3.0)
+		var max_lh_cell := floorf(avail_lh * 0.145)
+		var cell := clampf(base_lcell, 36.0, maxf(36.0, minf(84.0, minf(max_lw_cell, max_lh_cell))))
 		var pad_center := CenterContainer.new()
 		pad_center.add_child(_make_dpad(cell, 3, side_fs))
 		side.add_child(pad_center)
@@ -3783,6 +3802,10 @@ func _show_settings(back: Callable) -> void:
 			func(d: int) -> void:
 				settings.text_scale_index = clampi(settings.text_scale_index + d, 0, GameSettings.TEXT_SCALES.size() - 1)
 				rebuild.call()), "text_size"))
+		col.add_child(tip.call(_stepper("Control size", "%d%%" % int(round(settings.control_scale() * 100)),
+			func(d: int) -> void:
+				settings.control_scale_index = clampi(settings.control_scale_index + d, 0, GameSettings.CONTROL_SCALES.size() - 1)
+				rebuild.call()), "control_scale"))
 		col.add_child(tip.call(_stepper("Map tile size", "%d px" % settings.tile_size(),
 			func(d: int) -> void:
 				settings.tile_size_index = clampi(settings.tile_size_index + d, 0, GameSettings.TILE_SIZES.size() - 1)
@@ -4033,12 +4056,13 @@ func _stepper(title: String, value: String, change: Callable) -> Control:
 	var l := _label(title)
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(l)
-	row.add_child(_btn("−", func() -> void: change.call(-1), 56.0 * settings.text_scale()))
+	var btn_scale := maxf(settings.text_scale(), settings.control_scale())
+	row.add_child(_btn("−", func() -> void: change.call(-1), 56.0 * btn_scale))
 	var v := _label(value, Palette.FALSE_SUN)
 	v.custom_minimum_size.x = 110.0 * settings.text_scale()
 	v.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	row.add_child(v)
-	row.add_child(_btn("+", func() -> void: change.call(1), 56.0 * settings.text_scale()))
+	row.add_child(_btn("+", func() -> void: change.call(1), 56.0 * btn_scale))
 	return row
 
 

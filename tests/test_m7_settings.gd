@@ -39,3 +39,20 @@ func test_log_filter_presets_and_view_options_are_in_range() -> void:
 	ok(s.log_filter_name() != "", "out-of-range index is clamped, not a crash")
 	ok(s.inv_sort_index < Assist.SORTS.size() and s.inv_filter_index < Assist.FILTERS.size(), "pack options index valid lists")
 	ok(s.warn_descent and s.confirm_destructive, "advisories and confirmations default on")
+
+
+func test_control_scale_clamps_and_persists() -> void:
+	var s := GameSettings.new()
+	eq(s.control_scale(), GameSettings.CONTROL_SCALES[s.control_scale_index], "control_scale matches index")
+	s.control_scale_index = 99
+	eq(s.control_scale(), GameSettings.CONTROL_SCALES[GameSettings.CONTROL_SCALES.size() - 1], "high index clamps to max")
+	s.control_scale_index = -5
+	eq(s.control_scale(), GameSettings.CONTROL_SCALES[0], "low index clamps to min")
+	var tmp := "user://test_control_scale_settings.cfg"
+	s.control_scale_index = GameSettings.CONTROL_SCALES.size() - 1
+	s.save_to_path(tmp)
+	var loaded := GameSettings.new()
+	loaded.control_scale_index = 0
+	loaded.load_from_path(tmp)
+	eq(loaded.control_scale_index, GameSettings.CONTROL_SCALES.size() - 1, "control_scale_index round-trips")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp))

@@ -5,6 +5,7 @@ extends RefCounted
 
 const PATH := "user://settings.cfg"
 const TEXT_SCALES: Array[float] = [0.85, 1.0, 1.15, 1.3, 1.5, 1.75]
+const CONTROL_SCALES: Array[float] = [0.85, 1.0, 1.15, 1.3, 1.5, 1.75]
 const TILE_SIZES: Array[int] = [16, 20, 24, 28, 32, 40, 48, 64]
 const ZOOM_LEVELS: Array[float] = [0.75, 1.0, 1.25, 1.5, 2.0]
 const COLOR_MODES: Array[String] = ["Standard", "Deutan/Protan", "Tritan"]
@@ -12,6 +13,7 @@ const ANIM_SPEEDS: Array[float] = [0.5, 1.0, 1.5, 2.0]
 const FLASH_LEVELS: Array[float] = [0.0, 0.3, 0.6, 1.0]
 
 var text_scale_index: int = 1
+var control_scale_index: int = 1
 var tile_size_index: int = 4
 ## M8.2 presentation & accessibility preferences (never affect simulation).
 var render_mode: String = "tiles" ## "tiles" or "glyph"
@@ -131,12 +133,17 @@ func _init() -> void:
 	touch_controls = DisplayServer.is_touchscreen_available() or OS.has_feature("mobile")
 	if OS.has_feature("mobile"):
 		text_scale_index = 2
+		control_scale_index = 3
 		tile_size_index = 4
 		camera_zoom = 1.5
 
 
 func text_scale() -> float:
 	return TEXT_SCALES[clampi(text_scale_index, 0, TEXT_SCALES.size() - 1)]
+
+
+func control_scale() -> float:
+	return CONTROL_SCALES[clampi(control_scale_index, 0, CONTROL_SCALES.size() - 1)]
 
 
 func tile_size() -> int:
@@ -258,6 +265,7 @@ func load_from_path(path: String) -> void:
 	if cfg.load(path) != OK:
 		return
 	text_scale_index = clampi(_cfg_int(cfg, "display", "text_scale_index", text_scale_index), 0, TEXT_SCALES.size() - 1)
+	control_scale_index = clampi(_cfg_int(cfg, "display", "control_scale_index", control_scale_index), 0, CONTROL_SCALES.size() - 1)
 	tile_size_index = clampi(_cfg_int(cfg, "display", "tile_size_index", tile_size_index), 0, TILE_SIZES.size() - 1)
 	var rm := _cfg_str(cfg, "display", "render_mode", render_mode)
 	render_mode = rm if rm in ["tiles", "glyph"] else "tiles"
@@ -326,6 +334,7 @@ func save_to_disk() -> void:
 func save_to_path(path: String) -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("display", "text_scale_index", text_scale_index)
+	cfg.set_value("display", "control_scale_index", control_scale_index)
 	cfg.set_value("display", "tile_size_index", tile_size_index)
 	cfg.set_value("display", "render_mode", render_mode)
 	cfg.set_value("display", "integer_scale", integer_scale)

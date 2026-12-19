@@ -599,6 +599,7 @@ static func setting(id: String) -> Dictionary:
 		"vol_narrative": return make("Narrative SFX Volume", "Relics, contracts, discoveries, and Sphere transitions.")
 		"key_preset": return make("Control Preset", "WASD, Arrows, Numpad, and Vi-keys (hjklyubn) all move out of the box with zero actions bound to W/A/S/D. Switch to WASD 8-Way to add Q/E/Z/C diagonal movement.")
 		"travel_speed": return make("Auto-Travel Speed", "Steps per second during Auto-Explore, Shift+Run, and tap-to-travel.")
+		"control_scale": return make("Control Size", "Scales on-screen D-pad, action buttons, quick bar, and steppers independently of text size. Defaults larger on mobile.")
 		"touch_controls": return make("On-Screen Touch Dock", "Shows the 3×3 directional pad and touch action grid on screen.")
 		"left_handed": return make("Left-Handed Layout", "Swaps the sidebar / D-pad side for comfortable left-handed play.")
 		"instant_auto": return make("Instant Auto-Explore & Travel", "Resolves Auto-Explore and floor travel immediately in one frame instead of stepping visibly.")
