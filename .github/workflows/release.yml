@@ -48,14 +48,24 @@ jobs:
       - name: Install Godot 4.7.2 + Export Templates
         run: ./tools/setup_godot.sh --templates
 
-      - name: Configure ephemeral Android debug keystore & Godot editor settings
+      - name: Configure Android debug keystore & Godot editor settings
+        env:
+          ANDROID_DEBUG_KEYSTORE_BASE64: ${{ secrets.ANDROID_DEBUG_KEYSTORE_BASE64 }}
+          ANDROID_DEBUG_KEYSTORE_PASS: ${{ secrets.ANDROID_DEBUG_KEYSTORE_PASS }}
+          ANDROID_DEBUG_KEY_ALIAS: ${{ secrets.ANDROID_DEBUG_KEY_ALIAS }}
         run: |
           mkdir -p ~/.config/godot
           KEYSTORE="$RUNNER_TEMP/debug.keystore"
-          if [ ! -f "$KEYSTORE" ]; then
-            keytool -genkeypair -v -keystore "$KEYSTORE" -alias androiddebugkey \
+          KS_PASS="${ANDROID_DEBUG_KEYSTORE_PASS:-android}"
+          KS_ALIAS="${ANDROID_DEBUG_KEY_ALIAS:-androiddebugkey}"
+          if [ -n "${ANDROID_DEBUG_KEYSTORE_BASE64:-}" ]; then
+            echo "Using persistent Android debug keystore from GitHub Secrets."
+            printf '%s' "$ANDROID_DEBUG_KEYSTORE_BASE64" | base64 -d > "$KEYSTORE"
+          elif [ ! -f "$KEYSTORE" ]; then
+            echo "Warning: ANDROID_DEBUG_KEYSTORE_BASE64 not set; generating ephemeral debug keystore."
+            keytool -genkeypair -v -keystore "$KEYSTORE" -alias "$KS_ALIAS" \
               -keyalg RSA -keysize 2048 -validity 10000 \
-              -storepass android -keypass android \
+              -storepass "$KS_PASS" -keypass "$KS_PASS" \
               -dname "CN=Android Debug,O=Android,C=US"
           fi
           SDK_DIR="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
@@ -64,7 +74,8 @@ jobs:
 
           [resource]
           export/android/debug_keystore = "$KEYSTORE"
-          export/android/debug_keystore_pass = "android"
+          export/android/debug_keystore_user = "$KS_ALIAS"
+          export/android/debug_keystore_pass = "$KS_PASS"
           export/android/java_sdk_path = "$JAVA_HOME"
           export/android/android_sdk_path = "$SDK_DIR"
           EOF
