@@ -119,7 +119,7 @@ All game content is JSON under a pack directory. The core pack is `content/core/
 | `name` | string | yes | |
 | `class_id` | ref:classes | yes | calling that owns this talent |
 | `tree` | string | yes | talent tree name |
-| `tier` | int ≥ 1 | yes | 1..3 (tier 3 requires level 3+) |
+| `tier` | int ≥ 1 | yes | 1..3 (tier 2 requires level 3+, tier 3 requires level 6+) |
 | `kind` | enum: passive, active | yes | |
 | `max_rank` | int ≥ 1 | yes | |
 | `prereq` | ref:talents | no | prerequisite talent |

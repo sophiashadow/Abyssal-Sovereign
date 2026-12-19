@@ -1593,7 +1593,9 @@ func can_learn_talent(tid: String) -> String:
 	var rank := player.talent_rank(tid)
 	if rank >= int(td["max_rank"]):
 		return "Already mastered."
-	if int(td["tier"]) >= 3 and player.level < 3:
+	if int(td["tier"]) >= 3 and player.level < 6:
+		return "Requires level 6."
+	if int(td["tier"]) >= 2 and player.level < 3:
 		return "Requires level 3."
 	var prereq := String(td.get("prereq", ""))
 	if prereq != "" and player.talent_rank(prereq) <= 0:
@@ -3951,9 +3953,15 @@ func _kill_monster(mon: Actor) -> void:
 # ---------------------------------------------------------------- progression
 
 static func xp_for_level(lvl: int) -> int:
-	# Total XP needed to reach `lvl`: 15 x the triangular number of (lvl - 1).
+	# Total XP needed to reach `lvl`: 16 x the triangular number of (lvl - 1).
+	# Was 15. Part of the progression pacing pass (even-level talent points,
+	# tier 2 at level 3, tier 3 at level 6): the whole sweep was measured on
+	# the `talentdev` dev salt (256 runs each, same seeds) — see
+	# balance/CHANGES.md — and 16 keeps both levers while landing bot wins at
+	# 29.3% against the 48.8% baseline (15 -> 35.2%, 17 -> 26.2%, 18 -> 25.4%,
+	# 25 -> 15.6%, which overshot).
 	var n := lvl - 1
-	return 15 * n * (n + 1) / 2
+	return 16 * n * (n + 1) / 2
 
 
 func gain_xp(amount: int) -> void:
@@ -3974,13 +3982,21 @@ func gain_xp(amount: int) -> void:
 		if player.level % 2 == 1:
 			player.base["accuracy"] = int(player.base["accuracy"]) + 1
 		player.stat_points += 1
-		player.talent_points += 1
+		# Talent points arrive on even levels only: a point every level meant a
+		# near-full tree before the third floor.
+		var talent_gain := 1 if player.level % 2 == 0 else 0
 		if player.has_trait("adaptable") and (player.level == 3 or player.level == 6):
-			player.talent_points += 1
+			talent_gain += 1
+		player.talent_points += talent_gain
 		player.resource = mini(player.max_resource(), player.resource + maxi(2, player.max_resource() / 2))
 		player.hp = mini(player.stat("max_hp"), player.hp + gain)
 		_emit_event("level_up", {"level": player.level, "pos": player.pos})
-		log_msg("You reach level %d. (+%d max health%s, +1 stat, +1 talent)" % [player.level, gain, ", +1 accuracy" if player.level % 2 == 1 else ""], "good")
+		var gains: Array[String] = ["+%d max health" % gain, "+1 stat"]
+		if player.level % 2 == 1:
+			gains.append("+1 accuracy")
+		if talent_gain > 0:
+			gains.append("+1 talent" if talent_gain == 1 else "+%d talents" % talent_gain)
+		log_msg("You reach level %d. (%s)" % [player.level, ", ".join(gains)], "good")
 
 
 # ---------------------------------------------------------------- items

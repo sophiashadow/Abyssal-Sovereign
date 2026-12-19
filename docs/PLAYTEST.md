@@ -135,3 +135,4 @@ Please score `1` (Poor / Unclear) to `5` (Strong / Natural) and add 1–3 senten
 8. **Controls, Keycaps & Hover Explainability:** Did **DCSS / Vi** or **Modern WASD** controls, keycaps on buttons, `Tab` cautious Auto-Fight, `Shift+Dir` running, the docked minimap / Visible Threats list, and hover tooltips feel intuitive? Did any element still lack a clear hover explanation?
 9. **Replayability:** How distinct did different Origins, Callings, Relics, and Mask stances feel across runs?
 10. **Memorable Encounters & Friction:** Name one encounter or moment that stood out positively, and the single worst UI or mechanical friction point you hit.
+11. **Progression & Backing:** Did talent points arrive at a satisfying rate (points on even levels, tier 2 at level 3, tier 3 at level 6, slower XP), and were the costs of backing or refusing an institution's pole spelled out clearly before you chose?

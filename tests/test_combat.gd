@@ -135,17 +135,17 @@ func test_deathless_survives_once_per_floor() -> void:
 
 func test_kills_award_xp_and_levels() -> void:
 	eq(World.xp_for_level(1), 0, "level 1")
-	eq(World.xp_for_level(2), 15, "level 2")
-	eq(World.xp_for_level(3), 45, "level 3")
-	eq(World.xp_for_level(4), 90, "level 4")
+	eq(World.xp_for_level(2), 16, "level 2")
+	eq(World.xp_for_level(3), 48, "level 3")
+	eq(World.xp_for_level(4), 96, "level 4")
 	var w := _duel("human", "fallen_knight")
 	var mon := TestHelpers.monster(w, "catalogued_dead")
 	var max_before := w.player.stat("max_hp")
 	w.apply_damage(mon, 999, "test")
 	ok(not mon.is_alive(), "killed")
 	eq(w.player.xp, 8, "6 xp x 1.25 human bonus, rounded")
-	w.gain_xp(7)
-	eq(w.player.level, 2, "15 xp reaches level 2")
+	w.gain_xp(8)
+	eq(w.player.level, 2, "16 xp reaches level 2")
 	eq(w.player.stat("max_hp"), max_before + 6, "knight 5 + human 1 per level")
 
 

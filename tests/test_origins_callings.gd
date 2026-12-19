@@ -77,7 +77,7 @@ func test_new_callings_ward_sigil_snare_and_save_roundtrip() -> void:
 		"#@...r#",
 		"#######",
 	], {"r": "warren_rat"}, "unrecorded", "ophite_binder", 14)
-	w.player.level = 3
+	w.player.level = 6 # ophite_ward is tier 3: gated behind level 6
 	w.player.talent_points = 3
 	w.player.resource = 12
 	ok(w.player_learn_talent("place_snare"), "learned place_snare")

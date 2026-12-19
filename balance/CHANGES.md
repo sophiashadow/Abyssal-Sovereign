@@ -125,3 +125,23 @@ Results (bot play, Exile; not human calibration):
 No-change verdicts: the Serpent's Recurver (void, hexed) is untouched — its strength is an intended artifact payoff; counters are tactical (LOS, screens, capped ward), not immunities. Non-`kite_ranged` casters keep standing their ground (identity + a readable counterplay: rush them). There are no D8/D9 floors: the spine is depths 1-7 (28 floors), so the ramp lands on D5-D7 instead. Occultist-specialist 0% persists across HEAD/draft/pass on this salt — a pre-existing bot mask-discipline gap (mk1), not introduced here. D3 Choir Cantor Prime remains the largest late cluster on the validation salt (11 deaths); flagged for human playtest, not re-tuned against the spent salt.
 
 Tests: targeted `test_bestiary` (7), `test_dungeon` (6), `test_ai` (7), `test_save` (16), `test_m7_difficulty` (13) pass; full suite `tools/test.sh`: 250 tests, 250 passed, 5317 checks. Summaries: `balance/diffpass_{head,before,after2,validation}_summary.md`.
+
+## 8. Progression Pacing — Talent Points, Tier Gates and XP Curve (`talent_*`, 2026-12-19)
+
+- **Finding (owner).** "The game is a bit too easy and I've already got most of the talents before floor 3." The mechanics agreed: every level granted `+1` talent point (on top of the 1 at character creation and Human's `adaptable` bonus at levels 3 and 6), tier 2 had no level gate at all and tier 3 unlocked at level 3. Bots entered depth 3 at mean level 4.0 and a full run learned `88/104` talents on this salt (102/104 on the earlier held-out `v9_rc1`).
+- **Change.** `src/sim/world.gd`: talent point on even levels only (2, 4, 6, …; the `adaptable` bonus at 3 and 6 is unchanged); tier 2 requires level 3, tier 3 requires level 6; XP curve multiplier `15 -> 16` (triangular). The level-up line now lists what was actually granted. Docs: `DESIGN.md`, `docs/CONTENT_SCHEMA.md`, and questionnaire item 11 in `docs/PLAYTEST.md`.
+- **Sweep (dev salt `talentdev`, 256 runs each: 64 origin/calling pairs x 2 seeds x policies `baseline`/`specialist`, Exile profile).** The unmodified baseline was run in a separate worktree at `c3f9903` so every row shares seeds, monster placement and loot with it; `xp15`/`xp16`/`xp17` were isolated in worktrees that differ from the committed code only in the XP multiplier.
+
+| Config | Wins | Run-end level | Talents/run | Level at D3 entry |
+|---|---:|---:|---:|---:|
+| baseline rc.5 (`talent_base`) | 125/256 (48.8%) | 9.5 | 6.5 | 4.0 |
+| talent levers + XP 15 (`talent_xp15`) | 90/256 (35.2%) | 8.6 | 4.2 | 4.0 |
+| **talent levers + XP 16 (`talent_xp16`, chosen)** | **75/256 (29.3%)** | 8.0 | 4.0 | 3.8 |
+| talent levers + XP 17 (`talent_xp17`) | 67/256 (26.2%) | 7.6 | 3.9 | 3.7 |
+| talent levers + XP 18 (`talent_after2`) | 65/256 (25.4%) | 7.3 | 3.8 | 3.6 |
+| talent levers + XP 25 (`talent_after`) | 40/256 (15.6%) | 5.2 | 3.0 | 3.1 |
+
+- **Decision.** XP 25 overshot (15.6% wins, d2/d3 death spike, run-end level 5.2) and was rejected in favour of 18, then of 16: the mildest measured slowdown that still keeps both approved levers (talent pacing *and* slower XP) while landing bot wins at 29.3% against 48.8%. Death profile at the chosen setting shifts later rather than earlier-deadly: `{d1:1, d2:35, d3:54, d4:40, d5:30, d6:13, d7:6}` vs baseline `{d1:1, d2:29, d3:42, d4:20, d5:22, d6:7, d7:6}`; `attrition` deaths 65 -> 91, `underlevelled` unchanged at 2, and depth-3 entry level only 4.0 -> 3.8 (the talent gates, not the level curve, carry most of the early difficulty).
+- **Reversibility.** All three knobs are single constants in `world.gd` (`xp_for_level`, the even-level talent grant, the two tier gates) and every measured config is one number away; summaries `balance/talent_{base,xp15,xp16,xp17,after,after2}_summary.md` keep the evidence for each.
+- **Not done / next.** No held-out salt was claimed (`balance/validation_ledger.txt` untouched): these are dev-seed bot numbers, not human calibration, and bot talent heuristics are not human play. Human feel — point rate, tier-2/tier-3 arrival, whether Exile now feels fair rather than punishing — is questionnaire item 11 in `docs/PLAYTEST.md`.
+- **Tests.** `test_combat` (XP table and level-2 threshold), `test_talents` (tier gates, `adaptable` point count), `test_origins_callings` (tier-3 learn) updated; full suite `tools/test.sh`: 258 tests, 5410 checks, no engine errors.

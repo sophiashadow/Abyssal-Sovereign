@@ -12,12 +12,15 @@ func test_talent_trees_and_prereq_level_gating() -> void:
 	ok(w.can_learn_talent("iron_cleave") != "", "cannot skip tier 1 prereq")
 	ok(w.player_learn_talent("sunder_strike"), "learned tier 1")
 	eq(w.player.talent_rank("sunder_strike"), 1, "rank 1")
-	w.player.talent_points += 2
-	ok(w.player_learn_talent("iron_cleave"), "learned tier 2 after prereq")
-	ok(w.can_learn_talent("executioners_vow") != "", "tier 3 gated behind level 3")
+	ok(w.can_learn_talent("iron_cleave") != "", "tier 2 waits for level 3")
 	w.gain_xp(World.xp_for_level(3))
 	eq(w.player.level, 3, "reached level 3")
-	ok(w.can_learn_talent("executioners_vow") == "", "tier 3 unlocked at level 3")
+	eq(w.player.talent_points, 2, "points come from level 2 and the human bonus at 3")
+	ok(w.player_learn_talent("iron_cleave"), "learned tier 2 after prereq and level")
+	ok(w.can_learn_talent("executioners_vow") != "", "tier 3 gated behind level 6")
+	w.gain_xp(World.xp_for_level(6))
+	eq(w.player.level, 6, "reached level 6")
+	ok(w.can_learn_talent("executioners_vow") == "", "tier 3 unlocked at level 6")
 	ok(w.player_learn_talent("executioners_vow"), "learned tier 3")
 
 
@@ -32,7 +35,7 @@ func test_attribute_allocation_and_adaptable_bonus() -> void:
 	eq(h.player.stat("will"), will_before + 1, "will increased")
 	eq(h.player.max_resource(), max_res + 2, "resonance cap scaled with will")
 	h.gain_xp(World.xp_for_level(3))
-	eq(h.player.talent_points, 4, "human adaptable got bonus talent point at level 3 (1+2+1)")
+	eq(h.player.talent_points, 3, "human adaptable bonus at level 3 (1 start + level 2 + bonus)")
 
 
 func test_resource_spending_cooldowns_and_active_talents() -> void:
