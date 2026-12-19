@@ -474,9 +474,15 @@ static func tile(w: World, db: ContentDB, p: Vector2i, settings: GameSettings = 
 			if db.has("npcs", nid):
 				var ndef := db.get_def("npcs", nid)
 				var fdef := db.get_def("factions", String(ndef["faction"]))
+				var st := w.npc_standing_of(nid)
+				var st_txt := ""
+				if st >= 2:
+					st_txt = " · Trusted: their help is improved"
+				elif st <= -2:
+					st_txt = " · Shut out: they refuse you"
 				return make(
 					String(ndef["name"]),
-					"%s · Standing %+d · Service: %s." % [String(fdef["name"]), w.npc_standing_of(nid), String(ndef["service"]).replace("_", " ")],
+					"%s · Standing %+d%s · Service: %s." % [String(fdef["name"]), st, st_txt, String(ndef["service"]).replace("_", " ")],
 					_k(settings, "interact") if settings != null else "",
 					"Walk beside, tap, or press Use (%s) to speak and trade." % _k(settings, "interact") if settings != null else "Walk beside or tap to speak and trade.",
 					Palette.GOOD

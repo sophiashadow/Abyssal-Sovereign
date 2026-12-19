@@ -2932,18 +2932,22 @@ func _interact_npc(pos: Vector2i, f: Dictionary, choice: String) -> bool:
 	if choice == "pledge":
 		set_faction_pole(fid, pole)
 		adjust_npc_standing(nid, 1)
+		var rivals: Array[String] = []
 		for other_id in db.ids("npcs"):
 			if other_id != nid and String(db.get_def("npcs", other_id)["faction"]) == fid:
 				if String(db.get_def("npcs", other_id)["faction_pole"]) != pole and npcs_met.has(other_id):
 					adjust_npc_standing(other_id, -1)
+					rivals.append(String(db.get_def("npcs", other_id)["name"]))
 		var pole_label := String(fdef["pole_a_label"] if pole == String(fdef["pole_a"]) else fdef["pole_b_label"])
-		log_msg("You align with %s (%s). %s nods slowly." % [String(fdef["name"]), pole_label, String(ndef["name"])], "lore")
+		var rival_txt := "" if rivals.is_empty() else ", −1 with %s" % ", ".join(rivals)
+		log_msg("You align with %s (%s): +1 Standing with %s%s. The house leans your way; later attestations and colleagues follow it." % [String(fdef["name"]), pole_label, String(ndef["name"]), rival_txt], "lore")
 		return _finish_player_action(COST_WAIT)
 	if choice == "refuse":
 		adjust_npc_standing(nid, -1)
 		var opp := String(fdef["pole_b"] if pole == String(fdef["pole_a"]) else fdef["pole_a"])
 		set_faction_pole(fid, opp)
-		log_msg("You refuse %s's counsel; they close their ledger against you." % String(ndef["name"]), "info")
+		var opp_label := String(fdef["pole_a_label"] if opp == String(fdef["pole_a"]) else fdef["pole_b_label"])
+		log_msg("You refuse %s's counsel; they close their ledger against you (−1 Standing). %s swings to %s." % [String(ndef["name"]), String(fdef["name"]), opp_label], "info")
 		return _finish_player_action(COST_WAIT)
 	if choice == "service":
 		if npc_standing_of(nid) <= -2:

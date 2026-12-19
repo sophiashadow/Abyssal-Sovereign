@@ -3079,7 +3079,8 @@ func _show_feature(feat: Dictionary, note: String = "") -> void:
 			var nid := String(feat.get("sub", ""))
 			if db.has("npcs", nid):
 				var ndef := db.get_def("npcs", nid)
-				var fdef := db.get_def("factions", String(ndef["faction"]))
+				var fid := String(ndef["faction"])
+				var fdef := db.get_def("factions", fid)
 				var st := world.npc_standing_of(nid)
 				col.add_child(_label("%s  (Standing %+d)" % [String(fdef["name"]), st], Palette.GOLD, 0.85))
 				col.add_child(_label("\"%s\"" % String(ndef["greeting"]), Palette.TEXT, 0.88))
@@ -3101,11 +3102,22 @@ func _show_feature(feat: Dictionary, note: String = "") -> void:
 				col.add_child(svc_btn)
 				var pole_id := String(ndef["faction_pole"])
 				var pole_lbl := String(fdef["pole_a_label"] if pole_id == String(fdef["pole_a"]) else fdef["pole_b_label"])
+				var opp_id := String(fdef["pole_b"] if pole_id == String(fdef["pole_a"]) else fdef["pole_a"])
+				var opp_lbl := String(fdef["pole_a_label"] if opp_id == String(fdef["pole_a"]) else fdef["pole_b_label"])
+				var rivals: Array[String] = []
+				for other_id in db.ids("npcs"):
+					if other_id == nid or String(db.get_def("npcs", other_id)["faction"]) != fid:
+						continue
+					if String(db.get_def("npcs", other_id)["faction_pole"]) != pole_id and world.npcs_met.has(other_id):
+						rivals.append(String(db.get_def("npcs", other_id)["name"]))
+				var rival_txt := "" if rivals.is_empty() else ", −1 with %s you have met" % ", ".join(rivals)
+				col.add_child(_label("Backing costs nothing but loyalties: +1 Standing with %s%s. The house leans %s — Ways attested and colleagues you meet later follow it. Standing +2 improves their help; −2 makes them refuse it." % [String(ndef["name"]), rival_txt, pole_lbl], Palette.TEXT_DIM, 0.76))
 				col.add_child(_btn("Back their pole (%s)" % pole_lbl, func() -> void:
 					_close_overlay()
 					world.player_interact(pos, "pledge")
 					_after_action()))
-				col.add_child(_btn("Refuse their ledger (-standing)", func() -> void:
+				col.add_child(_label("Refusing costs: −1 Standing with %s, and swings %s to %s." % [String(ndef["name"]), String(fdef["name"]), opp_lbl], Palette.TEXT_DIM, 0.76))
+				col.add_child(_btn("Refuse their ledger (−1 here)", func() -> void:
 					_close_overlay()
 					world.player_interact(pos, "refuse")
 					_after_action()))
@@ -3439,6 +3451,7 @@ func _show_people() -> void:
 		return
 	var col := _open_overlay("People & Institutions", Palette.FALSE_SUN)
 	col.add_child(_label("Two-minded institutions (no single moral ledger):", Palette.GOLD, 0.88))
+	col.add_child(_label("Backing a pole leans its house: Ways attested and colleagues you meet later follow that lean. Standing +2 improves a person's help; −2 makes them refuse it.", Palette.TEXT_DIM, 0.76))
 	for fid in db.ids("factions"):
 		var fdef := db.get_def("factions", fid)
 		var pole := world.faction_pole_of(fid)
@@ -3464,12 +3477,17 @@ func _show_people() -> void:
 			if db.has("npcs", nid):
 				var ndef := db.get_def("npcs", nid)
 				var st := world.npc_standing_of(nid)
+				var tag := ""
+				if st >= 2:
+					tag = " · trusted: improved help"
+				elif st <= -2:
+					tag = " · shut out: refuses help"
 				var nrow := HBoxContainer.new()
 				nrow.add_theme_constant_override("separation", 8)
 				var nsp := _sprite_rect(registry.npc_region(nid), 24.0 * settings.text_scale()) if registry != null else null
 				if nsp != null:
 					nrow.add_child(nsp)
-				var nlbl := _label("%s (%s) — standing %+d" % [String(ndef["name"]), String(ndef["role"]), st], Palette.TEXT, 0.82)
+				var nlbl := _label("%s (%s) — standing %+d%s" % [String(ndef["name"]), String(ndef["role"]), st, tag], Palette.ALERT if st <= -2 else Palette.TEXT, 0.82)
 				nlbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				nrow.add_child(nlbl)
 				col.add_child(nrow)
