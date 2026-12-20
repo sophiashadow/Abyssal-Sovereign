@@ -2,7 +2,7 @@
 
 **Repository:** `Abyssal-Sovereign` (Godot `4.7.2.stable`, `GL Compatibility`, typed GDScript; audit baseline `SAVE_VERSION := 13`, current `main` `SAVE_VERSION := 15` at `80031ec`)  
 **Baseline commit:** `e774f1a` (`feat(cosmology+combat): living mythology expansion, boss Phase II shifts, combos & balance pass`)  
-**Implementation status:** **Tiers 1–4 implemented & UI-wired** (including Multi-Drop/Take-All QoL and PR #4 equip-time `identify_item` port). Only optional post-death `Replay` UI viewer, `ambush_choke` portcullis/lever archetype, and Codex conduct-seal tab remain open follow-ups.  
+**Implementation status:** **ALL Tiers 1–4 milestones, UI wiring, bulk QoL, and optional follow-ups are IMPLEMENTED** (including `"portcullis_chamber"` + `"override_lever"`, persistent Codex conduct seals & `"Seals"` tab, and live `Replay` recorder + post-run omniscience Replay viewer overlay). Only external runtime/hardware/playtest gates remain open.  
 **Source dossier:** *The Anatomy of Exceptional Roguelikes, Roguelites, and Systemic Indie Games* (67-page research synthesis covering traditional roguelikes, roguelites, systemic sims, PCG, AI, UX/readability, balance telemetry, and indie maintainability).  
 **Date:** 2026-12-20
 
@@ -200,14 +200,14 @@ Scale: **L** = Low, **M** = Medium, **H** = High. Priority favors high player va
 - **Test requirements:** Deterministic trigger→telegraph→erupt tests, monster-on-plate interaction, auto-explore stop check.
 - **Expected player-facing result:** Memorable systemic room puzzles and emergent environmental kills.
 
-#### T2.4 — Terrain-Adaptive Chokepoint Room Machines with Anti-Cheese Internal Levers *(terrain-adaptive `ambush_choke` IMPLEMENTED 2026-12-20; portcullis/lever archetype optional follow-up)*
+#### T2.4 — Terrain-Adaptive Chokepoint Room Machines with Anti-Cheese Internal Levers *(IMPLEMENTED 2026-12-20: terrain-adaptive `ambush_choke` + `portcullis_chamber` / `override_lever`)*
 - **Design spec:** Add room archetypes using terrain-adaptive portcullis/grate doors and internal reset/override levers so players cannot trivially kite infinitely across thresholds without committing or solving the room.
 - **Acceptance criteria:** Guaranteed solvable & reachable (no softlocks; flood-fill passes); internal lever always accessible from inside the sealed pocket; compatible with `RoomArchetypes` and `test_reachability.gd`.
 - **Dependencies:** T2.3, `RoomArchetypes`.
 - **Test requirements:** 100+ seed reachability & anti-softlock suite.
 - **Expected player-facing result:** Higher tactical variety across Spheres with distinct set-piece chambers.
 
-#### T2.5 — Voluntary Conduct Tracking & Deep-Sphere Mastery Seals *(IMPLEMENTED 2026-12-20: T1.5 ledger in `SAVE_VERSION := 14` + `Morgue.conduct_seals()` in Morgue & end screen; Codex seal tab optional follow-up)*
+#### T2.5 — Voluntary Conduct Tracking & Deep-Sphere Mastery Seals *(IMPLEMENTED 2026-12-20: T1.5 ledger + `Morgue.conduct_seals()` + persistent `Codex.seals` & Codex `Seals` tab)*
 - **Design spec:** Pure observer tracking run conducts (e.g., *Unlit* — no False Light, *Bare Face* — no active Mask, *Unbroken* — no Transmutation, *Silent Step* — zero alarms/traps sprung). Record earned mastery seals in `Morgue` and `Codex` (zero gameplay power).
 - **Acceptance criteria:** Preserves RNG; zero power grants; survives save/load; displayed cleanly on victory Morgue and Codex.
 - **Dependencies:** `Morgue`, `Codex` (optional `SAVE_VERSION` bump if persisted cleanly with defaults).
@@ -216,7 +216,7 @@ Scale: **L** = Low, **M** = Medium, **H** = High. Priority favors high player va
 
 ### Tier 3 — Major Systems
 
-#### T3.1 — Deterministic Command-Log Recorder & Omniscience Replay Viewer *(recorder & CLI verifier IMPLEMENTED 2026-12-20; optional post-death replay UI viewer pending)*
+#### T3.1 — Deterministic Command-Log Recorder & Omniscience Replay Viewer *(IMPLEMENTED 2026-12-20: `Replay`, `tools/replay_verify.gd`, live `World.replay_recorder`, & post-run omniscience UI viewer)*
 - **Design spec:** Record compact `{turn, action, args}` command stream per run (bounded ring or append log in `user://replays/`). Add headless replay verifier and optional post-death omniscience viewer showing monster awareness/FOV during key turns.
 - **Acceptance criteria:** Replaying a recorded run from `run_seed` + command log reproduces bit-identical final `World` hash, turn count, and HP; zero impact on live simulation RNG.
 - **Dependencies:** Pure `World` API.

@@ -124,6 +124,11 @@ var oath_burn_used: bool = false
 var auditor_active: bool = false
 var auditor_slain: bool = false
 
+## Transient (never saved): optional T3.1 Replay recorder attached by UI or tests.
+var replay_recorder: Replay = null
+var _rec_cmd: Dictionary = {}
+var _rec_lock := false
+
 var _player_dist := PackedInt32Array()
 var _player_dist_pos := Vector2i(-99999, -99999)
 ## Transient (never saved): set when the player's attack misses, so the
@@ -840,9 +845,29 @@ func log_msg(text: String, kind: String = "info") -> void:
 # ---------------------------------------------------------------- player actions
 # Each returns true when the action spent time (and so advanced the world).
 
+func _rec_start(action: String, args: Array = []) -> void:
+	if replay_recorder == null or _rec_lock:
+		return
+	_rec_cmd = {"t": turns, "a": action, "args": args.duplicate(true)}
+
+
+func _rec_now(action: String, args: Array = []) -> void:
+	if replay_recorder == null or _rec_lock:
+		return
+	replay_recorder.record(turns, action, args)
+
+
+func _flush_rec() -> void:
+	if replay_recorder == null or _rec_cmd.is_empty():
+		return
+	replay_recorder.record(int(_rec_cmd["t"]), String(_rec_cmd["a"]), _rec_cmd["args"])
+	_rec_cmd.clear()
+
+
 func player_move(dir: Vector2i) -> bool:
 	if state != State.PLAYING or dir == Vector2i.ZERO:
 		return false
+	_rec_start("move", [dir.x, dir.y])
 	var m := current_floor()
 	var target := player.pos + dir
 	var other := m.actor_at(target)
@@ -872,9 +897,11 @@ func player_move(dir: Vector2i) -> bool:
 	_emit_event("move", {"actor_id": player.id, "from": old_pos, "to": target, "tile": m.get_tile(target), "is_player": true})
 	_on_actor_enter_tile(player, target)
 	if state != State.PLAYING:
+		_flush_rec()
 		return true
 	_describe_floor_here()
 	if m.get_tile(target) == Tiles.DOOR_OPEN:
+		_flush_rec()
 		_win()
 		return true
 	return _finish_player_action(move_cost)
@@ -883,6 +910,7 @@ func player_move(dir: Vector2i) -> bool:
 func player_wait() -> bool:
 	if state != State.PLAYING:
 		return false
+	_rec_start("wait")
 	player.flags["wait_turn"] = turns + 1
 	return _finish_player_action(COST_WAIT)
 
@@ -890,6 +918,7 @@ func player_wait() -> bool:
 func player_pickup(skip_dropped: bool = false) -> bool:
 	if state != State.PLAYING:
 		return false
+	_rec_start("pickup", [skip_dropped])
 	var here := current_floor().items_at(player.pos)
 	if here.is_empty():
 		log_msg("There is nothing here to take.")
@@ -918,6 +947,7 @@ func player_pickup(skip_dropped: bool = false) -> bool:
 func player_pickup_all(skip_dropped: bool = true) -> int:
 	if state != State.PLAYING:
 		return 0
+	_rec_start("pickup_all", [skip_dropped])
 	var here := current_floor().items_at(player.pos)
 	if here.is_empty():
 		return 0
@@ -952,6 +982,7 @@ func player_pickup_all(skip_dropped: bool = true) -> int:
 func player_drop(index: int) -> bool:
 	if state != State.PLAYING or index < 0 or index >= player.inventory.size():
 		return false
+	_rec_start("drop", [index])
 	var it := player.inventory[index]
 	player.inventory.remove_at(index)
 	it.pos = player.pos
@@ -966,6 +997,7 @@ func player_drop(index: int) -> bool:
 func player_drop_many(indices: Array) -> int:
 	if state != State.PLAYING or indices.is_empty():
 		return 0
+	_rec_start("drop_many", [indices.duplicate()])
 	var uniq := {}
 	for raw in indices:
 		var idx := int(raw)
@@ -1004,6 +1036,10 @@ func player_use(index: int) -> bool:
 func player_use_at(index: int, target_pos: Vector2i = Vector2i(-1, -1)) -> bool:
 	if state != State.PLAYING or index < 0 or index >= player.inventory.size():
 		return false
+	if target_pos.x >= 0:
+		_rec_start("use_at", [index, target_pos.x, target_pos.y])
+	else:
+		_rec_start("use", [index])
 	var it := player.inventory[index]
 	var d := it.def(db)
 	if String(d["kind"]) == "consumable":
@@ -1099,6 +1135,10 @@ func _resolve_target_pos(target_pos: Vector2i, max_range: int, need_clear_shot: 
 func player_fire(target_pos: Vector2i = Vector2i(-1, -1)) -> bool:
 	if state != State.PLAYING:
 		return false
+	if target_pos.x >= 0:
+		_rec_start("fire", [target_pos.x, target_pos.y])
+	else:
+		_rec_start("fire", [])
 	var w := player.equipped("ranged")
 	if w == null:
 		log_msg("You have no ranged weapon equipped.", "info")
@@ -1456,6 +1496,7 @@ func _best_blink_tile(m: FloorMap, max_range: int) -> Vector2i:
 func player_work_relic(index: int) -> bool:
 	if state != State.PLAYING or index < 0 or index >= player.inventory.size():
 		return false
+	_rec_start("work_relic", [index])
 	var it := player.inventory[index]
 	var d := it.def(db)
 	if String(d["kind"]) != "relic":
@@ -1514,6 +1555,7 @@ func player_work_relic(index: int) -> bool:
 func player_transmute_relic(index: int) -> bool:
 	if state != State.PLAYING or index < 0 or index >= player.inventory.size():
 		return false
+	_rec_start("transmute_relic", [index])
 	var it := player.inventory[index]
 	var d := it.def(db)
 	if String(d["kind"]) != "relic":
@@ -1540,6 +1582,7 @@ func player_transmute_relic(index: int) -> bool:
 func player_unequip(slot: String) -> bool:
 	if state != State.PLAYING:
 		return false
+	_rec_start("unequip", [slot])
 	var it := player.equipped(slot)
 	if it == null:
 		return false
@@ -1585,6 +1628,7 @@ func needs_gate_to_descend() -> bool:
 func player_descend_gate(method: String) -> bool:
 	if state != State.PLAYING:
 		return false
+	_rec_start("descend_gate", [method])
 	var tid := _gate_target_id()
 	if tid == "":
 		log_msg("There are no stairs here.")
@@ -1667,6 +1711,7 @@ func player_descend_gate(method: String) -> bool:
 func player_stairs() -> bool:
 	if state != State.PLAYING:
 		return false
+	_rec_start("stairs", [])
 	var m := current_floor()
 	var pt := m.portal_at(player.pos)
 	if not pt.is_empty():
@@ -1751,6 +1796,7 @@ func _maybe_surface_venefica_naming() -> bool:
 func player_switch_mask(mask_id: String) -> bool:
 	if state != State.PLAYING or not player.has_trait("mask_stances") or not Masks.is_valid(mask_id):
 		return false
+	_rec_start("mask", [mask_id])
 	if player.mask == mask_id:
 		return false
 	if mask_id != "bare_face" and player.mask_seized_turns() > 0:
@@ -1795,6 +1841,7 @@ func player_spend_stat(attr: String) -> bool:
 		player.hp = mini(player.stat("max_hp"), player.hp + 2)
 	player.resource = mini(player.max_resource(), player.resource + 2)
 	log_msg("Your %s rises to %d." % [attr.capitalize(), player.stat(attr)], "good")
+	_rec_now("spend_stat", [attr])
 	return true
 
 
@@ -1832,6 +1879,7 @@ func player_learn_talent(tid: String) -> bool:
 	update_fov()
 	var td := db.get_def("talents", tid)
 	log_msg("Learned %s (rank %d/%d)." % [td["name"], player.talent_rank(tid), int(td["max_rank"])], "good")
+	_rec_now("learn_talent", [tid])
 	return true
 
 
@@ -1859,6 +1907,10 @@ func learned_active_talents() -> Array[String]:
 func player_use_talent(tid: String, target_pos: Vector2i = Vector2i(-1, -1)) -> bool:
 	if state != State.PLAYING or not db.has("talents", tid):
 		return false
+	if target_pos.x >= 0:
+		_rec_start("talent", [tid, target_pos.x, target_pos.y])
+	else:
+		_rec_start("talent", [tid])
 	var td := db.get_def("talents", tid)
 	if String(td["kind"]) != "active" or player.talent_rank(tid) <= 0:
 		return false
@@ -2408,6 +2460,7 @@ func _run_talent_effect(eff: String, td: Dictionary, target: Actor, target_pos: 
 
 
 func _finish_player_action(cost: int) -> bool:
+	_flush_rec()
 	# Conduct (T1.5): health restored by the action that just resolved breaks
 	# "no healing". The snapshot is refreshed after the natural regen tick in
 	# `_begin_player_turn`, so passive mending never counts against it, and a
@@ -2732,6 +2785,7 @@ func player_sign_contract(cid: String) -> bool:
 	if player.has_trait("mask_stances") and player.mask == Masks.UNION_ID:
 		fracture_venefica("contract", "binding contract")
 	_thread_event("contract", cid)
+	_rec_now("sign_contract", [cid])
 	return true
 
 
@@ -2800,6 +2854,7 @@ func player_take_covenant(cid: String) -> bool:
 	act.append(cid)
 	_sync_player_covenants()
 	log_msg("You swear the %s." % Covenants.label(cid), "lore")
+	_rec_now("take_covenant", [cid])
 	return true
 
 
@@ -2819,6 +2874,7 @@ func player_take_curse_bargain(slot: String) -> bool:
 	act.append("oath_lock")
 	_sync_player_covenants()
 	log_msg("You seal a Curse-Lock Bargain onto your %s." % item_name(eq), "lore")
+	_rec_now("take_curse_bargain", [slot])
 	return true
 
 
@@ -2870,6 +2926,7 @@ func player_burn_oath() -> bool:
 		return false
 	if player.hp * 100 > player.stat("max_hp") * 35:
 		return false
+	_rec_start("burn_oath", [])
 	var m := current_floor()
 	var dest := _farthest_safe_spot(m)
 	if dest.x < 0:
@@ -2963,6 +3020,7 @@ func _breach_contract(reason: String) -> void:
 func player_search() -> bool:
 	if state != State.PLAYING:
 		return false
+	_rec_start("search", [])
 	var m := current_floor()
 	var found := 0
 	var disarmed := 0
@@ -3086,11 +3144,40 @@ func player_interact(pos: Vector2i, choice: String = "") -> bool:
 	var f := m.feature_at(pos)
 	if f.is_empty() or not bool(f.get("revealed", false)) or not Ecology.is_interactive(f):
 		return false
+	_rec_start("interact", [pos.x, pos.y, choice] if choice != "" else [pos.x, pos.y])
 	var kind := String(f["kind"])
 	_tel("interact", kind + ":" + (choice.split(":")[0] if choice != "" else "default"))
 	if telemetry != null:
 		telemetry.on_action(self, "interact:" + kind)
 	match kind:
+		"override_lever":
+			var link := String(f.get("link_id", ""))
+			var toggled := 0
+			var blocked := 0
+			for pf in m.features:
+				if String(pf.get("kind", "")) == "portcullis" and String(pf.get("link_id", "")) == link:
+					var gp := Vector2i(int(pf["x"]), int(pf["y"]))
+					var is_open := bool(pf.get("open", true))
+					if is_open:
+						if m.actor_at(gp) != null:
+							blocked += 1
+							continue
+						pf["open"] = false
+						m.set_tile(gp, Tiles.WALL)
+					else:
+						pf["open"] = true
+						m.set_tile(gp, Tiles.IRON_GRATE)
+					toggled += 1
+			if toggled == 0 and blocked > 0:
+				log_msg("Something blocks the portcullis from closing!", "danger")
+				return false
+			f["used"] = not bool(f.get("used", false))
+			update_fov()
+			if blocked > 0:
+				log_msg("Iron chains grind: %d gate(s) shifted (%d blocked)." % [toggled, blocked], "lore")
+			else:
+				log_msg("Iron chains grind: %d portcullis gate(s) shifted." % toggled, "lore")
+			return _finish_player_action(COST_ITEM)
 		"secret_door":
 			_open_secret_door(pos)
 			return _finish_player_action(COST_ITEM)
@@ -3202,7 +3289,11 @@ func player_interact(pos: Vector2i, choice: String = "") -> bool:
 				_breach_contract("You forsake the contract.")
 				return _finish_player_action(COST_WAIT)
 			if choice.begins_with("sign:"):
-				if not player_sign_contract(choice.substr(5)):
+				var prev_lock := _rec_lock
+				_rec_lock = true
+				var signed_ok := player_sign_contract(choice.substr(5))
+				_rec_lock = prev_lock
+				if not signed_ok:
 					return false
 				_trigger_ritual_cadence()
 				return _finish_player_action(COST_ITEM)

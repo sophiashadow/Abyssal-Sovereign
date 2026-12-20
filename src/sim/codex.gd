@@ -5,6 +5,11 @@ extends RefCounted
 
 const CODEX_VERSION := 1
 const MAX_RUNS := 50
+const SEAL_DEFS := [
+	{"id": "untouched", "name": "Untouched", "desc": "Ascend without taking damage."},
+	{"id": "unmended", "name": "Unmended", "desc": "Ascend without deliberate healing."},
+	{"id": "steel_only", "name": "Steel Only", "desc": "Ascend using only melee weapons (no talents, scrolls, projectiles, or ranged shots)."},
+]
 
 var creatures: Dictionary = {} # monster_id -> {"seen": int}
 var floors: Dictionary = {} # floor_id -> {"visits": int}
@@ -17,6 +22,7 @@ var entities: Dictionary = {} # entity_id -> {"via": String, "favor": int}
 var super_mobs: Dictionary = {} # smob_id -> {"via": String}
 var divine_factions: Dictionary = {} # dfac_id -> true
 var legendary_artifacts: Dictionary = {} # art_id -> {"status": String}
+var seals: Dictionary = {} # seal_id -> {"earned": int, "best_depth": int}
 var world_events: Array[Dictionary] = [] # witnessed world chronicle
 var runs: Array[Dictionary] = []
 var _recorded_runs: Dictionary = {} # internal dedup key -> true
@@ -113,6 +119,19 @@ func record_run_end(w: World) -> void:
 		return
 	_recorded_runs[key] = true
 	var won := w.state == World.State.WON
+	var earned_seals: Array[String] = []
+	if won:
+		if w.conduct_no_damage:
+			earned_seals.append("untouched")
+		if w.conduct_no_healing:
+			earned_seals.append("unmended")
+		if w.conduct_melee_only:
+			earned_seals.append("steel_only")
+		for sid in earned_seals:
+			var s_ent: Dictionary = seals.get(sid, {"earned": 0, "best_depth": 0})
+			s_ent["earned"] = int(s_ent.get("earned", 0)) + 1
+			s_ent["best_depth"] = maxi(int(s_ent.get("best_depth", 0)), w.depth)
+			seals[sid] = s_ent
 	var summary := w.victory_kind() if won else w.named_loss()
 	var entry := {
 		"seed": w.run_seed,
@@ -129,6 +148,7 @@ func record_run_end(w: World) -> void:
 		"level": w.player.level,
 		"floors_visited": w.visited_floors.size(),
 		"threads_settled": w.resolved_thread_count(),
+		"seals": earned_seals,
 	}
 	runs.push_front(entry)
 	while runs.size() > MAX_RUNS:
@@ -149,6 +169,7 @@ func to_dict() -> Dictionary:
 		"super_mobs": super_mobs.duplicate(true),
 		"divine_factions": divine_factions.duplicate(true),
 		"legendary_artifacts": legendary_artifacts.duplicate(true),
+		"seals": seals.duplicate(true),
 		"world_events": world_events.duplicate(true),
 		"runs": runs.duplicate(true),
 	}
@@ -180,6 +201,8 @@ static func from_dict(d: Variant) -> Codex:
 		c.divine_factions = d["divine_factions"].duplicate(true)
 	if typeof(d.get("legendary_artifacts")) == TYPE_DICTIONARY:
 		c.legendary_artifacts = d["legendary_artifacts"].duplicate(true)
+	if typeof(d.get("seals")) == TYPE_DICTIONARY:
+		c.seals = d["seals"].duplicate(true)
 	if typeof(d.get("world_events")) == TYPE_ARRAY:
 		for wev in d["world_events"]:
 			if typeof(wev) == TYPE_DICTIONARY:

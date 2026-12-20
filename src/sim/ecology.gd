@@ -117,6 +117,10 @@ static func glyph(feat: Dictionary) -> String:
 			return "~"
 		"rival_trace":
 			return ","
+		"portcullis":
+			return ":" if bool(feat.get("open", true)) else "|"
+		"override_lever":
+			return "\\" if bool(feat.get("used", false)) else "/"
 	return "?"
 
 
@@ -160,6 +164,10 @@ static func color(feat: Dictionary) -> String:
 			return "#c77dff"
 		"rival_trace":
 			return "#d3bea0"
+		"portcullis":
+			return "#c6aa70" if bool(feat.get("open", true)) else "#ff7a33"
+		"override_lever":
+			return "#78bea7" if bool(feat.get("used", false)) else "#f2c35c"
 	return "#eee5d3"
 
 
@@ -205,6 +213,10 @@ static func label(feat: Dictionary) -> String:
 			return String(feat.get("cosmo_label", "Colossal Trace")) + (" (investigated)" if bool(feat.get("used", false)) else "")
 		"rival_trace":
 			return "footprints of %s" % String(feat.get("sub", "a rival exile"))
+		"portcullis":
+			return "iron portcullis (open)" if bool(feat.get("open", true)) else "iron portcullis (sealed)"
+		"override_lever":
+			return "override lever (pulled)" if bool(feat.get("used", false)) else "override lever"
 	return "feature"
 
 
@@ -248,6 +260,10 @@ static func description(feat: Dictionary) -> String:
 			return "Unmistakable evidence left by an extraordinary world entity roaming this Sphere."
 		"rival_trace":
 			return "Cold tallow wax and boot-marks left by another exile descending through the labyrinth."
+		"portcullis":
+			return "Heavy counterweighted iron bars linked to an override lever inside the chamber."
+		"override_lever":
+			return "An iron counterweight lever that opens or seals linked portcullises in this room."
 	return ""
 
 
@@ -255,8 +271,8 @@ static func is_interactive(feat: Dictionary) -> bool:
 	if feat.is_empty():
 		return false
 	var k := String(feat.get("kind", ""))
-	if k == "trap" or k == "ward_sigil":
+	if k == "trap" or k == "ward_sigil" or k == "portcullis":
 		return false
-	if bool(feat.get("used", false)) and not (k in ["merchant", "npc"]):
+	if bool(feat.get("used", false)) and not (k in ["merchant", "npc", "override_lever"]):
 		return false
 	return true

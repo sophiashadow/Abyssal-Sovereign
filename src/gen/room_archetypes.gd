@@ -14,6 +14,7 @@ const ARCHETYPES: Array[String] = [
 	"gauntlet_corridor",
 	"settlement_court",
 	"broken_cloister",
+	"portcullis_chamber",
 ]
 
 
@@ -42,12 +43,15 @@ static func _pick_for_region(terrain: String, rkind: String, r: Rect2i, rng: Rng
 		pool.append("settlement_court")
 	elif terrain == "iron_grate":
 		pool.append("gauntlet_corridor")
+		pool.append("portcullis_chamber")
 	if rkind == "vault" or rkind == "stronghold":
 		pool.append("cross_vault")
+		pool.append("portcullis_chamber")
 	if rkind == "settlement":
 		pool.append("settlement_court")
 	if r.size.x >= 6 and r.size.y >= 5:
 		pool.append("ritual_chamber")
+		pool.append("portcullis_chamber")
 	return String(rng.pick(pool))
 
 
@@ -139,3 +143,16 @@ static func _stamp_room(m: FloorMap, r: Rect2i, arch: String, occupied: Dictiona
 			_safe_floor_tile(m, c, Tiles.SANCTUARY_FLOOR, occupied)
 			for d in [Vector2i(-1, 1), Vector2i(1, -1)]:
 				_safe_floor_tile(m, c + d, Tiles.RIME_ICE if m.depth <= 3 else Tiles.SOLAR_GLARE, occupied)
+		"portcullis_chamber":
+			var link := "pc_%d_%d" % [r.position.x, r.position.y]
+			var placed_gate := false
+			for dx in [-1, 1]:
+				var gp := Vector2i(c.x + dx, c.y)
+				if m.in_bounds(gp) and m.get_tile(gp) == Tiles.FLOOR and not occupied.has(gp) and gp != m.up_pos and gp != m.down_pos and gp != m.exit_pos:
+					m.set_tile(gp, Tiles.IRON_GRATE)
+					m.features.append({"kind": "portcullis", "sub": "iron", "x": gp.x, "y": gp.y, "revealed": true, "used": false, "open": true, "link_id": link})
+					occupied[gp] = true
+					placed_gate = true
+			if placed_gate and m.in_bounds(c) and m.get_tile(c) == Tiles.FLOOR and not occupied.has(c) and c != m.up_pos and c != m.down_pos and c != m.exit_pos:
+				m.features.append({"kind": "override_lever", "sub": "portcullis", "x": c.x, "y": c.y, "revealed": true, "used": false, "link_id": link})
+				occupied[c] = true

@@ -68,6 +68,11 @@ var _settings_scroll_y: int = 0
 var _settings_scroll: ScrollContainer
 var _settings_tab: String = "all"
 var _codex_tab: String = "overview"
+var _last_replay: Replay = null
+var _last_replay_hash: String = ""
+var _replay_step: int = 0
+var _replay_playing: bool = false
+var _replay_timer: Timer = null
 var _hover_active: bool = false
 var _last_hover_tile := Vector2i(-1, -1)
 var _last_layout_vp := Vector2.ZERO
@@ -801,6 +806,7 @@ func _start_game(w: World) -> void:
 	if world.turns == 0:
 		if settings.echoes_enabled:
 			_maybe_spawn_local_echo()
+		world.replay_recorder = Replay.start(world)
 		var op := frames.opening_frame()
 		if not op.is_empty():
 			_show_banner("ABYSSAL SOVEREIGN", String(op.get("title", "")), String(op.get("subtitle", "")), "sphere_%d" % sp, Palette.GOLD)
@@ -3056,6 +3062,11 @@ func _show_feature(feat: Dictionary, note: String = "") -> void:
 				_close_overlay()
 				world.player_interact(pos, "ring")
 				_after_action()))
+		"override_lever":
+			col.add_child(_btn("Pull override lever (toggle linked portcullises)", func() -> void:
+				_close_overlay()
+				world.player_interact(pos, "toggle")
+				_after_action()))
 		"rune_puzzle":
 			col.add_child(_btn("Align the rings calmly (+XP, +resource, ID pack)", func() -> void:
 				_close_overlay()
@@ -3623,7 +3634,7 @@ func _show_codex(back: Callable = Callable()) -> void:
 	var tabs := HFlowContainer.new()
 	tabs.add_theme_constant_override("h_separation", 6)
 	tabs.add_theme_constant_override("v_separation", 6)
-	for tspec in [["overview", "Overview"], ["foes", "Foes"], ["places", "Places"], ["armory", "Armory"], ["pantheon", "Pantheon"], ["world", "World"], ["artifacts", "Artifacts"], ["runs", "Runs"]]:
+	for tspec in [["overview", "Overview"], ["foes", "Foes"], ["places", "Places"], ["armory", "Armory"], ["pantheon", "Pantheon"], ["world", "World"], ["artifacts", "Artifacts"], ["seals", "Seals"], ["runs", "Runs"]]:
 		var tid: String = tspec[0]
 		var tb := _btn(String(tspec[1]), func() -> void:
 			_codex_tab = tid
@@ -3653,6 +3664,9 @@ func _show_codex(back: Callable = Callable()) -> void:
 			codex.divine_factions.size(), db.ids("divine_factions").size(),
 			codex.legendary_artifacts.size(), db.ids("legendary_artifacts").size(),
 		], Palette.LUX, 0.84))
+		col.add_child(_label("Conduct Mastery Seals: %d / %d (record-only, zero power)" % [
+			codex.seals.size(), Codex.SEAL_DEFS.size()
+		], Palette.FALSE_SUN, 0.84))
 		if not codex.creatures.is_empty():
 			var cnames: PackedStringArray = []
 			var ckeys := codex.creatures.keys()
@@ -3820,6 +3834,16 @@ func _show_codex(back: Callable = Callable()) -> void:
 				var st_lbl := String(ast.get("status", codex.legendary_artifacts[sid].get("status", "rumored")))
 				col.add_child(_label("%s [%s] — %s" % [String(ad["name"]), st_lbl, String(ad["description"])], Color(String(ad.get("color", "#f2c35c"))).lerp(Palette.TEXT, 0.3), 0.84))
 				col.add_child(_label("  Cost: %s  |  %s" % [String(ad["cost_desc"]), String(ad["history"])], Palette.TEXT_DIM, 0.76))
+	elif _codex_tab == "seals":
+		col.add_child(UiTheme.make_section_header("Conduct Mastery Seals (%d / %d)" % [codex.seals.size(), Codex.SEAL_DEFS.size()], Palette.FALSE_SUN, _fs(0.95)))
+		col.add_child(_label("Record-only prestige earned on Victory — grants zero gameplay power.", Palette.TEXT_DIM, 0.8))
+		for sdef in Codex.SEAL_DEFS:
+			var sid := String(sdef["id"])
+			var s_ent: Dictionary = codex.seals.get(sid, {})
+			var earned := int(s_ent.get("earned", 0))
+			var status := ("Earned %d× (best depth %d)" % [earned, int(s_ent.get("best_depth", 0))]) if earned > 0 else "Unclaimed"
+			col.add_child(_label("%s  —  %s" % [String(sdef["name"]), status], Palette.GOOD if earned > 0 else Palette.TEXT_DIM, 0.88))
+			col.add_child(_label("  %s" % String(sdef["desc"]), Palette.TEXT_DIM, 0.78))
 	elif _codex_tab == "runs":
 		col.add_child(UiTheme.make_section_header("Run History (%d recorded)" % codex.runs.size(), Palette.FALSE_SUN, _fs(0.95)))
 		if codex.runs.is_empty():
@@ -4842,11 +4866,172 @@ func _show_end() -> void:
 	_overlay_bind(end_seed_btn, Explain.make("Copy Run Seed", "Copies seed %d so another player can retry this exact labyrinth." % run_seed_val, "", "Seed: %d" % run_seed_val, Palette.GOLD))
 	share_row.add_child(end_seed_btn)
 	col.add_child(share_row)
+	_stop_replay_timer()
+	if world.replay_recorder != null and not world.replay_recorder.commands.is_empty():
+		_last_replay = world.replay_recorder
+		_last_replay_hash = Replay.world_hash(world)
+	else:
+		_last_replay = null
+		_last_replay_hash = ""
+	var replay_row_ok := _last_replay != null and not _last_replay.commands.is_empty()
+	if replay_row_ok:
+		var watch_btn := _btn("Watch Replay (%d steps)" % _last_replay.commands.size(), func() -> void:
+			_replay_step = 0
+			_replay_playing = false
+			_show_replay())
+		_overlay_bind(watch_btn, Explain.make("Post-Run Omniscience Replay", "Steps through the deterministic command log with full-floor visibility to review awareness, positioning, and key turns.", "", "Read-only — never alters Morgue or Codex", Palette.FALSE_SUN))
+		col.add_child(watch_btn)
 	var again := _btn("New run", func() -> void:
+		_stop_replay_timer()
 		world = null
+		_last_replay = null
+		_last_replay_hash = ""
 		_show_create())
 	col.add_child(again)
 	col.add_child(_btn("Title", func() -> void:
+		_stop_replay_timer()
 		world = null
+		_last_replay = null
+		_last_replay_hash = ""
 		_show_title()))
 	again.call_deferred("grab_focus")
+
+
+func _stop_replay_timer() -> void:
+	_replay_playing = false
+	if _replay_timer != null:
+		_replay_timer.stop()
+		if is_instance_valid(_replay_timer):
+			_replay_timer.queue_free()
+		_replay_timer = null
+
+
+func _render_replay_ascii(rw: World) -> String:
+	var m := rw.current_floor()
+	if m == null:
+		return "(no floor)"
+	var actor_map := {}
+	for a in m.actors:
+		if a.is_alive():
+			actor_map[a.pos] = a
+	var lines: PackedStringArray = []
+	for y in m.height:
+		var row := ""
+		for x in m.width:
+			var p := Vector2i(x, y)
+			if p == rw.player.pos:
+				row += "@"
+			elif actor_map.has(p):
+				var a: Actor = actor_map[p]
+				row += a.glyph if a.awake else a.glyph.to_lower()
+			else:
+				var f := m.feature_at(p)
+				if not f.is_empty():
+					row += Ecology.glyph(f)
+				elif not m.items_at(p).is_empty():
+					row += "*"
+				else:
+					var t := m.get_tile(p)
+					match t:
+						Tiles.WALL: row += "#"
+						Tiles.STAIRS_DOWN: row += ">"
+						Tiles.STAIRS_UP: row += "<"
+						Tiles.DOOR_SEALED: row += "+"
+						Tiles.DOOR_OPEN: row += "'"
+						Tiles.ASH_EMBER: row += "^"
+						Tiles.RIME_ICE: row += "~"
+						Tiles.MIASMA: row += "%"
+						Tiles.SOLAR_GLARE: row += "!"
+						Tiles.WATER_SHALLOW: row += "~"
+						Tiles.SANCTUARY_FLOOR: row += "_"
+						Tiles.IRON_GRATE: row += ":"
+						Tiles.BRANCH_IN, Tiles.BRANCH_OUT: row += "O"
+						_: row += "."
+		lines.append(row)
+	return "\n".join(lines)
+
+
+func _show_replay() -> void:
+	if _last_replay == null or _last_replay.commands.is_empty():
+		return
+	var col := _open_overlay("Omniscience Replay Viewer", Palette.FALSE_SUN)
+	_overlay_close_cb = func() -> void:
+		_stop_replay_timer()
+		_show_end()
+	var total := _last_replay.commands.size()
+	_replay_step = clampi(_replay_step, 0, total)
+	var res := Replay.replay_to_step(db, _last_replay, _replay_step)
+	var rw: World = res.get("world", null)
+	if rw == null:
+		col.add_child(_label("Unable to reconstruct replay: %s" % String(res.get("error", "unknown")), Palette.ALERT, 0.86))
+		col.add_child(_btn("Back to Summary", func() -> void:
+			_stop_replay_timer()
+			_show_end()))
+		return
+	var lcmd: Dictionary = res.get("last_cmd", {})
+	var cmd_txt := "Start of run" if lcmd.is_empty() else ("%s %s" % [String(lcmd.get("a", "")), str(lcmd.get("args", []))])
+	var hdr := "Step %d / %d  ·  Turn %d  ·  Depth %d (%s)  ·  HP %d/%d  ·  %s" % [
+		int(res["step"]), total, rw.turns, rw.depth,
+		String(rw.current_floor_def().get("name", rw.floor_id)),
+		rw.player.hp, rw.player.stat("max_hp"), cmd_txt,
+	]
+	col.add_child(_label(hdr, Palette.GOLD, 0.84))
+	if not String(res.get("error", "")).is_empty():
+		col.add_child(_label("Replay error: %s" % String(res["error"]), Palette.ALERT, 0.8))
+	elif int(res["step"]) == total and _last_replay_hash != "":
+		var cur_h := Replay.world_hash(rw)
+		var matched := cur_h == _last_replay_hash
+		col.add_child(_label("SHA-256: %s" % ("verified bit-identical" if matched else "mismatch (live state differed, e.g. echo)"), Palette.GOOD if matched else Palette.FALSE_SUN, 0.78))
+	var map_box := PanelContainer.new()
+	map_box.add_theme_stylebox_override("panel", UiTheme.box(Color(Palette.VOID, 0.94), Palette.PANEL_EDGE, 4, 6, 1))
+	var ml := _label(_render_replay_ascii(rw), Palette.TEXT, 0.56)
+	UiTheme.style_mono_label(ml)
+	ml.autowrap_mode = TextServer.AUTOWRAP_OFF
+	var mscroll := ScrollContainer.new()
+	mscroll.custom_minimum_size = Vector2(0.0, 260.0)
+	mscroll.add_child(ml)
+	map_box.add_child(mscroll)
+	col.add_child(map_box)
+	col.add_child(_label("Legend: @ you · Uppercase = awake foe · Lowercase = asleep · * loot · > / < stairs · : / | portcullis · / lever", Palette.TEXT_DIM, 0.74))
+	var ctrl := HFlowContainer.new()
+	ctrl.add_theme_constant_override("h_separation", 6)
+	ctrl.add_theme_constant_override("v_separation", 6)
+	var step_jump := func(next_s: int) -> void:
+		_replay_playing = false
+		_stop_replay_timer()
+		_replay_step = clampi(next_s, 0, total)
+		_show_replay()
+	ctrl.add_child(_btn("|<", func() -> void: step_jump.call(0)))
+	ctrl.add_child(_btn("-10", func() -> void: step_jump.call(_replay_step - 10)))
+	ctrl.add_child(_btn("-1", func() -> void: step_jump.call(_replay_step - 1)))
+	var play_btn := _btn("Pause" if _replay_playing else "Play", func() -> void:
+		if _replay_playing:
+			_stop_replay_timer()
+			_show_replay()
+		else:
+			if _replay_step >= total:
+				_replay_step = 0
+			_replay_playing = true
+			if _replay_timer == null:
+				_replay_timer = Timer.new()
+				_replay_timer.wait_time = 0.28
+				_replay_timer.one_shot = false
+				add_child(_replay_timer)
+				_replay_timer.timeout.connect(func() -> void:
+					if not _replay_playing or _last_replay == null or overlay == null or _replay_step >= _last_replay.commands.size():
+						_stop_replay_timer()
+						if _last_replay != null and overlay != null:
+							_show_replay()
+						return
+					_replay_step += 1
+					_show_replay())
+			_replay_timer.start()
+			_show_replay())
+	ctrl.add_child(play_btn)
+	ctrl.add_child(_btn("+1", func() -> void: step_jump.call(_replay_step + 1)))
+	ctrl.add_child(_btn("+10", func() -> void: step_jump.call(_replay_step + 10)))
+	ctrl.add_child(_btn(">|", func() -> void: step_jump.call(total)))
+	col.add_child(ctrl)
+	col.add_child(_btn("Back to Summary", func() -> void:
+		_stop_replay_timer()
+		_show_end()))

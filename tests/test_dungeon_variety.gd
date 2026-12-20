@@ -5,7 +5,7 @@ extends TestCase
 
 
 func test_room_archetypes_diversity_and_100pct_connectivity() -> void:
-	eq(RoomArchetypes.ARCHETYPES.size(), 10, "10 composable room archetypes defined")
+	eq(RoomArchetypes.ARCHETYPES.size(), 11, "11 composable room archetypes defined")
 	var seen_archetypes := {}
 	var floor_ids := db().ids("floors")
 	for i in 40:
@@ -43,7 +43,55 @@ func test_room_archetypes_diversity_and_100pct_connectivity() -> void:
 			var fp := Vector2i(int(f["x"]), int(f["y"]))
 			if String(f.get("kind", "")) != "secret_door":
 				ok(dist[m.idx(fp)] != Pathing.UNREACHED, "feature %s reachable" % String(f.get("kind", "")))
-	ok(seen_archetypes.size() >= 8, "wide variety of archetypes generated (%d/10)" % seen_archetypes.size())
+	ok(seen_archetypes.size() >= 8, "wide variety of archetypes generated (%d/11)" % seen_archetypes.size())
+
+
+func test_portcullis_chamber_and_override_lever() -> void:
+	var w := TestHelpers.ascii_world([
+		"###########",
+		"#.........#",
+		"#.........#",
+		"#..@......#",
+		"#.........#",
+		"#.........#",
+		"###########",
+	], {"g": "ghoul"}, "human", "fallen_knight")
+	var m := w.current_floor()
+	var r := Rect2i(1, 1, 9, 5)
+	var c := Vector2i(r.position.x + r.size.x / 2, r.position.y + r.size.y / 2)
+	RoomArchetypes._stamp_room(m, r, "portcullis_chamber", {}, {"terrain": "iron_grate"})
+	var lever := m.feature_at(c)
+	eq(String(lever.get("kind", "")), "override_lever", "override lever placed inside chamber")
+	ok(Ecology.is_interactive(lever), "lever is interactive before pull")
+	var g1 := Vector2i(c.x - 1, c.y)
+	var g2 := Vector2i(c.x + 1, c.y)
+	var pf1 := m.feature_at(g1)
+	var pf2 := m.feature_at(g2)
+	eq(String(pf1.get("kind", "")), "portcullis", "left portcullis placed")
+	eq(String(pf2.get("kind", "")), "portcullis", "right portcullis placed")
+	eq(String(pf1.get("link_id", "")), String(lever.get("link_id", "")), "gate link matches lever")
+	eq(m.get_tile(g1), Tiles.IRON_GRATE, "portcullis starts open for connectivity")
+	eq(Ecology.glyph(pf1), ":", "open portcullis glyph")
+
+	# Move adjacent to lever and seal both gates.
+	w.player.pos = Vector2i(c.x, c.y - 1)
+	ok(w.player_interact(c, "toggle"), "pulling lever seals both portcullises")
+	eq(m.get_tile(g1), Tiles.WALL, "left portcullis sealed")
+	eq(m.get_tile(g2), Tiles.WALL, "right portcullis sealed")
+	eq(Ecology.glyph(m.feature_at(g1)), "|", "sealed portcullis glyph")
+	ok(Ecology.is_interactive(m.feature_at(c)), "lever stays interactive after pulling")
+
+	# Pull again to reopen.
+	ok(w.player_interact(c, "toggle"), "pulling lever again reopens both portcullises")
+	eq(m.get_tile(g1), Tiles.IRON_GRATE, "left portcullis reopened")
+	eq(m.get_tile(g2), Tiles.IRON_GRATE, "right portcullis reopened")
+
+	# An actor standing on a gate blocks that gate from closing.
+	var ghoul := w._new_monster("ghoul", g1)
+	m.actors.append(ghoul)
+	ok(w.player_interact(c, "toggle"), "pulling lever seals unblocked gate while skipping occupied one")
+	eq(m.get_tile(g1), Tiles.IRON_GRATE, "occupied portcullis refuses to close on actor")
+	eq(m.get_tile(g2), Tiles.WALL, "unoccupied portcullis seals cleanly")
 
 
 func test_emergent_interactive_sites() -> void:

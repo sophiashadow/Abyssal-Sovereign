@@ -88,9 +88,14 @@ static func dispatch(w: World, action: String, args: Array) -> bool:
 			return w.player_wait()
 		"pickup":
 			return w.player_pickup(bool(args[0]) if args.size() >= 1 else false)
+		"pickup_all":
+			return w.player_pickup_all(bool(args[0]) if args.size() >= 1 else true) > 0
 		"drop":
 			if args.size() >= 1:
 				return w.player_drop(int(args[0]))
+		"drop_many":
+			if args.size() >= 1 and typeof(args[0]) == TYPE_ARRAY:
+				return w.player_drop_many(args[0]) > 0
 		"use":
 			if args.size() >= 1:
 				return w.player_use(int(args[0]))
@@ -132,6 +137,14 @@ static func dispatch(w: World, action: String, args: Array) -> bool:
 		"sign_contract":
 			if args.size() >= 1:
 				return w.player_sign_contract(String(args[0]))
+		"take_covenant":
+			if args.size() >= 1:
+				return w.player_take_covenant(String(args[0]))
+		"take_curse_bargain":
+			if args.size() >= 1:
+				return w.player_take_curse_bargain(String(args[0]))
+		"burn_oath":
+			return w.player_burn_oath()
 		"search":
 			return w.player_search()
 		"interact":
@@ -179,4 +192,48 @@ static func verify(content: ContentDB, rep: Replay, expected_hash: String = "") 
 		"hp": w.player.hp,
 		"state": int(w.state),
 		"mismatches": mismatches,
+	}
+
+
+## Replays `rep` up to `step_idx` commands (clamped to 0..commands.size()) on a fresh
+## World with omniscience visibility enabled, for post-death replay viewing.
+static func replay_to_step(content: ContentDB, rep: Replay, step_idx: int) -> Dictionary:
+	if content == null or rep == null or rep.header.is_empty():
+		return {"ok": false, "world": null, "step": 0, "total": 0, "last_cmd": {}, "error": "missing content or replay header"}
+	var h := rep.header
+	if int(h.get("version", 0)) != REPLAY_VERSION:
+		return {"ok": false, "world": null, "step": 0, "total": rep.commands.size(), "last_cmd": {}, "error": "unsupported replay version"}
+	var total := rep.commands.size()
+	var target := clampi(step_idx, 0, total)
+	var w := World.new_run(
+		content,
+		int(h.get("seed", 0)),
+		String(h.get("species", "human")),
+		String(h.get("class", "fallen_knight")),
+		String(h.get("name", "Exile")),
+		String(h.get("difficulty", "exile"))
+	)
+	var err := ""
+	var last_cmd: Dictionary = {}
+	var done := 0
+	for i in target:
+		var cmd: Dictionary = rep.commands[i]
+		var act := String(cmd.get("a", ""))
+		var args: Array = cmd.get("args", [])
+		var ok := Replay.dispatch(w, act, args)
+		if not ok:
+			err = "cmd %d (%s) failed at turn %d" % [i, act, w.turns]
+			break
+		last_cmd = cmd
+		done = i + 1
+	var cur := w.current_floor()
+	if cur != null:
+		cur.visible.fill(1)
+	return {
+		"ok": err == "",
+		"world": w,
+		"step": done,
+		"total": total,
+		"last_cmd": last_cmd,
+		"error": err,
 	}

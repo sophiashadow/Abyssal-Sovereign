@@ -53,3 +53,35 @@ func test_codex_discovery_zero_spoilers_and_persistence() -> void:
 	var c2_reloaded := Codex.from_dict(c2.to_dict())
 	c2_reloaded.record_run_end(w)
 	eq(c2_reloaded.runs.size(), 1, "reloaded codex deduplicates record_run_end")
+
+
+func test_codex_conduct_seals_persistence_and_legacy_compat() -> void:
+	var c := Codex.new()
+	# Death must never award victory mastery seals.
+	var lost := World.new_run(db(), 6802, "human", "fallen_knight", "Fallen")
+	lost.state = World.State.DEAD
+	c.record_run_end(lost)
+	eq(c.seals.size(), 0, "death does not award mastery seals")
+
+	# Victory with intact no_damage & steel_only (and broken no_healing) awards only intact seals.
+	var won := World.new_run(db(), 6803, "human", "fallen_knight", "Pure")
+	won.conduct_no_damage = true
+	won.conduct_no_healing = false
+	won.conduct_melee_only = true
+	won.state = World.State.WON
+	c.record_run_end(won)
+	eq(int(c.seals.get("untouched", {}).get("earned", 0)), 1, "untouched seal recorded on victory")
+	eq(int(c.seals.get("steel_only", {}).get("earned", 0)), 1, "steel_only seal recorded on victory")
+	ok(not c.seals.has("unmended"), "broken conduct seal not awarded")
+	eq((c.runs[0].get("seals", []) as Array).size(), 2, "run history stores earned seals")
+
+	# Round-trip preserves seals cleanly.
+	var reloaded := Codex.from_dict(c.to_dict())
+	eq(int(reloaded.seals.get("untouched", {}).get("earned", 0)), 1, "reloaded codex keeps untouched seal")
+	eq(int(reloaded.seals.get("steel_only", {}).get("earned", 0)), 1, "reloaded codex keeps steel_only seal")
+
+	# Legacy v1 codex missing "seals" loads cleanly as empty.
+	var legacy := c.to_dict()
+	legacy.erase("seals")
+	var legacy_c := Codex.from_dict(legacy)
+	eq(legacy_c.seals.size(), 0, "legacy codex without seals loads cleanly")

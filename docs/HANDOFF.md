@@ -2,7 +2,17 @@
 
 For the next agent: Antigravity, Gemini, Codex, Claude or any other. Read `AGENTS.md` first; its rules win over this file. Update this file at every stop.
 
-## Current state (2026-12-20, `main` at `80031ec`, pushed to `origin/main`, `SAVE_VERSION := 15`)
+## Current state (2026-12-20, `main` after `0dc373e` — ALL Tier 1–4 milestones & follow-ups complete, `SAVE_VERSION := 15`)
+
+- **Final three software follow-ups implemented & verified (`World.SAVE_VERSION := 15` and `CODEX_VERSION := 1` unchanged):**
+  - **T2.4 Portcullis & override lever (`src/gen/room_archetypes.gd`, `src/sim/ecology.gd`, `src/sim/world.gd`, `src/ui/main.gd`):** 11th room archetype `"portcullis_chamber"` with two open `IRON_GRATE` `"portcullis"` gates linked via `link_id` to a repeatable interior `"override_lever"`. Toggles empty gates between `IRON_GRATE` (`:`) and `WALL` (`|`), refuses to crush occupying actors, and updates FOV.
+  - **T2.5 Codex conduct seals (`src/sim/codex.gd`, `src/ui/main.gd`):** Zero-power `Codex.SEAL_DEFS` & `Codex.seals` (`untouched`, `unmended`, `steel_only`), awarded strictly on Victory with intact conducts, backward-compatible with legacy `user://codex.json`, surfaced in Codex Overview and new `"Seals"` tab.
+  - **T3.1 Live `Replay` recorder & viewer (`src/sim/replay.gd`, `src/sim/world.gd`, `src/ui/main.gd`):** Transient `World.replay_recorder` captures live `player_*` actions (`_rec_lock` deduplicated); `Replay.replay_to_step()` reconstructs any turn with full-floor visibility; `_show_end()` adds `"Watch Replay (N steps)"` opening an interactive ASCII omniscience viewer (`|<`/`-10`/`-1`/`Play`/`Pause`/`+1`/`+10`/`>|` + SHA-256 verification badge + safe timer teardown).
+- **Last verified (local, Linux, 2026-12-20):**
+  - `./tools/verify.sh` (with `user://` backup & automatic restore): **`298 tests, 298 passed, 0 failed, 6,971 checks, 318.2s`**, 0 engine errors; `ui_smoke.gd` `39/39` × 3 viewports (`1280x720`, `2340x1080`, `720x1280`); `ui_rc2_adversarial.gd` `40/40` × 2 viewports (`1280x720`, `720x1280`).
+- **Remaining:** Only external runtime/hardware/release gates (`NOT_RUN`): Windows runtime, Web IndexedDB persistence & real-browser audio retest, physical Android re-test, Android release signing, and structured human playtesting (`docs/PLAYTEST.md`).
+
+## Historical state (2026-12-20, `main` at `80031ec`, pushed to `origin/main`, `SAVE_VERSION := 15`)
 
 - **All branches merged & pushed:** Every local and remote branch (`ccr-c6f8b898-fu2jtp`, `fix/sim-audit-parity`, `origin/ccr-4b7d6997-36eyn5`, `origin/fix/world-gd-parse-errors`, `origin/hygiene-ci-doc-sync`) is an ancestor of `main`. PRs #1–#4 are all merged; `origin/HEAD` now points to `origin/main`.
 - **PR #4 reconciliation (`7519e89`, `80031ec`):** Merged `origin/main` (`fe7a64f`) with `-s ours` to preserve the verified `5477d39` tree (`v14 → v15` schema owning `covenants_state`/`rivals_state`/`desperation`, rebuilding `affix_memory` on load), and ported PR #4's equip-time `identify_item()` calls into `World.player_use_at()`.
