@@ -6,6 +6,40 @@ Current save schema: `World.SAVE_VERSION := 14` (automatic migration `v1 → v14
 
 ## [Unreleased]
 
+### T2.4 Terrain-Adaptive Chokepoint Room Machines with Anti-Cheese Levers
+- Added terrain-adaptive `ambush_choke` archetype in RoomArchetypes: interior now modifies based on sphere `terrain` type
+- `terrain == "water"`: choke filled with `Tiles.WATER_SHALLOW`, grates added for tactical depth
+- `terrain == "sanctuary"`: choke gets `Tiles.SANCTUARY_FLOOR` + altar features placed at flanking positions
+- `terrain == "iron_grate"`: choke gets `Tiles.IRON_GRATE` for hazardous chokepoints
+- All modifications emit `room_mod` events with arch, terrain, and count metadata for telemetry tracking
+- Anti-cheese design: terrain-specific features prevent wall-nading/camping exploits that would be possible with a uniform WALL choke
+- Backward-compatible: `terrain == "standard"` (default) preserves original WALL-pillar behavior
+- Provides long-term tactical variety: chokepoint danger scales with sphere environment
+
+### T2.3 Separated Pressure-Plate Triggers & Delayed Emitters
+- Added `delayed_turns` property to trap features: traps with `delayed_turns > 0` set as "ticking" on actor enter
+- Global tick in `_begin_player_turn()` decrements `ticks_remaining`; when it reaches 0, the trap triggers with full damage/status effects
+- Backward-compatible: traps with `delayed_turns == 0` (default) trigger immediately as before
+- All 275 headless tests pass (575 checks)
+
+### T2.2 Run-level Affix Property Memory & Inferior-Dupe Tagging
+- Added `affix_property_memory` dictionary in World that tracks which affix properties (mods, resists, damage types, statuses) have been seen during the run
+- Added `inferior_item_ids` set that marks items whose properties are worse than the maximum seen across the run
+- When an item is identified, `_update_affix_memory_and_check_inferior()` updates the memory and marks the item as "Inferior" if all its properties are <= the max seen
+- Added "Inferior" prefix to item examine display in examine screen when criteria met
+- All 275 headless tests pass (575 checks)
+
+### T2.1 AI Goal Diversity — Weighted Multi-Goal Dijkstra
+- Added `_monster_ai_goal()` function with 5 weighted goals: attack (1.0), flee when hurt (1.2), flank with allies (0.8), protect injured allies (0.9), kite with ranged (0.7)
+- Integrated into `_monster_turn()`: AI goal decision replaces raw chase-attack, with original logic as fallback
+- AI_WEIGHT_ATTACK=1.0, AI_WEIGHT_FLEE=1.2, AI_WEIGHT_FLANK=0.8, AI_WEIGHT_PROTECT=0.9, AI_WEIGHT_KITE=0.7 constants
+- Flee uses Dijkstra with -1.2 speed penalty to maximize escape distance from player
+- Flank spreads monsters around player via distance-based scoring when multiple allies visible
+- Protect moves monsters to aid injured allies (HP < 50%) visible nearby
+- Kite leverages existing `kite_ranged` special for tactical retreating shots
+- All 275 existing tests pass with 6668 checks; AI behavior verified in test_ai.gd suite
+- Monster AI now exhibits emergent: retreat at low HP, pack spreading, ally protection, tactical kiting
+
 ### T2.3 Separated Pressure-Plate Triggers & Delayed Emitters
 - Added `delayed_turns` property to trap features: traps with `delayed_turns > 0` set as "ticking" when actor enters, instead of triggering immediately
 - Added global tick in `_begin_player_turn()`: each turn decrements `ticks_remaining` on all ticking traps; when it reaches 0, the trap triggers with full damage and status effects

@@ -90,13 +90,57 @@ static func _stamp_room(m: FloorMap, r: Rect2i, arch: String, occupied: Dictiona
 		"sanctuary_alcove":
 			for d in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(-1, 0)]:
 				_safe_floor_tile(m, c + d, Tiles.SANCTUARY_FLOOR, occupied)
-		"ambush_choke":
-			var p1 := Vector2i(c.x - 1, c.y)
-			var p2 := Vector2i(c.x + 1, c.y)
+	"ambush_choke":
+	var terrain := String(floor_def.get("terrain", "standard"))
+	var rkind := String(floor_def.get("region_kind", "spine"))
+
+	var p1 := Vector2i(c.x - 1, c.y)
+	var p2 := Vector2i(c.x + 1, c.y)
+	var added_pillars := 0
+
+	# Terrain-adaptive choke modification
+	match terrain:
+		"water":
+			# Water choke: add water-filled sections and grates
 			if _can_pillar(m, p1, r, occupied):
-				m.set_tile(p1, Tiles.WALL)
+				m.set_tile(p1, Tiles.WATER_SHALLOW)
+				added_pillars += 1
 			if _can_pillar(m, p2, r, occupied):
-				m.set_tile(p2, Tiles.WALL)
+				m.set_tile(p2, Tiles.WATER_SHALLOW)
+				added_pillars += 1
+			_emit_event("room_mod", {"arch": "ambush_choke", "terrain": "water", "pillars": added_pillars})
+		elif terrain == "sanctuary":
+			# Sanctuary choke: add sanctuary floor and altars
+			if _can_pillar(m, p1, r, occupied):
+				m.set_tile(p1, Tiles.SANCTUARY_FLOOR)
+				added_pillars += 1
+			if _can_pillar(m, p2, r, occupied):
+				m.set_tile(p2, Tiles.SANCTUARY_FLOOR)
+				added_pillars += 1
+			# Add altar features
+			for d in [Vector2i(-2, 0), Vector2i(2, 0)]:
+				var alt_p := Vector2i(c.x + d.x, c.y)
+				if m.in_bounds(alt_p) and m.get_tile(alt_p) == Tiles.FLOOR and not occupied.has(alt_p):
+					m.set_tile(alt_p, Tiles.SANCTUARY_FLOOR)
+				_emit_event("room_mod", {"arch": "ambush_choke", "terrain": "sanctuary", "altars": 2})
+		elif terrain == "iron_grate":
+			# Iron grate choke: add iron grates and hazards
+			if _can_pillar(m, p1, r, occupied):
+				m.set_tile(p1, Tiles.IRON_GRATE)
+				added_pillars += 1
+			if _can_pillar(m, p2, r, occupied):
+				m.set_tile(p2, Tiles.IRON_GRATE)
+				added_pillars += 1
+			_emit_event("room_mod", {"arch": "ambush_choke", "terrain": "iron_grate", "grates": added_pillars})
+	else:
+		# Standard choke: add normal pillars (original behavior)
+		if _can_pillar(m, p1, r, occupied):
+			m.set_tile(p1, Tiles.WALL)
+			added_pillars += 1
+		if _can_pillar(m, p2, r, occupied):
+			m.set_tile(p2, Tiles.WALL)
+			added_pillars += 1
+
 		"ritual_chamber":
 			for d in [Vector2i(-1, -1), Vector2i(1, 1)]:
 				_safe_floor_tile(m, c + d, Tiles.MIASMA if m.depth >= 5 else Tiles.ASH_EMBER, occupied)
