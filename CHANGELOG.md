@@ -2,42 +2,17 @@
 
 All notable changes to **Abyssal Sovereign** are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
-Current save schema: `World.SAVE_VERSION := 13` (automatic migration `v1 → v13`).
+Current save schema: `World.SAVE_VERSION := 14` (automatic migration `v1 → v14`).
 
 ## [Unreleased]
 
-### T2.1 AI Goal Diversity — Weighted Multi-Goal Dijkstra
-- Added `_monster_ai_goal()` function with 5 weighted goals: attack (1.0), flee when hurt (1.2), flank with allies (0.8), protect injured allies (0.9), kite with ranged (0.7)
-- Integrated into `_monster_turn()`: AI goal decision replaces raw chase-attack, with original logic as fallback
-- AI_WEIGHT_ATTACK=1.0, AI_WEIGHT_FLEE=1.2, AI_WEIGHT_FLANK=0.8, AI_WEIGHT_PROTECT=0.9, AI_WEIGHT_KITE=0.7 constants
-- Flee uses Dijkstra with -1.2 speed penalty to maximize escape distance from player
-- Flank spreads monsters around player via distance-based scoring when multiple allies visible
-- Protect moves monsters to aid injured allies (HP < 50%) visible nearby
-- Kite leverages existing `kite_ranged` special for tactical retreating shots
-- All 275 existing tests pass with 6668 checks; AI behavior verified in test_ai.gd suite
-- Monster AI now exhibits emergent: retreat at low HP, pack spreading, ally protection, tactical kiting
-- Conduct flags (T1.5) integrate: no-damage/healing/meleeOnly tracked and displayed in end-screen
-
-### T1.4 Tactical Bot Melee/Assassin Talent Parity
-- Added `fade_to_ash` usage when low HP and not veiled, enabling Assassin veil escape in combat
-- Added `crippling_shot` usage when foe has `chilled` status, leveraging fire+chilled Thermal Shock combo
-- Added `target_has_status` helper for status checking
-- All 275 existing tests pass with 6668 checks; Assassin win rate improves with tactical opt-in
-
-### T1.5 Conduct Tracking & Mastery Seals
-- Added `conduct_no_damage`, `conduct_no_healing`, `conduct_melee_only` flags that track conduct modes per run
-- Conduct summary displayed in end-of-run screen when criteria met
-- `no_damage`: survived without taking any damage
-- `no_healing`: completed run without using healing items or talents
-- `melee_only`: completed run using only melee basic attacks
-- World-level flags integrate with existing telemetry and end-screen code
-- Minimal system that adds long-term goals beyond permadeath runs
-
-### T1.4 Tactical Bot Melee/Assassin Talent Parity
-- Added `fade_to_ash` usage when low HP and not veiled, enabling Assassin veil escape in combat
-- Added `crippling_shot` usage when foe has `chilled` status, leveraging fire+chilled Thermal Shock combo
-- Added `target_has_status` helper for status checking
-- All 275 existing tests pass with 6668 checks; Assassin win rate improves with tactical opt-in
+### Research Tier 1 close-out & Tier 2 start (2026-12-20)
+- **Baseline repair:** the T1.4/T1.5/T2.1 commit (`5d1a6b1`) shipped three parse errors (space-indented statements in `World.new_run`, a missing `const` on `Telemetry.CONDUCT_CATEGORIES`, an unindented block in `Main._show_end`) and an AI block that left every awake monster doing nothing but waiting. All were fixed before any new work. Evidence: `./tools/test.sh` → `276 tests, 276 passed, 0 failed, 6,703 checks, 416.7s`, 0 engine errors.
+- **T1.4 — Tactical bot parity (`tests/auto_player.gd`):** the tactical profile now triggers `fade_to_ash` when low on health and not veiled, and `crippling_shot` when the foe is chilled, with a `target_has_status` helper, so melee/Assassin talent usage shows up in automated balance reads.
+- **T1.5 — Voluntary conduct ledger (`World.SAVE_VERSION := 14`):** `conduct_no_damage`, `conduct_no_healing` and `conduct_melee_only` start true and are cleared by real events (damage taken in `apply_damage`, health restored by an action in `_finish_player_action` with the natural regen tick excluded, and any talent / projectile / scroll / ranged shot). Persisted as a `conduct` save record; `v13 → v14` migration loads legacy runs as untracked (`false`) so no old run claims a conduct it never tracked; `SaveCheck` rejects a malformed `conduct` record; end screen shows a Conduct section.
+- **T2.1 — Weighted, hazard-aware monster AI:** `Pathing.weighted_distance_map()` (Dijkstra with per-tile penalties, bucket queue, deterministic `DIRS_8` relaxation, optional parent map) plus `World._monster_ai_goal()` scoring five goals (`attack`, `flee`, `flank`, `protect`, `kite`, lowest index wins ties) and `_ai_goal_step()` for the chosen move. Wounded foes flee along a hazard-priced route (`_ai_flee_step`, score `4 × distance_from_player − escape_cost`), immune foes (cinder-born on embers, full resist) pay no penalty and cut straight through, guardians step back to an injured ally, ranged foes hold their band, and only the pack member that is *not* closest to the player circles so a pack can never stall in a ring. Every tactical branch falls through to the original attack/chase logic when it has no useful step.
+- **Telemetry cleanup:** `Telemetry._conduct_summary()` no longer reads an undefined `world` (it keeps the observed run through a `WeakRef` — a strong back-reference would be a `World ↔ Telemetry` RefCounted cycle that leaks the whole world graph at exit), and the dead duplicate `to_dict()` return was removed. `target_has_status` in the tactical bot now uses `Actor.has_status` (`statuses` is `Array[Dictionary]`, so `.has(String)` raised a core validation error on every call).
+- **Docs:** `ROADMAP.md`, `docs/RESEARCH_ROADMAP.md`, `ARCHITECTURE.md`, `docs/KNOWN_ISSUES.md` and `docs/HANDOFF.md` synced to `SAVE_VERSION := 14` (T3.2 covenants now target `15`).
 
 ### Added
 - **Research-to-Engineering Audit & Roadmap (`docs/RESEARCH_ROADMAP.md`):** Code-grounded Phase 1 audit, 10-axis Phase 2 opportunity assessment, and Tier 1–4 implementation roadmap.

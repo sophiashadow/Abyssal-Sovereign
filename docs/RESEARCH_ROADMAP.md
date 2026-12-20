@@ -120,7 +120,7 @@ Scale: **L** = Low, **M** = Medium, **H** = High. Priority favors high player va
 | **T2.4** | Terrain-adaptive chokepoint room machines w/ anti-cheese internal levers | T2 | M | H | H | H | M | L | M | M | T2.3, `RoomArchetypes` | H |
 | **T2.5** | Voluntary conduct tracking & deep-Sphere mastery seals | T2 | M | M | H | L | M | Negligible | None | L | `Morgue`, `Codex` | H |
 | **T3.1** | Deterministic command-log recorder & omniscience replay viewer | T3 | H | M | H | M | H | L (write) | None | M | Pure `World` | H |
-| **T3.2** | Conduct-driven patron covenants & opt-in curse-lock bargains | T3 | H | H | H | H | H | Negligible | H | M | `Cosmology`, `SAVE_VERSION` 14 | H |
+| **T3.2** | Conduct-driven patron covenants & opt-in curse-lock bargains | T3 | H | H | H | H | H | Negligible | H | M | `Cosmology`, `SAVE_VERSION` 15 | H |
 | **T3.3** | Coarse-tick autonomous rival delvers leaving footprints | T3 | M | H | H | H | H | M | M | H | T2.1, `World` | M–H |
 | **T3.4** | Declarative `user://mods/` pack loader & headless validator CLI | T3 | M | M | H | H | H | Negligible | L | M | `ContentDB`, `ContentSchema` | H |
 | **T4.1** | Depth-capped Fallen Exile echo encounters | T4 | M | M | H | M | M–H | Negligible | M | M | `Morgue`, `Codex` | H |
@@ -169,7 +169,7 @@ Scale: **L** = Low, **M** = Medium, **H** = High. Priority favors high player va
 - **Test requirements:** Multi-seed tests in `test_dungeon.gd` checking trap reveal depth, loot determinism, spawn room share, and mean distance gain.
 - **Expected player-facing result:** First-floor players learn trap reading/disarming fairly by sight, and deeper exploration is consistently rewarded.
 
-#### T1.4 — Early-Floor Safe-Entrance Audit & Tactical Bot Melee/Assassin Talent Parity *(Next)*
+#### T1.4 — Early-Floor Safe-Entrance Audit & Tactical Bot Melee/Assassin Talent Parity *(IMPLEMENTED 2026-12-20)*
 - **Design spec:** Audit D1–D2 entrance adjacency (no ranged/elite ambush on turn 1 line-of-sight). Teach `tests/auto_player.gd` tactical profile to evaluate and trigger melee/Assassin active talents (`flurry`, `shadow_step`, `arterial_cut`, `coup_de_grace`) under appropriate HP/awareness/cooldown conditions.
 - **Acceptance criteria:** D1 entrance tiles have guaranteed buffer or clear sightline read; tactical bot invokes Assassin/melee actives in soak runs without illegal actions; soak report separates baseline vs. improved bot metrics on a fresh dev salt.
 - **Dependencies:** None.
@@ -178,7 +178,7 @@ Scale: **L** = Low, **M** = Medium, **H** = High. Priority favors high player va
 
 ### Tier 2 — System Enhancements
 
-#### T2.1 — Weighted Multi-Goal & `-1.2` Flee Dijkstra AI with Hazard-Immunity Overrides
+#### T2.1 — Weighted Multi-Goal & `-1.2` Flee Dijkstra AI with Hazard-Immunity Overrides *(IMPLEMENTED 2026-12-20)*
 - **Design spec:** Add weighted Dijkstra map builder to `src/sim/pathing.gd` supporting traversal costs (hazards, water, traps, allied congestion) and per-actor immunity overrides (e.g., cinder-born ignores embers). Build inverted flee map (`-1.2 * dist` re-relaxation) so ranged/wounded monsters retreat smartly around corners instead of 1-step greedy kiting.
 - **Acceptance criteria:** Deterministic tie-breaking; hazard-vulnerable foes route around lethal tiles when a reasonable detour exists; immune foes cut straight through; `m8_perf_bench.gd` stays within turn budget (<15% AI regression).
 - **Dependencies:** None.
@@ -206,7 +206,7 @@ Scale: **L** = Low, **M** = Medium, **H** = High. Priority favors high player va
 - **Test requirements:** 100+ seed reachability & anti-softlock suite.
 - **Expected player-facing result:** Higher tactical variety across Spheres with distinct set-piece chambers.
 
-#### T2.5 — Voluntary Conduct Tracking & Deep-Sphere Mastery Seals
+#### T2.5 — Voluntary Conduct Tracking & Deep-Sphere Mastery Seals *(conduct ledger shipped as T1.5 in SAVE_VERSION 14; mastery seals pending)*
 - **Design spec:** Pure observer tracking run conducts (e.g., *Unlit* — no False Light, *Bare Face* — no active Mask, *Unbroken* — no Transmutation, *Silent Step* — zero alarms/traps sprung). Record earned mastery seals in `Morgue` and `Codex` (zero gameplay power).
 - **Acceptance criteria:** Preserves RNG; zero power grants; survives save/load; displayed cleanly on victory Morgue and Codex.
 - **Dependencies:** `Morgue`, `Codex` (optional `SAVE_VERSION` bump if persisted cleanly with defaults).
@@ -223,9 +223,9 @@ Scale: **L** = Low, **M** = Medium, **H** = High. Priority favors high player va
 - **Expected player-facing result:** Shareable post-mortem replays and exact bug-reproduction transcripts.
 
 #### T3.2 — Conduct-Driven Patron Covenants & Opt-In Curse-Lock Bargains
-- **Design spec:** Connect `Cosmology` entities to active covenants granting distinct passive boons and ongoing conduct taboos, plus opt-in curse-lock bargains (power in exchange for locking an equipment slot or advancing Subjugation). Requires `SAVE_VERSION := 14` with migration defaulting covenants to empty.
+- **Design spec:** Connect `Cosmology` entities to active covenants granting distinct passive boons and ongoing conduct taboos, plus opt-in curse-lock bargains (power in exchange for locking an equipment slot or advancing Subjugation). Requires `SAVE_VERSION := 15` with migration defaulting covenants to empty.
 - **Acceptance criteria:** Complete `v13 -> v14` migration + `SaveCheck` rules; breaking a taboo triggers readable warning & fair penalty (never unannounced instakill).
-- **Dependencies:** `Cosmology`, `SAVE_VERSION := 14`.
+- **Dependencies:** `Cosmology`, `SAVE_VERSION := 15`.
 - **Test requirements:** Migration test, covenant grant/violation tests, balance soak on dedicated dev salt.
 - **Expected player-facing result:** Dramatic build-defining bargains that intertwine cosmology and tactics.
 

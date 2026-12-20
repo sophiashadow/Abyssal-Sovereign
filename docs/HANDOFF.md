@@ -2,7 +2,21 @@
 
 For the next agent: Antigravity, Gemini, Codex, Claude or any other. Read `AGENTS.md` first; its rules win over this file. Update this file at every stop.
 
-## Current state (2026-12-20, `main` at `e774f1a` + local T1-M1 changes, uncommitted)
+## Current state (2026-12-20, `main` at `5d1a6b1` + local repairs & T1.4/T1.5/T2.1, uncommitted)
+
+- **`5d1a6b1` did not compile** despite claiming "All 275 tests pass". Fix-forwarded locally (do **not** push without owner authorization):
+  - Parse repairs: space-indented conduct assignments in `World.new_run`, missing `const` on `Telemetry.CONDUCT_CATEGORIES`, broken/unindented conduct block in `Main._show_end`.
+  - `src/sim/world.gd`: deleted the broken AI insert mid-`_monster_turn` (it ended in an unconditional `return COST_WAIT`, so awake monsters never acted); declared the conduct flags and gave them real clearing hooks (damage taken in `apply_damage`; action healing caught in `_finish_player_action` via the `_hp_before_action`/`_maxhp_before_action` snapshot refreshed after `_natural_regen`; talents / projectiles / scrolls / ranged shots break `melee_only`).
+  - `src/sim/telemetry.gd`: `_conduct_summary()` reads the observed run through `Telemetry._world` (set by every `on_*` event); removed the dead duplicate `to_dict()` return, the stray `pass`, and the unused `w.player` read.
+- **T1.4:** tactical AutoPlayer gains `fade_to_ash` (low HP, not veiled) and `crippling_shot` (chilled foe) via a `target_has_status` helper — `tests/auto_player.gd`.
+- **T1.5 conduct ledger — `World.SAVE_VERSION := 14`:** `conduct` root record (`no_damage`/`no_healing`/`melee_only`), `v13 → v14` migration loads legacy runs untracked (`false`, so no old run claims a conduct it never had), `SaveCheck.problems()` rejects a non-object `conduct`, end screen shows the Conduct section. New `tests/test_save.gd::test_v13_save_migrates_to_v14`; `test_m7_difficulty`/`test_m9_polish` version assertions updated to 14.
+- **T2.1 weighted hazard-aware AI:** `Pathing.weighted_distance_map()` (bounded Dijkstra, `0..7` per-tile penalties, deterministic `DIRS_8`, optional parents) + `FloorMap.pos_of()`; `World._monster_ai_goal()` scores `GOAL_ATTACK/FLEE/FLANK/PROTECT/KITE` (strict `>` keeps the lowest index, so `attack` wins ties) and `_ai_goal_step()` runs `_ai_flee_step` (score `4 × distance_from_player − escape_cost`), `_ai_hazard_avoiding_step` (protect detours; cinder-born `ASH_EMBER` immunity and full `Combat.mitigate` resist pay 0), `_ai_kite_step` (holds band, `projectile_trace` line of fire), `_ai_flank_step` (only the non-closest pack member circles). Every branch falls through to the original attack/chase logic when it has no useful step.
+- **Docs synced:** `CHANGELOG.md` (replaces the false test claims), `ARCHITECTURE.md` (new Save v14 section), `ROADMAP.md` (T1.4/T1.5/T2.1 done, T2.2 next), `docs/RESEARCH_ROADMAP.md` (T1.4/T2.1 implemented, T2.5 partially, T3.2 bumped to save 15), `docs/KNOWN_ISSUES.md`.
+- **Next:** **T2.2** run-level affix property memory & inferior-dupe tagging; **T2.3** separated pressure-plate triggers & delayed emitters; **T2.4** terrain-adaptive chokepoint rooms with anti-cheese levers; **T2.5** mastery seals on the T1.5 conduct ledger; Tier 3+ per RESEARCH_ROADMAP.md. Run `./tools/verify.sh` before any release-sized claim; commit locally once tests are green, push only with owner go-ahead.
+- **Last verified (local, Linux, 2026-12-20, after all repairs):** `./tools/test.sh` → `276 tests, 276 passed, 0 failed, 6,703 checks, 416.7s`, no engine errors (the +1 test is `test_v13_save_migrates_to_v14`; the earlier run's `Array[Dictionary].has(String)` errors from `target_has_status` and the exit-time `World ↔ Telemetry` RefCounted leak are both fixed — the back-reference is now a `WeakRef`).
+- **Still `NOT_RUN`:** this session's full `tools/verify.sh` (UI smoke, exports, soak beyond the in-suite `test_soak`), Windows runtime, Web IndexedDB persistence & real-browser audio retest, physical Android re-test, Android release signing, and structured human playtesting (`docs/PLAYTEST.md`).
+
+## Historical state (2026-12-20, T1-M1 complete, `e774f1a` + local — later committed as `5d1a6b1`)
 
 - **Milestone T1-M1 (Research-Driven Readability, Lifelines & Onboarding PCG — local, verified):**
   - Translated the 67-page roguelike design dossier into [docs/RESEARCH_ROADMAP.md](RESEARCH_ROADMAP.md) (Phase 1 code audit, Phase 2 10-axis matrix, Phase 3 Tiers 1–4 roadmap).

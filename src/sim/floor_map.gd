@@ -43,6 +43,11 @@ func idx(p: Vector2i) -> int:
 	return p.y * width + p.x
 
 
+## Inverse of `idx`: the tile index of a cell, for scanning distance maps.
+func pos_of(i: int) -> Vector2i:
+	return Vector2i(i % width, int(i / float(width)))
+
+
 func get_tile(p: Vector2i) -> int:
 	return tiles[idx(p)] if in_bounds(p) else Tiles.WALL
 

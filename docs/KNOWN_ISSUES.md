@@ -1,6 +1,6 @@
 # Known Issues & Open Limits
 
-Last updated: **2026-12-20** (after Milestone T1-M1, `World.SAVE_VERSION := 13`, baseline `e774f1a`).
+Last updated: **2026-12-20** (T1.4/T1.5/T2.1 + baseline repair, `World.SAVE_VERSION := 14`).
 
 ## 1. Gameplay & AI Limits (Tracked in [docs/RESEARCH_ROADMAP.md](RESEARCH_ROADMAP.md))
 

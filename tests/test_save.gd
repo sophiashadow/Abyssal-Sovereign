@@ -233,6 +233,25 @@ func test_v12_save_migrates_to_v13() -> void:
 		ok(Cosmology.is_valid_state(w2.cosmology_state), "cosmology_state backfilled validly")
 
 
+func test_v13_save_migrates_to_v14() -> void:
+	var w := World.new_run(db(), 4242, "human", "fallen_knight", "Mig13")
+	w.conduct_no_damage = true
+	w.conduct_melee_only = true
+	var d := _through_json(w)
+	d["save_version"] = 13
+	d.erase("conduct")
+	var errors: PackedStringArray = []
+	var w2 := World.from_dict(db(), d, errors)
+	eq(errors.size(), 0, "v13 save migrates cleanly: %s" % ", ".join(errors))
+	ok(w2 != null, "migrated v13 world loaded")
+	if w2 != null:
+		ok(not w2.conduct_no_damage and not w2.conduct_no_healing and not w2.conduct_melee_only,
+			"legacy run loads untracked (no conduct claimed)")
+		w2.conduct_no_damage = true
+		var w3 := _reload(w2)
+		ok(w3.conduct_no_damage, "conduct survives save/load round trip")
+
+
 func test_round_trip_is_exact() -> void:
 	var w := World.new_run(db(), 4242, "cambion", "occultist", "Rt")
 	w.player_spend_stat("will")

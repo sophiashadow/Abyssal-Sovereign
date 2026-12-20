@@ -356,9 +356,10 @@ func _try_combat_talent(foe: Actor) -> bool:
 			return world.player_use_talent(off_tid)
 	return false
 
-# Helper: check if an actor has a given status (Godot Array contains check)
+# Helper: check if a target is under the given status (statuses are
+# Array[Dictionary], so the typed `has` never matches a bare String).
 func target_has_status(foe: Actor, status: String) -> bool:
-	return foe.statuses.has(status)
+	return foe.has_status(status)
 
 func _try_ranged_talent(foe: Actor) -> bool:
 	var dist := Grid.chebyshev(world.player.pos, foe.pos)

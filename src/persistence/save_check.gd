@@ -45,6 +45,9 @@ static func problems(d: Dictionary, db: ContentDB) -> PackedStringArray:
 		out.append("discovery state is malformed")
 	if typeof(d.get("contract")) != TYPE_STRING or typeof(d.get("contract_log")) != TYPE_DICTIONARY or int(d.get("subjugation", -1)) < 0 or int(d.get("contract_progress", -1)) < 0:
 		out.append("contract or subjugation state is malformed")
+	var conduct: Variant = d.get("conduct", null)
+	if conduct != null and typeof(conduct) != TYPE_DICTIONARY:
+		out.append("conduct state is malformed")
 	if typeof(d.get("floor_id")) != TYPE_STRING or not db.has("floors", String(d.get("floor_id", ""))):
 		out.append("floor_id is missing or unknown")
 	if typeof(d.get("atlas")) != TYPE_DICTIONARY or typeof(d.get("visited_floors")) != TYPE_ARRAY or int(d.get("max_sphere_reached", 0)) < 1:

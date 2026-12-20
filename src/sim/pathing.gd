@@ -5,6 +5,9 @@ extends RefCounted
 ## player action regardless of monster count.
 
 const UNREACHED := -1
+## Highest cost of one step (`1` base + up to 7 penalty); the bucket queue in
+## `weighted_distance_map` needs it to bound its ring buffer.
+const MAX_EDGE_COST := 8
 
 
 ## Distance (in steps) from every tile to `goal`. When `known_only` is true,
@@ -37,6 +40,56 @@ static func distance_map(map: FloorMap, goal: Vector2i, known_only: bool = false
 				continue
 			dist[map.idx(n)] = cd + 1
 			frontier.append(n)
+	return dist
+
+
+## Weighted Dijkstra distance map from `goal` (T2.1). Entering tile `p` costs
+## `1 + cost_fn.call(p)`; a penalty of `-1` means this actor never enters `p`
+## (out of bounds for the search, occupied, or forbidden). Penalties are
+## clamped to `0..7`, so one edge costs at most `MAX_EDGE_COST`, which is what
+## the bucket queue below relies on. When `parents` is supplied it is filled
+## with `tile -> predecessor`, giving the first step of the cheapest route.
+## Deterministic: neighbours are relaxed in `Grid.DIRS_8` order and equal
+## costs keep the first tile written.
+static func weighted_distance_map(map: FloorMap, goal: Vector2i, cost_fn: Callable, parents: Dictionary = {}) -> PackedInt32Array:
+	var dist := PackedInt32Array()
+	dist.resize(map.width * map.height)
+	dist.fill(UNREACHED)
+	parents.clear()
+	if not map.in_bounds(goal):
+		return dist
+	var buckets: Array = []
+	for _i in MAX_EDGE_COST + 1:
+		buckets.append([])
+	dist[map.idx(goal)] = 0
+	buckets[0].append(goal)
+	var pending := 1
+	var level := 0
+	var ceiling := map.width * map.height * MAX_EDGE_COST
+	while pending > 0 and level <= ceiling:
+		var slot := level % (MAX_EDGE_COST + 1)
+		var bucket: Array = buckets[slot]
+		buckets[slot] = []
+		for cur in bucket:
+			pending -= 1
+			var c: Vector2i = cur
+			if dist[map.idx(c)] != level:
+				continue # stale entry: a cheaper route was already found
+			for d in Grid.DIRS_8:
+				var n: Vector2i = c + d
+				if not map.in_bounds(n) or not map.can_step(c, n):
+					continue
+				var pen := int(cost_fn.call(n))
+				if pen < 0:
+					continue
+				var nd: int = level + 1 + clampi(pen, 0, MAX_EDGE_COST - 1)
+				if dist[map.idx(n)] != UNREACHED and dist[map.idx(n)] <= nd:
+					continue
+				dist[map.idx(n)] = nd
+				parents[n] = c
+				buckets[nd % (MAX_EDGE_COST + 1)].append(n)
+				pending += 1
+		level += 1
 	return dist
 
 

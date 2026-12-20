@@ -114,7 +114,7 @@ func test_profile_round_trips_through_a_save() -> void:
 	eq(errors.size(), 0, "loads: %s" % ", ".join(errors))
 	eq(w2.difficulty, "adversary", "profile survives the save")
 	eq(JSON.stringify(w2.to_dict()), JSON.stringify(w.to_dict()), "serializes identically after load")
-	eq(World.SAVE_VERSION, 13, "save version is 13")
+	eq(World.SAVE_VERSION, 14, "save version is 14")
 
 
 func test_v11_save_migrates_to_exile() -> void:

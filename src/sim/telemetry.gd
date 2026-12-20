@@ -8,15 +8,20 @@ extends RefCounted
 
 const RECENT_LIMIT := 12
 ## Conduct tracking categories
-CONDUCT_CATEGORIES := {
-    "no_damage": "Took no damage throughout the run",
-    "no_healing": "Used no healing items or talents throughout the run",
-    "melee_only": "Only used melee attacks (no talents, projectiles, or scrolls)",
-    "identified_gear": "Fraction of inventory identified by run end (0.0--1.0)",
+const CONDUCT_CATEGORIES := {
+	"no_damage": "Took no damage throughout the run",
+	"no_healing": "Used no healing items or talents throughout the run",
+	"melee_only": "Only used melee attacks (no talents, projectiles, or scrolls)",
+	"identified_gear": "Fraction of inventory identified by run end (0.0--1.0)",
 }
 
 ## "category|key" -> count. Flat so it can be summed across runs.
 var counters: Dictionary = {}
+## The run this observer is attached to, set by the first event that carries
+## one. Weak on purpose: World holds this Telemetry, so a strong back-ref
+## would be a RefCounted cycle that leaks the whole world graph at exit.
+## Read only at report time for display state; never mutated.
+var _world_ref: WeakRef = null
 ## Sum of damage the player took, keyed "source|type".
 var damage_taken: Dictionary = {}
 var damage_dealt: Dictionary = {}
@@ -49,34 +54,27 @@ func count(cat: String, key: String, n: int = 1) -> void:
 	counters[k] = int(counters.get(k, 0)) + n
 
 
-	# Conduct tracking: reset flags at start of each run (handled in World.new_run)
-	# Individual flags tracked per-run via telemetry counters
-	pass
-
-
 func on_turn(w: World) -> void:
-	# Conduct tracking updates per turn
-	var p := w.player
-	# No damage: player took no damage this turn
-	# No healing: player used no healing
-	# Melee only: only melee talent/projectile used
-	# Identified gear tracked at run end
+	_world_ref = weakref(w)
 	var sk := sphere_key(w)
 	sphere_turns[sk] = int(sphere_turns.get(sk, 0)) + 1
 
 
 func on_action(w: World, kind: String) -> void:
+	_world_ref = weakref(w)
 	var k := sphere_key(w) + "|" + kind
 	sphere_actions[k] = int(sphere_actions.get(k, 0)) + 1
 
 
 func on_status(w: World, target: Actor, sid: String) -> void:
+	_world_ref = weakref(w)
 	if target != null and target.is_player:
 		var k := sphere_key(w) + "|" + sid
 		sphere_statuses[k] = int(sphere_statuses.get(k, 0)) + 1
 
 
 func on_relic(w: World, mode: String, item_id: String) -> void:
+	_world_ref = weakref(w)
 	if mode == "work":
 		relic_work[item_id] = int(relic_work.get(item_id, 0)) + 1
 		on_action(w, "relic_work")
@@ -86,6 +84,7 @@ func on_relic(w: World, mode: String, item_id: String) -> void:
 
 
 func on_damage(w: World, target: Actor, amount: int, source: String, dmg_type: String) -> void:
+	_world_ref = weakref(w)
 	if amount <= 0:
 		return
 	if target.is_player:
@@ -176,18 +175,20 @@ func _classify(w: World, heals: int, window_dmg: int, max_hp: int) -> String:
 
 ## Conduct summary (per-run, not persisted across saves)
 func _conduct_summary() -> Dictionary:
-	var p := world.player
-	var total_slots := p.inventory.size()
-	var identified_slots := 0
-	for it in p.inventory:
-		if it.identified:
-			identified_slots += 1
-	var identified_pct := float(identified_slots) / maxi(1, total_slots)
+	var identified_pct := 0
+	var w: World = _world_ref.get_ref() if _world_ref != null else null
+	if w != null:
+		var inv := w.player.inventory
+		var identified := 0
+		for it in inv:
+			if it.identified:
+				identified += 1
+		identified_pct = int(100.0 * identified / maxi(1, inv.size()))
 	return {
 		"no_damage": int(counters.get("conduct|no_damage", 0)),
 		"no_healing": int(counters.get("conduct|no_healing", 0)),
 		"melee_only": int(counters.get("conduct|melee_only", 0)),
-		"identified_gear_pct": int(identified_pct * 100),
+		"identified_gear_pct": identified_pct,
 	}
 
 func to_dict() -> Dictionary:
@@ -203,11 +204,3 @@ func to_dict() -> Dictionary:
 	for k in cond:
 		base[k] = cond[k]
 	return base
-	return {
-		"counters": counters, "damage_taken": damage_taken, "damage_dealt": damage_dealt,
-		"sphere_turns": sphere_turns, "sphere_damage_taken": sphere_damage_taken,
-		"sphere_actions": sphere_actions, "sphere_statuses": sphere_statuses,
-		"relic_work": relic_work, "relic_transmute": relic_transmute,
-		"floor_log": floor_log, "death": death,
-		"max_hit_pct": snappedf(max_hit_pct, 0.01), "max_burst_pct": snappedf(max_burst_pct, 0.01),
-	}

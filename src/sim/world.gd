@@ -10,7 +10,7 @@ extends RefCounted
 ## id 1, so the player wins ties. Player actions return true if they spent
 ## time; the world then runs monsters until it is the player's turn again.
 
-const SAVE_VERSION := 13
+const SAVE_VERSION := 14
 const SUBJUGATION_LIMIT := 6
 ## Eight Chains grammar: monster tag -> status laid on the player and chance per hit.
 ## (chain_fog is delivered by the litany in _monster_turn.)
@@ -30,6 +30,23 @@ const COST_WAIT := 100
 const COST_ITEM := 100
 const COST_STAIRS := 100
 const NOTICE_PCT := 60
+## T2.1 monster goal diversity. Index order is also the tie-break: a strict
+## `>` comparison keeps the lowest index, so `attack` wins every tie.
+const GOAL_ATTACK := 0
+const GOAL_FLEE := 1
+const GOAL_FLANK := 2
+const GOAL_PROTECT := 3
+const GOAL_KITE := 4
+const AI_WEIGHT_ATTACK := 100.0
+const AI_WEIGHT_FLEE := 90.0
+const AI_WEIGHT_PROTECT := 70.0
+const AI_WEIGHT_KITE := 55.0
+const AI_WEIGHT_FLANK := 40.0
+## Below this health fraction a monster may break contact (scaled by how
+## close to death it is), and the search radius / hazard price of that detour.
+const AI_FLEE_HP_PCT := 0.30
+const AI_FLEE_RADIUS := 8
+const AI_HAZARD_PENALTY := 4
 const MASK_RISK_MAX := 12
 const APOTHEOSIS_THRESHOLD := 8
 const GATE_METHODS: Array[String] = ["stormed", "serpents_key", "given_back", "by_name"]
@@ -83,6 +100,18 @@ var log_serial: int = 0
 ## M8.6 read-only cosmetic presentation event ring buffer (never saved, never touches RNG).
 var events: Array[Dictionary] = []
 var event_serial: int = 0
+## T1.5 / T2.5 voluntary conduct ledger. Pure observer: it only records what
+## the run already did, grants no power, and never touches RNG. A flag starts
+## true and is cleared the first time the conduct is broken; legacy (v13 and
+## older) saves load as false, because their runs were never tracked.
+var conduct_no_damage := false
+var conduct_no_healing := false
+var conduct_melee_only := false
+## Transient (never saved): player health at the start of the current action,
+## compared in `_finish_player_action` to catch deliberate healing while
+## letting the natural regen tick pass.
+var _hp_before_action := 0
+var _maxhp_before_action := 0
 
 var _player_dist := PackedInt32Array()
 var _player_dist_pos := Vector2i(-99999, -99999)
@@ -105,9 +134,11 @@ static func new_run(content: ContentDB, seed_value: int, species_id: String, cla
 	w._build_atlas()
 	w.threads_state = Threads.init_state(content, w.atlas, seed_value)
 	w.cosmology_state = Cosmology.init_state(content, seed_value)
-    w.conduct_no_damage := true
-    w.conduct_no_healing := true
-    w.conduct_melee_only := true
+	w.conduct_no_damage = true
+	w.conduct_no_healing = true
+	w.conduct_melee_only = true
+	w._hp_before_action = w.player.hp
+	w._maxhp_before_action = w.player.stat("max_hp")
 	w._enter_floor(1, true)
 	var fd := w.current_floor_def()
 	w.log_msg("You descend beneath Terra Tenebrae. %s." % fd.get("name", "The dark"), "lore")
@@ -846,6 +877,9 @@ func player_use_at(index: int, target_pos: Vector2i = Vector2i(-1, -1)) -> bool:
 		if acted:
 			id_known[it.template_id] = true
 			_tel("consumable", it.template_id)
+			# Conduct (T1.5): projectiles and scrolls are not basic melee.
+			if eff == "projectile" or eff == "scroll":
+				conduct_melee_only = false
 			if telemetry != null:
 				telemetry.on_action(self, "consumable")
 		return acted
@@ -943,6 +977,8 @@ func player_fire(target_pos: Vector2i = Vector2i(-1, -1)) -> bool:
 	if tr["blocked"] and foe == null:
 		log_msg("Your line of fire is blocked.", "info")
 		return false
+	# Conduct (T1.5): a ranged shot is not a basic melee attack.
+	conduct_melee_only = false
 	if foe == null:
 		log_msg("Your shot flies into empty air.", "info")
 		return _finish_player_action(COST_ATTACK)
@@ -1712,6 +1748,8 @@ func player_use_talent(tid: String, target_pos: Vector2i = Vector2i(-1, -1)) -> 
 	var action_cost := _run_talent_effect(eff_name, td, target, target_pos)
 	if action_cost < 0:
 		return false
+	# Conduct (T1.5): a talent is never a basic melee attack.
+	conduct_melee_only = false
 	player.resource -= cost
 	var max_cd := int(td.get("cooldown", 0))
 	if max_cd > 0:
@@ -2227,6 +2265,12 @@ func _run_talent_effect(eff: String, td: Dictionary, target: Actor, target_pos: 
 
 
 func _finish_player_action(cost: int) -> bool:
+	# Conduct (T1.5): health restored by the action that just resolved breaks
+	# "no healing". The snapshot is refreshed after the natural regen tick in
+	# `_begin_player_turn`, so passive mending never counts against it, and a
+	# raised maximum health (gear, boons) is not healing either.
+	if conduct_no_healing and player.hp > _hp_before_action and player.stat("max_hp") == _maxhp_before_action:
+		conduct_no_healing = false
 	turns += 1
 	if telemetry != null:
 		telemetry.on_turn(self)
@@ -2278,6 +2322,8 @@ func _begin_player_turn() -> void:
 	_tick_threads()
 	Cosmology.advance_if_due(self)
 	update_fov()
+	_hp_before_action = player.hp
+	_maxhp_before_action = player.stat("max_hp")
 
 
 func _tick_wards() -> void:
@@ -3609,72 +3655,21 @@ func _monster_turn(mon: Actor) -> int:
 						mon.pos = q
 						_on_actor_enter_tile(mon, q)
 						return COST_MOVE
-# AI Goal Diversity: decide action by weighted multi-goal scoring
-	var ai_idx := _monster_ai_goal(mon)
-	if ai_idx == 1:  # flee
-		return COST_WAIT
-	if ai_idx == 2:  # flank
-		# Flank logic: move to spread out around player
-		var m := current_floor()
-		var allies_near := 0
-		for a in m.actors:
-			if a == mon or a.is_player or not a.is_alive():
-				continue
-			if m.is_visible(a.pos) and Grid.chebyshev(a.pos, player.pos) <= 6:
-				allies_near += 1
-		if allies_near > 0:
-			var dmap := Pathing.distance_map(m, player.pos)
-			var best_step := mon.pos
-			var best_spread := -1
-			for d in Grid.DIRS_8:
-				var q := mon.pos + d
-				if m.in_bounds(q) and m.can_step(mon.pos, q) and m.actor_at(q) == null and dmap[m.idx(q)] > 0:
-					spread := 0
-				 for a in m.actors:
-					if a == mon or a.is_player or not a.is_alive():
-						continue
-					spread += Grid.chebyshev(q, a.pos)
-					if spread > best_spread:
-						best_spread = spread
-						best_step = q
-			if best_step != mon.pos:
-				mon.pos = best_step
-				_on_actor_enter_tile(mon, best_step)
-				return COST_MOVE
-		return COST_WAIT
-	if ai_idx == 3:  # protect ally
-		# Protect: move to injured ally
-		var m := current_floor()
-		for a in m.actors:
-			if a == mon or a.is_player or not a.is_alive():
-				continue
-			if a.hp * 2 < a.stat("max_hp") and m.is_visible(a.pos):
-				var dmap := Pathing.distance_map(m, a.pos)
-				var step := Pathing.step_down(m, dmap, mon.pos, func(p: Vector2i) -> bool: return m.actor_at(p) != null)
-				if step != mon.pos:
-					mon.pos = step
-					_on_actor_enter_tile(mon, step)
-					return COST_MOVE
-				return COST_WAIT
-		return COST_WAIT
-	if ai_idx == 4:  # kite
-		# Kite logic (existing kite_ranged special)
-		if mon.specials.has("kite_ranged") and not mon.has_status("pinned"):
-			var r_max := int(mon.base.get("ranged_range", 5))
-			var dist_now := Grid.chebyshev(mon.pos, player.pos)
-			if dist_now > 2 and dist_now <= r_max:
-				for d in Grid.DIRS_8:
-					var q := mon.pos + d
-					if m.in_bounds(q) and m.can_step(mon.pos, q) and m.actor_at(q) == null:
-						var qd := Grid.chebyshev(q, player.pos)
-						if qd > dist_now and qd <= r_max and projectile_trace(q, player.pos, r_max)["hit_actor"] == player:
-							mon.pos = q
-							_on_actor_enter_tile(mon, q)
-							return COST_MOVE
-					return COST_WAIT
-	return COST_WAIT
-
-# Original attack/move logic follows
+	# T2.1 goal diversity: a wounded foe breaks contact, a pack spreads, a
+	# guardian steps back to an injured ally and a ranged foe holds its band
+	# instead of everyone walking straight at the player. Every branch falls
+	# through to the original attack/chase logic below when it has no useful
+	# step, so a tactical goal can never stall a monster.
+	var goal := _monster_ai_goal(mon, sees)
+	var goal_step := _ai_goal_step(mon, goal, m, sees)
+	# Only a legal single step counts; anything else falls through to the
+	# original attack/chase logic, so a tactical goal can never teleport or
+	# stall a monster.
+	if goal_step != mon.pos and Grid.chebyshev(mon.pos, goal_step) == 1 \
+			and m.can_step(mon.pos, goal_step) and m.actor_at(goal_step) == null:
+		mon.pos = goal_step
+		_on_actor_enter_tile(mon, goal_step)
+		return COST_MOVE
 	if Grid.is_adjacent(mon.pos, player.pos) and m.can_step(mon.pos, player.pos):
 		_remember_player(mon)
 		_attack(mon, player)
@@ -3740,95 +3735,224 @@ func _player_is_turtling() -> bool:
 
 
 func _has_ranged_special(mon: Actor) -> bool:
-func _monster_ai_goal(mon: Actor) -> int:
-	var m := current_floor()
-	var p := world.player
-	var dist := Grid.chebyshev(mon.pos, p.pos)
-	var mon_hp_pct := float(mon.hp) / maxi(1, mon.stat("max_hp"))
-	var pct := float(player.hp) / maxi(1, player.stat("max_hp"))
-	
-	# Goal 1: Attack - always available if adjacent and can attack
-	var attack_score := 0.0
-	if Grid.is_adjacent(mon.pos, p.pos) and m.can_step(mon.pos, p.pos):
-		attack_score := AI_WEIGHT_ATTACK
-	
-	# Goal 2: Flee when hurt - use Dijkstra with -1.2 speed penalty
-	var flee_score := 0.0
-	if mon_hp_pct < 0.3 and not mon.has_status("pinned"):  # below 30% HP
-		# Build a distance map fleeing from player
-		var flee_map := Pathing.distance_map(m, mon.pos, true)  # reverse: from player outward
-		# Find best escape tile: maximize distance from player
-		var best_flee_tile := mon.pos
-		var best_flee_dist := -1
-		for dy in range(-3, 4):
-			for dx in range(-3, 4):
-				var q := mon.pos + Vector2i(dx, dy)
-				if not m.in_bounds(q) or not m.is_walkable(q) or m.actor_at(q) != null:
-					continue
-				var fd := flee_map[m.idx(q)]
-				if fd < 0 or fd <= best_flee_dist:
-					continue
-				# Penalize tiles that are still in LOS of player
-				var has_los := m.is_visible(q)
-				var flee_penalty := 0.5 if has_los else 1.0
-				var final_dist := fd * flee_penalty
-				if final_dist > best_flee_dist:
-					best_flee_dist = final_dist
-					best_flee_tile = q
-		if best_flee_tile != mon.pos and best_flee_dist > 0:
-			flee_score := AI_WEIGHT_FLEE * (1.0 - mon_hp_pct)  # scale by how hurt
-	
-	# Goal 3: Flank - spread out around player if multiple monsters
-	var flank_score := 0.0
-	var visible_allies := 0
-	for a in m.actors:
-		if a == mon or a.is_player or not a.is_alive():
-			continue
-		if m.is_visible(a.pos) and Grid.chebyshev(a.pos, p.pos) <= 6:
-			visible_allies += 1
-	if visible_allies > 1 and dist <= 6:
-		# Score increases with more allies and closer proximity
-		flank_score := AI_WEIGHT_FLANK * visible_allies * (1.0 - dist / 6.0)
-	
-	# Goal 4: Protect allies - help injured allies
-	var protect_score := 0.0
-	for a in m.actors:
-		if a == mon or a.is_player or not a.is_alive():
-			continue
-		if m.is_visible(a.pos) and Grid.chebyshev(a.pos, p.pos) <= 6 and a.hp * 2 < a.stat("max_hp"):
-			# Monster is visible and ally is below half HP
-			protect_score := AI_WEIGHT_PROTECT
-			break
-	
-	# Goal 5: Kite with ranged - if monster has ranged special and can retreat
-	var kite_score := 0.0
-	if mon.specials.has("kite_ranged") and not mon.has_status("pinned") and True:  # sees checked by caller
-		var r_max := int(mon.base.get("ranged_range", 5))
-		if dist > 2 and dist <= r_max:
-			# Check if there's a retreat tile with LOS to player
-			for d in Grid.DIRS_8:
-				var q := mon.pos + d
-				if m.in_bounds(q) and m.can_step(mon.pos, q) and m.actor_at(q) == null:
-					var qd := Grid.chebyshev(q, p.pos)
-					if qd > dist and qd <= r_max:
-						var has_los := m.is_visible(q) or False  # projectile_trace would go here
-						if has_los:
-							kite_score := AI_WEIGHT_KITE
-							break
-	
-	# Return the best goal index (0=attack, 1=flee, 2=flank, 3=protect, 4=kite)
-	scores := [attack_score, flee_score, flank_score, protect_score, kite_score]
-	var best_idx := 0
-	var best_score := scores[0]
-	for i in range(1, scores.size()):
-		if scores[i] > best_score:
-			best_score = scores[i]
-			best_idx = i
-	return best_idx
 	for sp in ["drain_resource", "iron_shackle", "cinder_bolt", "grave_chill", "void_bolt", "solar_bolt", "ranged_shot"]:
 		if mon.specials.has(sp):
 			return true
 	return false
+
+
+## T2.1 goal diversity. Weighted score over five goals; ties keep the lowest
+## index, so `attack` stays the default and the choice is deterministic.
+## Everything here reads only the current state: no RNG, no mutation.
+func _monster_ai_goal(mon: Actor, sees: bool) -> int:
+	var m := current_floor()
+	var dist := Grid.chebyshev(mon.pos, player.pos)
+	var hp_pct := float(mon.hp) / float(maxi(1, mon.stat("max_hp")))
+	var pinned := mon.has_status("pinned")
+	var scores: Array[float] = [0.0, 0.0, 0.0, 0.0, 0.0]
+	# Attack: only counted when a strike is actually possible this turn.
+	if sees and not pinned and Grid.is_adjacent(mon.pos, player.pos) and m.can_step(mon.pos, player.pos):
+		scores[GOAL_ATTACK] = AI_WEIGHT_ATTACK
+	# Flee: a wounded foe breaks contact. The score scales with how close to
+	# death the monster is, so a near-dead guardian outranks protecting an ally.
+	if not pinned and hp_pct < AI_FLEE_HP_PCT:
+		scores[GOAL_FLEE] = AI_WEIGHT_FLEE * (1.0 - hp_pct)
+	# Protect: shield an injured ally that is within reach of this monster.
+	if sees and not pinned and _ai_injured_ally(mon, m) != null:
+		scores[GOAL_PROTECT] = AI_WEIGHT_PROTECT
+	# Kite: a ranged foe holds its band instead of closing.
+	if sees and not pinned and mon.specials.has("kite_ranged"):
+		var r_max := int(mon.base.get("ranged_range", 5))
+		if dist > 2 and dist <= r_max:
+			scores[GOAL_KITE] = AI_WEIGHT_KITE
+	# Flank: only the monster that is *not* the closest to the player circles;
+	# the closest keeps closing, so a pack can never stall in a ring.
+	if sees and not pinned and dist <= 6:
+		var closest := 99
+		var allies := 0
+		for a in m.actors:
+			if a == mon or a.is_player or not a.is_alive():
+				continue
+			var ad := Grid.chebyshev(a.pos, player.pos)
+			if ad <= 6:
+				allies += 1
+				closest = mini(closest, ad)
+		if allies > 0 and dist > closest:
+			scores[GOAL_FLANK] = AI_WEIGHT_FLANK * float(allies)
+	var best := GOAL_ATTACK
+	for i in range(1, scores.size()):
+		if scores[i] > scores[best]:
+			best = i
+	return best
+
+
+## The tile `mon` should step to for `goal`, or `mon.pos` when the goal has
+## no useful step (the caller then falls through to normal behaviour).
+func _ai_goal_step(mon: Actor, goal: int, m: FloorMap, sees: bool) -> Vector2i:
+	if mon.has_status("pinned"):
+		return mon.pos
+	var blocked := func(p: Vector2i) -> bool: return m.actor_at(p) != null
+	match goal:
+		GOAL_FLEE:
+			return _ai_flee_step(mon, m)
+		GOAL_PROTECT:
+			var ally := _ai_injured_ally(mon, m)
+			if ally == null:
+				return mon.pos
+			var dmap := Pathing.distance_map(m, ally.pos)
+			return _ai_hazard_avoiding_step(mon, m, dmap, ally.pos, blocked)
+		GOAL_KITE:
+			return _ai_kite_step(mon, m, sees)
+		GOAL_FLANK:
+			return _ai_flank_step(mon, m)
+	return mon.pos
+
+
+## Nearest living ally of `mon` below half health and within 6 tiles. Uses
+## only what the monster itself can perceive (its own radius, not the
+## player's field of view), so the AI never acts on hidden information.
+func _ai_injured_ally(mon: Actor, m: FloorMap) -> Actor:
+	var best: Actor = null
+	var best_d := 99
+	for a in m.actors:
+		if a == mon or a.is_player or not a.is_alive():
+			continue
+		if a.hp * 2 >= a.stat("max_hp"):
+			continue
+		var d := Grid.chebyshev(mon.pos, a.pos)
+		if d <= 6 and d < best_d:
+			best_d = d
+			best = a
+	return best
+
+
+## Weighted escape step (T2.1). A bounded hazard-aware Dijkstra from the
+## monster scores every tile within `AI_FLEE_RADIUS` as
+## `4 * distance_from_player - escape_cost`, so a vulnerable foe walks around
+## a lethal tile when a detour exists, and an immune one cuts straight
+## through (its penalty is 0). The first step of the winning route is taken,
+## which is what makes cornering and detours look deliberate rather than
+## greedy.
+func _ai_flee_step(mon: Actor, m: FloorMap) -> Vector2i:
+	var away := Pathing.distance_map(m, player.pos)
+	var parents: Dictionary = {}
+	var cost_fn := func(p: Vector2i) -> int:
+		if Grid.chebyshev(p, mon.pos) > AI_FLEE_RADIUS:
+			return -1
+		if p != mon.pos and m.actor_at(p) != null:
+			return -1
+		return _ai_hazard_penalty(m, mon, p)
+	var esc := Pathing.weighted_distance_map(m, mon.pos, cost_fn, parents)
+	var best := mon.pos
+	var best_score := 0
+	var found := false
+	for i in esc.size():
+		var d := esc[i]
+		if d <= 0:
+			continue
+		var away_d := away[i] if away[i] >= 0 else AI_FLEE_RADIUS * 2
+		var score := away_d * 4 - d
+		if not found or score > best_score:
+			found = true
+			best_score = score
+			best = m.pos_of(i)
+	if not found or best == mon.pos:
+		return mon.pos
+	# Walk the parent chain back to the monster to get the first step; if the
+	# chain does not lead home the search was truncated, so take no step.
+	var step := best
+	var guard := 0
+	var reached := false
+	while parents.has(step) and guard < AI_FLEE_RADIUS * AI_FLEE_RADIUS * 4 + 16:
+		var prev: Vector2i = parents[step]
+		if prev == mon.pos:
+			reached = true
+			break
+		step = prev
+		guard += 1
+	if not reached or step == mon.pos or Grid.chebyshev(mon.pos, step) != 1:
+		return mon.pos
+	return step
+
+
+## Ranged retreat that keeps line of fire on the player (T2.1).
+func _ai_kite_step(mon: Actor, m: FloorMap, sees: bool) -> Vector2i:
+	if not sees:
+		return mon.pos
+	var r_max := int(mon.base.get("ranged_range", 5))
+	var dist_now := Grid.chebyshev(mon.pos, player.pos)
+	var best := mon.pos
+	var best_d := dist_now
+	for d in Grid.DIRS_8:
+		var q := mon.pos + d
+		if not m.in_bounds(q) or not m.can_step(mon.pos, q) or m.actor_at(q) != null:
+			continue
+		var qd := Grid.chebyshev(q, player.pos)
+		if qd <= best_d or qd > r_max:
+			continue
+		if projectile_trace(q, player.pos, r_max)["hit_actor"] != player:
+			continue
+		best = q
+		best_d = qd
+	return best
+
+
+## Lateral step that spreads the pack without giving ground or closing (T2.1).
+func _ai_flank_step(mon: Actor, m: FloorMap) -> Vector2i:
+	var dist := Grid.chebyshev(mon.pos, player.pos)
+	var best := mon.pos
+	var best_spread := -1
+	for d in Grid.DIRS_8:
+		var q := mon.pos + d
+		if not m.in_bounds(q) or not m.can_step(mon.pos, q) or m.actor_at(q) != null:
+			continue
+		var qd := Grid.chebyshev(q, player.pos)
+		if qd < dist:
+			continue
+		var spread := 99
+		for a in m.actors:
+			if a == mon or a.is_player or not a.is_alive():
+				continue
+			spread = mini(spread, Grid.chebyshev(q, a.pos))
+		if spread > best_spread:
+			best_spread = spread
+			best = q
+	return best
+
+
+## Extra cost of entering `p` for `mon`: 0 when the tile is harmless to it
+## (no hazard, or full immunity), a positive penalty otherwise. Pure; never
+## consumes RNG.
+func _ai_hazard_penalty(m: FloorMap, mon: Actor, p: Vector2i) -> int:
+	var t := m.get_tile(p)
+	if not Tiles.is_hazard(t):
+		return 0
+	if t == Tiles.ASH_EMBER and mon.has_trait("cinder_born"):
+		return 0
+	var h: Dictionary = Ecology.HAZARDS[t]
+	if int(Combat.mitigate(2, mon, String(h["damage_type"]))["damage"]) <= 0:
+		return 0
+	return AI_HAZARD_PENALTY
+
+
+## Re-run the step through a hazard-weighted map when the plain downhill
+## step lands on a tile that hurts this monster. Falls back to the original
+## step when the detour offers nothing cheaper.
+func _ai_hazard_avoiding_step(mon: Actor, m: FloorMap, dmap: PackedInt32Array, goal: Vector2i, blocked: Callable) -> Vector2i:
+	var plain := Pathing.step_down(m, dmap, mon.pos, blocked)
+	if plain == mon.pos or _ai_hazard_penalty(m, mon, plain) == 0:
+		return plain
+	var cost_fn := func(p: Vector2i) -> int:
+		if blocked.call(p):
+			return -1
+		return _ai_hazard_penalty(m, mon, p)
+	var weighted := Pathing.weighted_distance_map(m, goal, cost_fn)
+	if weighted[m.idx(plain)] == Pathing.UNREACHED:
+		return plain
+	var alt := Pathing.step_down(m, weighted, mon.pos, blocked)
+	if alt != mon.pos and weighted[m.idx(alt)] < weighted[m.idx(plain)]:
+		return alt
+	return plain
 
 
 func _try_monster_special(m: FloorMap, mon: Actor) -> int:
@@ -4208,6 +4332,9 @@ func apply_damage(target: Actor, amount: int, source: String, dmg_type: String =
 	amount = _apply_damage_combos(target, amount, dmg_type)
 	if telemetry != null:
 		telemetry.on_damage(self, target, amount, source, dmg_type)
+	# Conduct (T1.5): any health the player actually loses ends "no damage".
+	if target.is_player and amount > 0:
+		conduct_no_damage = false
 	_emit_event("damage", {"pos": target.pos, "amount": amount, "dmg_type": dmg_type, "is_player": target.is_player})
 	target.hp -= amount
 	if target.hp > 0:
@@ -4549,6 +4676,11 @@ func to_dict() -> Dictionary:
 		"cosmology_state": cosmology_state.duplicate(true) if not cosmology_state.is_empty() else Cosmology.empty_state(run_seed),
 		"rng": rng.get_state_string(),
 		"player": player.to_dict(),
+		"conduct": {
+			"no_damage": conduct_no_damage,
+			"no_healing": conduct_no_healing,
+			"melee_only": conduct_melee_only,
+		},
 		"floors": fl,
 		"log": messages.duplicate(true),
 	}
@@ -4708,6 +4840,13 @@ static func _migrate(d: Dictionary) -> Dictionary:
 		out["save_version"] = 13
 		if not out.has("cosmology_state") or not Cosmology.is_valid_state(out.get("cosmology_state")):
 			out["cosmology_state"] = Cosmology.empty_state(String(out.get("seed", "0")).to_int())
+		ver = 13
+	if ver == 13:
+		out["save_version"] = 14
+		# Conduct (T1.5) was not recorded before v14, so a legacy run is
+		# untracked: every flag loads false rather than claiming a conduct
+		# the player may already have broken.
+		out["conduct"] = {"no_damage": false, "no_healing": false, "melee_only": false}
 	return out
 
 
@@ -4785,6 +4924,12 @@ static func from_dict(content: ContentDB, d: Dictionary, errors: PackedStringArr
 	w.way_serpent = int(d.get("way_serpent", 0))
 	w.way_return = int(d.get("way_return", 0))
 	w.next_entity_id = int(d["next_id"])
+	var cond: Variant = d.get("conduct", {})
+	if typeof(cond) == TYPE_DICTIONARY:
+		var cd: Dictionary = cond
+		w.conduct_no_damage = bool(cd.get("no_damage", false))
+		w.conduct_no_healing = bool(cd.get("no_healing", false))
+		w.conduct_melee_only = bool(cd.get("melee_only", false))
 	w.id_known = d.get("id_known", {}).duplicate(true)
 	w.id_aliases = d.get("id_aliases", {}).duplicate(true)
 	w.subjugation = int(d.get("subjugation", 0))
@@ -4804,6 +4949,8 @@ static func from_dict(content: ContentDB, d: Dictionary, errors: PackedStringArr
 	w.rng = Rng.new(0)
 	w.rng.set_state_string(String(d["rng"]))
 	w.player = Actor.from_dict(d["player"], content)
+	w._hp_before_action = w.player.hp
+	w._maxhp_before_action = w.player.stat("max_hp")
 	for key in d["floors"]:
 		var fm := FloorMap.from_dict(d["floors"][key], content)
 		if fm.floor_id == "":
