@@ -66,14 +66,14 @@ static func weighted_distance_map(map: FloorMap, goal: Vector2i, cost_fn: Callab
 	var pending := 1
 	var level := 0
 	var ceiling := map.width * map.height * MAX_EDGE_COST
+	var ring := MAX_EDGE_COST + 1
 	while pending > 0 and level <= ceiling:
-		var slot := level % (MAX_EDGE_COST + 1)
-		var bucket: Array = buckets[slot]
-		buckets[slot] = []
+		var bucket: Array = buckets[level % ring]
 		for cur in bucket:
 			pending -= 1
 			var c: Vector2i = cur
-			if dist[map.idx(c)] != level:
+			var ci := map.idx(c)
+			if dist[ci] != level:
 				continue # stale entry: a cheaper route was already found
 			for d in Grid.DIRS_8:
 				var n: Vector2i = c + d
@@ -83,12 +83,70 @@ static func weighted_distance_map(map: FloorMap, goal: Vector2i, cost_fn: Callab
 				if pen < 0:
 					continue
 				var nd: int = level + 1 + clampi(pen, 0, MAX_EDGE_COST - 1)
-				if dist[map.idx(n)] != UNREACHED and dist[map.idx(n)] <= nd:
+				var ni := map.idx(n)
+				if dist[ni] != UNREACHED and dist[ni] <= nd:
 					continue
-				dist[map.idx(n)] = nd
+				dist[ni] = nd
 				parents[n] = c
-				buckets[nd % (MAX_EDGE_COST + 1)].append(n)
+				buckets[nd % ring].append(n)
 				pending += 1
+		bucket.clear()
+		level += 1
+	return dist
+
+
+## Bounded local weighted Dijkstra over the square `[goal - radius .. goal + radius]`.
+## Returns a flat `(2*radius + 1)^2` PackedInt32Array indexed by
+## `(p.y - origin_y) * side + (p.x - origin_x)` where `origin = goal - Vector2i(radius, radius)`.
+## Matches `weighted_distance_map` edge costs and `Grid.DIRS_8` tie-breaking with
+## far smaller allocations when only a small neighbourhood is queried (e.g. AI flee).
+static func local_weighted_distance_map(map: FloorMap, goal: Vector2i, radius: int, cost_fn: Callable, parents: Dictionary = {}) -> PackedInt32Array:
+	var side := radius * 2 + 1
+	var dist := PackedInt32Array()
+	dist.resize(side * side)
+	dist.fill(UNREACHED)
+	parents.clear()
+	if not map.in_bounds(goal) or radius < 0:
+		return dist
+	var ox := goal.x - radius
+	var oy := goal.y - radius
+	var ring := MAX_EDGE_COST + 1
+	var buckets: Array = []
+	for _i in ring:
+		buckets.append([])
+	dist[radius * side + radius] = 0
+	buckets[0].append(goal)
+	var pending := 1
+	var level := 0
+	var ceiling := side * side * MAX_EDGE_COST
+	while pending > 0 and level <= ceiling:
+		var bucket: Array = buckets[level % ring]
+		for cur in bucket:
+			pending -= 1
+			var c: Vector2i = cur
+			var ci := (c.y - oy) * side + (c.x - ox)
+			if dist[ci] != level:
+				continue
+			for d in Grid.DIRS_8:
+				var n: Vector2i = c + d
+				var lx := n.x - ox
+				var ly := n.y - oy
+				if lx < 0 or ly < 0 or lx >= side or ly >= side:
+					continue
+				if not map.in_bounds(n) or not map.can_step(c, n):
+					continue
+				var pen := int(cost_fn.call(n))
+				if pen < 0:
+					continue
+				var nd: int = level + 1 + clampi(pen, 0, MAX_EDGE_COST - 1)
+				var ni := ly * side + lx
+				if dist[ni] != UNREACHED and dist[ni] <= nd:
+					continue
+				dist[ni] = nd
+				parents[n] = c
+				buckets[nd % ring].append(n)
+				pending += 1
+		bucket.clear()
 		level += 1
 	return dist
 

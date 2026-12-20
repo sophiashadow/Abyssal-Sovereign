@@ -215,7 +215,7 @@ Scale: **L** = Low, **M** = Medium, **H** = High. Priority favors high player va
 
 ### Tier 3 — Major Systems
 
-#### T3.1 — Deterministic Command-Log Recorder & Omniscience Replay Viewer
+#### T3.1 — Deterministic Command-Log Recorder & Omniscience Replay Viewer *(recorder & CLI verifier IMPLEMENTED 2026-12-20; optional post-death replay UI viewer pending)*
 - **Design spec:** Record compact `{turn, action, args}` command stream per run (bounded ring or append log in `user://replays/`). Add headless replay verifier and optional post-death omniscience viewer showing monster awareness/FOV during key turns.
 - **Acceptance criteria:** Replaying a recorded run from `run_seed` + command log reproduces bit-identical final `World` hash, turn count, and HP; zero impact on live simulation RNG.
 - **Dependencies:** Pure `World` API.

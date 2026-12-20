@@ -3934,28 +3934,42 @@ func _ai_injured_ally(mon: Actor, m: FloorMap) -> Actor:
 ## which is what makes cornering and detours look deliberate rather than
 ## greedy.
 func _ai_flee_step(mon: Actor, m: FloorMap) -> Vector2i:
-	var away := Pathing.distance_map(m, player.pos)
+	var away := player_distance_map()
+	var occ := {}
+	for a in m.actors:
+		if a != mon and a.is_alive():
+			occ[a.pos] = true
 	var parents: Dictionary = {}
 	var cost_fn := func(p: Vector2i) -> int:
-		if Grid.chebyshev(p, mon.pos) > AI_FLEE_RADIUS:
-			return -1
-		if p != mon.pos and m.actor_at(p) != null:
+		if occ.has(p):
 			return -1
 		return _ai_hazard_penalty(m, mon, p)
-	var esc := Pathing.weighted_distance_map(m, mon.pos, cost_fn, parents)
+	var esc := Pathing.local_weighted_distance_map(m, mon.pos, AI_FLEE_RADIUS, cost_fn, parents)
+	var side := AI_FLEE_RADIUS * 2 + 1
+	var ox := mon.pos.x - AI_FLEE_RADIUS
+	var oy := mon.pos.y - AI_FLEE_RADIUS
 	var best := mon.pos
 	var best_score := 0
 	var found := false
-	for i in esc.size():
-		var d := esc[i]
-		if d <= 0:
+	for ly in side:
+		var wy := oy + ly
+		if wy < 0 or wy >= m.height:
 			continue
-		var away_d := away[i] if away[i] >= 0 else AI_FLEE_RADIUS * 2
-		var score := away_d * 4 - d
-		if not found or score > best_score:
-			found = true
-			best_score = score
-			best = m.pos_of(i)
+		for lx in side:
+			var wx := ox + lx
+			if wx < 0 or wx >= m.width:
+				continue
+			var d := esc[ly * side + lx]
+			if d <= 0:
+				continue
+			var away_d := away[wy * m.width + wx]
+			if away_d < 0:
+				away_d = AI_FLEE_RADIUS * 2
+			var score := away_d * 4 - d
+			if not found or score > best_score:
+				found = true
+				best_score = score
+				best = Vector2i(wx, wy)
 	if not found or best == mon.pos:
 		return mon.pos
 	# Walk the parent chain back to the monster to get the first step; if the
@@ -4042,8 +4056,12 @@ func _ai_hazard_avoiding_step(mon: Actor, m: FloorMap, dmap: PackedInt32Array, g
 	var plain := Pathing.step_down(m, dmap, mon.pos, blocked)
 	if plain == mon.pos or _ai_hazard_penalty(m, mon, plain) == 0:
 		return plain
+	var occ := {}
+	for a in m.actors:
+		if a.is_alive():
+			occ[a.pos] = true
 	var cost_fn := func(p: Vector2i) -> int:
-		if blocked.call(p):
+		if occ.has(p):
 			return -1
 		return _ai_hazard_penalty(m, mon, p)
 	var weighted := Pathing.weighted_distance_map(m, goal, cost_fn)

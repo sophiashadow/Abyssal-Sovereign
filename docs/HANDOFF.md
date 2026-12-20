@@ -2,7 +2,18 @@
 
 For the next agent: Antigravity, Gemini, Codex, Claude or any other. Read `AGENTS.md` first; its rules win over this file. Update this file at every stop.
 
-## Current state (2026-12-20, `main` at `8542215` + local repairs for T2.2–T2.4 and T2.5, uncommitted)
+## Current state (2026-12-20, `main` after `837c9ab` + T3.1 & Dijkstra optimization)
+
+- **Latest committed base:** `837c9ab` (repaired **T2.2–T2.4** from broken commits `de41172`/`c5e2c70`/`8542215`, added **T2.5** conduct mastery seals, removed stray file `0`; verified `280/280` tests, `6,738` checks, 3-viewport `ui_smoke` `39/39`, 2-viewport `ui_rc2_adversarial` `40/40`).
+- **T3.1 — Deterministic command-log recorder & headless CLI verifier (`SAVE_VERSION := 14` unchanged):**
+  - Added pure [src/sim/replay.gd](../src/sim/replay.gd), CLI verifier [tools/replay_verify.gd](../tools/replay_verify.gd), and [tests/test_replay.gd](../tests/test_replay.gd) (`2/2`, `28` checks, bit-identical SHA-256 across 5 seeds).
+- **T2.1 Dijkstra AI optimization (zero behavior change):**
+  - Added `Pathing.local_weighted_distance_map()`, reused bucket arrays via `clear()`, reused cached `player_distance_map()` in `_ai_flee_step()`, and replaced per-edge `m.actor_at()` linear scans with `O(1)` occupancy dictionaries in `_ai_flee_step()` and `_ai_hazard_avoiding_step()`.
+  - `test_soak` outcome remained bit-identical (`8 won, 39 died, 1 timed out, mean final depth 4.19`), runtime dropped **`167.6s → 133.2s` (−20.5% wall-clock)**. `test_ai`: `7/7` (`193` checks).
+- **Next:** **T3.2** conduct-driven patron covenants & opt-in curse-lock bargains (`SAVE_VERSION := 15`, with `v14 → v15` migration + `SaveCheck` tests), or **T3.4** declarative `user://mods/` pack loader & validator CLI (no `SAVE_VERSION` bump).
+- **Still `NOT_RUN`:** Windows runtime, Web IndexedDB persistence & real-browser audio retest, physical Android re-test, Android release signing, and structured human playtesting (`docs/PLAYTEST.md`).
+
+## Historical state (2026-12-20, `main` at `8542215` + local repairs for T2.2–T2.4 and T2.5 — committed as `837c9ab`)
 
 - **Commits `de41172` (T2.2), `c5e2c70` (T2.3), and `8542215` (T2.4) did not compile** despite claiming "All 275 headless tests pass (575 checks)". Fixed forward locally on top of `8542215` (keeping `World.SAVE_VERSION := 14`; do **not** push without owner authorization):
   - **T2.2:** `World.affix_memory` (rebuilt in `from_dict()` from identified items), pure-observer `Assist.is_inferior_duplicate()` (strict numeric downgrade preserving unidentified gear and qualitative advantages), `[low]` Pack tag and `"Inferior ..."` inspect title.

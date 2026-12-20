@@ -198,3 +198,6 @@ JSON packs are validated against `ContentSchema` at load. The validator reports 
   - `T2.3`: `World._tick_delayed_traps()` advances armed `delayed_turns` traps and `link_id`-coupled `"emitter"` features (with optional `radius`), damaging only actual tile occupants; `Assist.avoid_set()` treats ticking traps/emitters as hazards; `Ecology` renders `"emitter"` features.
   - `T2.4`: `RoomArchetypes._stamp_room()` takes optional `floor_def` so `"ambush_choke"` adapts cleanly to `water`, `sanctuary`, `iron_grate`, or `standard` wall pillars without calling any event/node API.
   - `T2.5`: `Morgue.conduct_seals(w)` formats unbroken conducts as `Seal:` on victory (`Held:` on death) in both `Morgue.format()` and `Main._show_end()`.
+- **T3.1 & AI optimization (`SAVE_VERSION := 14` unchanged):**
+  - `src/sim/replay.gd` & `tools/replay_verify.gd`: pure deterministic command-log recorder (`Replay.start/exec/record/to_json/from_json/dispatch/verify/world_hash`) proving bit-identical SHA-256 reproduction without touching `World` RNG or saves.
+  - `src/sim/pathing.gd` & `src/sim/world.gd`: `Pathing.local_weighted_distance_map()` bounds flee Dijkstra to `(2*R+1)^2`, bucket arrays reuse via `clear()`, `_ai_flee_step()` reuses `player_distance_map()`, and `_ai_flee_step()` / `_ai_hazard_avoiding_step()` use `O(1)` occupancy sets instead of per-edge `m.actor_at()`.
