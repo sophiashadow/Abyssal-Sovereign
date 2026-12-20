@@ -90,10 +90,10 @@ func test_natural_regeneration_and_revenant_half_speed() -> void:
 	var r := TestHelpers.ascii_world(ROOM, {}, "revenant")
 	for w in [h, r]:
 		w.player.hp = 1
-		for _i in 12:
+		for _i in 20:
 			w.player_wait()
-	eq(h.player.hp, 3, "human: +1 every 6 turns")
-	eq(r.player.hp, 2, "revenant: +1 every 12 turns")
+	eq(h.player.hp, 3, "human: +1 every 10 turns")
+	eq(r.player.hp, 2, "revenant: +1 every 20 turns")
 
 
 func test_rest_stops_when_a_hostile_comes_into_view() -> void:

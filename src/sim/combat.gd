@@ -1,20 +1,27 @@
 class_name Combat
 extends RefCounted
 ## Melee resolution as a pure function of two actors and a random stream.
-##   hit chance  = 70 + 5 * (accuracy - evasion), clamped to 5..95 (percent)
+##   hit chance  = 70 + 5 * (accuracy - eff_evasion), clamped to 15..95 (percent)
+##   eff_evasion = evasion if <= 8, else 8 + (evasion - 8) / 2 (soft diminishing returns)
 ##   crit chance = attacker crit stat (base 5%), +50 for sneak_attack on an unaware target
 ##   damage      = weapon dice (+ a second roll on a crit) + damage_bonus - defense, minimum 1
 ## Damage type is recorded ("physical") so resistances can key off it later.
 
 const BASE_HIT := 70
 const HIT_PER_POINT := 5
+const MIN_HIT := 15
+const MAX_HIT := 95
+
+
+static func _eff_evasion(eva: int) -> int:
+	return eva if eva <= 8 else 8 + (eva - 8) / 2
 
 
 static func hit_chance(attacker: Actor, defender: Actor) -> int:
-	var pct := BASE_HIT + HIT_PER_POINT * (attacker.stat("accuracy") - defender.stat("evasion"))
+	var pct := BASE_HIT + HIT_PER_POINT * (attacker.stat("accuracy") - _eff_evasion(defender.stat("evasion")))
 	if defender.has_trait("unfiled"):
 		pct -= 10
-	return clampi(pct, 5, 95)
+	return clampi(pct, MIN_HIT, MAX_HIT)
 
 
 static func ranged_hit_chance(attacker: Actor, defender: Actor, dist: int, item_acc: int, dmg_type: String) -> int:
@@ -22,10 +29,10 @@ static func ranged_hit_chance(attacker: Actor, defender: Actor, dist: int, item_
 	var acc := int(attacker.base.get("accuracy", 0)) + attr + attacker.non_weapon_mod_sum("accuracy") + item_acc - maxi(0, dist - 3)
 	if attacker.has_trait("steady_aim"):
 		acc += 2
-	var pct := BASE_HIT + HIT_PER_POINT * (acc - defender.stat("evasion"))
+	var pct := BASE_HIT + HIT_PER_POINT * (acc - _eff_evasion(defender.stat("evasion")))
 	if defender.has_trait("unfiled"):
 		pct -= 10
-	return clampi(pct, 5, 95)
+	return clampi(pct, MIN_HIT, MAX_HIT)
 
 
 static func mitigate(raw: int, defender: Actor, dmg_type: String, pierce_def: int = 0) -> Dictionary:

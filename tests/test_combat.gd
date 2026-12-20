@@ -32,7 +32,7 @@ func test_hit_chance_formula_and_clamps() -> void:
 	w.player.base["accuracy"] = 100
 	eq(Combat.hit_chance(w.player, mon), 95, "upper clamp")
 	w.player.base["accuracy"] = -100
-	eq(Combat.hit_chance(w.player, mon), 5, "lower clamp")
+	eq(Combat.hit_chance(w.player, mon), 15, "lower clamp")
 
 
 func test_damage_is_at_least_one_and_defense_subtracts() -> void:
@@ -91,7 +91,7 @@ func test_sneak_attack_always_hits_the_unaware() -> void:
 	for _i in 200:
 		if Combat.resolve(w.player, mon, rng)["hit"]:
 			hits += 1
-	ok(hits < 30, "an aware dodger is hard to hit (got %d/200)" % hits)
+	ok(hits < 50, "an aware dodger is hard to hit at the 15%% floor (got %d/200)" % hits)
 
 
 func test_attacking_wakes_the_target() -> void:

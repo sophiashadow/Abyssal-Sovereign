@@ -179,7 +179,7 @@ static func key_display(kc: int) -> String:
 	if (kc & KEY_MASK_ALT) != 0:
 		prefix += "Alt+"
 	if (kc & KEY_MASK_SHIFT) != 0:
-		prefix += "⇧"
+		prefix += "S+"
 	var base := kc & ~(KEY_MASK_SHIFT | KEY_MASK_CTRL | KEY_MASK_ALT | KEY_MASK_META)
 	match base:
 		KEY_TAB: return prefix + "Tab"

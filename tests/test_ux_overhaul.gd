@@ -84,7 +84,7 @@ func test_settings_dcss_wasd_presets_and_persistence() -> void:
 		eq(gs.action_for(wasd_k), "", "WASD key %d never bound in default preset" % wasd_k)
 		ok(gs.rebind("pickup", wasd_k) != "", "WASD key %d refused for rebind in default preset" % wasd_k)
 	eq(GameSettings.key_display(KEY_TAB), "Tab", "Tab keycap formatted")
-	eq(GameSettings.key_display(KEY_MASK_SHIFT | KEY_O), "⇧O", "Shift+O keycap formatted")
+	eq(GameSettings.key_display(KEY_MASK_SHIFT | KEY_O), "S+O", "Shift+O keycap formatted")
 	eq(GameSettings.key_display(KEY_SLASH), "?", "Slash keycap formatted as ?")
 
 	gs.set_key_preset("wasd")

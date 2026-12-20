@@ -78,13 +78,13 @@ func _advance() -> bool:
 			_assert_movement_bounds("initial_right_handed_1.0x")
 		4:
 			# Toggle Stats drawer open and assert controls remain onscreen.
-			if _find_button(main, "Stats ▾") != null:
-				_press("Stats ▾")
+			if _find_button(main, "Stats ▼") != null:
+				_press("Stats ▼")
 			wait = 3
 		5:
 			_assert_movement_bounds("stats_expanded_1.0x")
-			if _find_button(main, "Stats ▴") != null:
-				_press("Stats ▴")
+			if _find_button(main, "Stats ▲") != null:
+				_press("Stats ▲")
 		6:
 			# Switch to maximum text scale (1.75x) + max control scale (1.75x) + Left-handed layout.
 			main.settings.text_scale_index = GameSettings.TEXT_SCALES.size() - 1
@@ -98,13 +98,13 @@ func _advance() -> bool:
 			var up_b := _find_button(main, "↑")
 			if up_b != null:
 				_check(up_b.size.x >= 44.0, "max control_scale enlarges D-pad comfortably (got %.1f)" % up_b.size.x)
-			if _find_button(main, "Stats ▾") != null:
-				_press("Stats ▾")
+			if _find_button(main, "Stats ▼") != null:
+				_press("Stats ▼")
 			wait = 3
 		8:
 			_assert_movement_bounds("left_handed_max_scale_stats_open")
-			if _find_button(main, "Stats ▴") != null:
-				_press("Stats ▴")
+			if _find_button(main, "Stats ▲") != null:
+				_press("Stats ▲")
 			# Restore readable scale while testing modals & interactions.
 			main.settings.text_scale_index = 2
 			main.settings.control_scale_index = 1

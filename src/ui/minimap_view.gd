@@ -206,7 +206,7 @@ func _draw() -> void:
 				_draw_glyph(fp, "◆", Palette.VOID, ox, oy)
 		elif Ecology.is_interactive(feat):
 			draw_rect(Rect2(ox + float(fp.x) * _cell, oy + float(fp.y) * _cell, _cell, _cell), feat_col)
-			_draw_glyph(fp, "✦", Palette.VOID, ox, oy)
+			_draw_glyph(fp, "*", Palette.VOID, ox, oy)
 
 	var foe_col := Palette.color_for_mode(Palette.ALERT, "hostile", color_mode, high_contrast)
 	for a in m.actors:
@@ -215,7 +215,7 @@ func _draw() -> void:
 			if big and expanded:
 				draw_rect(Rect2(ox + float(a.pos.x) * _cell - 1.0, oy + float(a.pos.y) * _cell - 1.0, _cell + 2.0, _cell + 2.0), Palette.FALSE_SUN)
 			draw_rect(Rect2(ox + float(a.pos.x) * _cell, oy + float(a.pos.y) * _cell, _cell, _cell), foe_col)
-			_draw_glyph(a.pos, "B" if a.tags.has("boss") else "●", Palette.IVORY, ox, oy)
+			_draw_glyph(a.pos, "B" if a.tags.has("boss") else "•", Palette.IVORY, ox, oy)
 
 	var pp := world.player.pos
 	draw_rect(Rect2(ox + float(pp.x) * _cell - 1.0, oy + float(pp.y) * _cell - 1.0, _cell + 2.0, _cell + 2.0), Palette.LUX)

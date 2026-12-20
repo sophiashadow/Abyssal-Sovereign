@@ -1106,7 +1106,7 @@ func _toggle_stats_drawer() -> void:
 	if _hud_drawer != null:
 		_hud_drawer.visible = _hud_stats_expanded
 	if _stats_btn != null:
-		_stats_btn.text = "Stats ▴" if _hud_stats_expanded else "Stats ▾"
+		_stats_btn.text = "Stats ▲" if _hud_stats_expanded else "Stats ▼"
 
 
 func _build_game_screen() -> void:
@@ -1292,7 +1292,7 @@ func _build_game_screen() -> void:
 		var eff_fs := maxf(s, cs * 0.92)
 		var dock_fs := clampi(mini(int(round(20.0 * 0.84 * eff_fs)), int(avail_w / 22.0)), 13, 28)
 		var stats_bh := clampf(34.0 * maxf(minf(s, 1.2), cs), 32.0, 58.0)
-		_stats_btn = _btn("Stats ▴" if _hud_stats_expanded else "Stats ▾", _toggle_stats_drawer, 68.0)
+		_stats_btn = _btn("Stats ▲" if _hud_stats_expanded else "Stats ▼", _toggle_stats_drawer, 68.0)
 		_stats_btn.custom_minimum_size.y = stats_bh
 		_stats_btn.focus_mode = Control.FOCUS_NONE
 		_bind_explain(_stats_btn, Explain.action("Stats", settings))
@@ -1417,7 +1417,7 @@ func _build_game_screen() -> void:
 		UiTheme.style_title_label(m_lbl, clampi(_fs(0.74), 12, 14))
 		m_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		map_hdr.add_child(m_lbl)
-		var m_exp := _btn("Map ⤢", _show_dungeon_map)
+		var m_exp := _btn("Map ↗", _show_dungeon_map)
 		m_exp.focus_mode = Control.FOCUS_NONE
 		_compact_btn(m_exp, clampi(_fs(0.68), 10, 12))
 		UiTheme.attach_keycap(m_exp, GameSettings.key_display(settings.key_for("dungeon_map")), 10)
@@ -1461,7 +1461,7 @@ func _build_game_screen() -> void:
 		bars.add_child(_res_bar)
 		bars.add_child(_subj_bar)
 		hdr.add_child(bars)
-		_stats_btn = _btn("Stats ▴" if _hud_stats_expanded else "Stats ▾", _toggle_stats_drawer, 68.0)
+		_stats_btn = _btn("Stats ▲" if _hud_stats_expanded else "Stats ▼", _toggle_stats_drawer, 68.0)
 		_stats_btn.custom_minimum_size.y = clampf(34.0 * maxf(minf(s, 1.2), cs_l), 32.0, 56.0)
 		_stats_btn.focus_mode = Control.FOCUS_NONE
 		_bind_explain(_stats_btn, Explain.action("Stats", settings))
@@ -1800,7 +1800,7 @@ func _update_threats(p: Actor) -> void:
 		row_btn.focus_mode = Control.FOCUS_NONE
 		row_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row_btn.custom_minimum_size = Vector2(0.0, 26.0 * sc)
-		var tag := " ★" if foe.tags.has("boss") else (" +" if foe.is_elite else "")
+		var tag := " ◆" if foe.tags.has("boss") else (" +" if foe.is_elite else "")
 		var sleep := " (unaware)" if not foe.awake else ""
 		var hit := Combat.hit_chance(p, foe)
 		var hp_mx := maxi(1, foe.stat("max_hp"))
@@ -1842,7 +1842,7 @@ func _update_status_strip(p: Actor) -> void:
 		var m_entry := registry.player_layers(p)[-1] if (registry != null and p.mask != "" and p.mask != "bare_face" and not registry.player_layers(p).is_empty()) else {}
 		var m_icon := _sprite_rect(m_entry, 16.0 * sc) if not m_entry.is_empty() else null
 		var m_col := Color(Masks.color(p.mask))
-		var m_pill := UiTheme.make_status_pill(m_icon, "%s %d/%d" % [Masks.label(p.mask).left(10), p.mask_risk, World.MASK_RISK_MAX], m_col, "", pfs)
+		var m_pill := UiTheme.make_status_pill(m_icon, "%s %d/%d" % [Masks.label(p.mask), p.mask_risk, World.MASK_RISK_MAX], m_col, "", pfs)
 		var mask_id := p.mask
 		var risk_val := p.mask_risk
 		_bind_explain(m_pill, func() -> Dictionary:
@@ -1853,7 +1853,7 @@ func _update_status_strip(p: Actor) -> void:
 		var c_icon := _sprite_rect(registry.icon_region("contract:" + world.contract), 16.0 * sc) if registry != null else null
 		var c_name := String(cdef.get("name", world.contract))
 		var c_floors := int(cdef.get("floors", 2))
-		var c_pill := UiTheme.make_status_pill(c_icon, "%s %d/%d" % [c_name.left(10), world.contract_progress, c_floors], Color("#c77dff"), "", pfs)
+		var c_pill := UiTheme.make_status_pill(c_icon, "%s %d/%d" % [c_name, world.contract_progress, c_floors], Color("#c77dff"), "", pfs)
 		var c_oath := String(cdef.get("oath_text", ""))
 		var c_desc := String(cdef.get("description", ""))
 		_bind_explain(c_pill, Explain.make("Contract: %s (%d/%d)" % [c_name, world.contract_progress, c_floors], c_desc, "", "Oath: " + c_oath, Color("#c77dff")))
@@ -1866,7 +1866,7 @@ func _update_status_strip(p: Actor) -> void:
 		var s_name := String(sd.get("name", sid))
 		var s_turns := int(s["turns"])
 		var s_desc := String(sd.get("description", ""))
-		var s_pill := UiTheme.make_status_pill(s_icon, "%s %dt" % [s_name.left(9), s_turns], s_col, "", pfs)
+		var s_pill := UiTheme.make_status_pill(s_icon, "%s %dt" % [s_name, s_turns], s_col, "", pfs)
 		_bind_explain(s_pill, Explain.make("%s (%d turns)" % [s_name, s_turns], s_desc, "", "", s_col))
 		_status_strip.add_child(s_pill)
 	_status_strip.visible = _status_strip.get_child_count() > 0
@@ -1885,7 +1885,7 @@ func _update_quick_talents(p: Actor) -> void:
 		var td := db.get_def("talents", tid)
 		var cost := int(td.get("cost", 0))
 		var cd := p.cooldown(tid)
-		var short_name := String(td["name"]).left(11)
+		var short_name := String(td["name"])
 		var lbl := "[%d] %s%s" % [i + 1, short_name, " (%d)" % cd if cd > 0 else ""]
 		var b := _btn(lbl, func() -> void: _activate_talent(tid))
 		b.custom_minimum_size = Vector2(0.0, 28.0 * sc)
@@ -2882,7 +2882,7 @@ func _show_build() -> void:
 			var rank := p.talent_rank(tid)
 			var max_r := int(td["max_rank"])
 			var reason := world.can_learn_talent(tid)
-			var pips := "●".repeat(rank) + "○".repeat(maxi(0, max_r - rank))
+			var pips := "◆".repeat(rank) + "◇".repeat(maxi(0, max_r - rank))
 			var tag := "Active (%d %s, %dcd)" % [int(td.get("cost", 0)), p.resource_label(), int(td.get("cooldown", 0))] if String(td["kind"]) == "active" else "Passive"
 			var label_txt := "%s %s [%d/%d] — %s" % [td["name"], pips, rank, max_r, tag]
 			var b := _btn(label_txt, func() -> void:
@@ -3360,7 +3360,7 @@ func _show_dungeon_map() -> void:
 		_close_overlay()
 		_on_tile_tapped(p))
 
-	var legend := _label("@ You   >/< Stairs   ◇ Branch   ✦ Feature   • Loot   ◆ NPC   ● Foe   ~ Hazard", Palette.TEXT_DIM, 0.78)
+	var legend := _label("@ You   >/< Stairs   ◇ Branch   * Feature   • Loot   ◆ NPC   • Foe   ~ Hazard", Palette.TEXT_DIM, 0.78)
 	UiTheme.style_mono_label(legend)
 	col.add_child(legend)
 
@@ -3431,7 +3431,7 @@ func _show_atlas() -> void:
 			var here_b := world.floor_id == bid
 			var bname := String(bdef.get("name", bid)) if vis_b else "Unvisited branch (%s)" % String(bdef.get("region_kind", "branch")).capitalize()
 			if visited_s or vis_b:
-				col.add_child(_label("  └ %s%s" % [bname, "  [HERE]" if here_b else ""], Palette.GOOD if here_b else Palette.TEXT_DIM, 0.82))
+				col.add_child(_label("  · %s%s" % [bname, "  [HERE]" if here_b else ""], Palette.GOOD if here_b else Palette.TEXT_DIM, 0.82))
 	var dests := Assist.travel_destinations(world)
 	if not dests.is_empty():
 		col.add_child(_label("Travel to a place you have been (stops for foes, hazards and unvisited gates):", Palette.GOLD, 0.88))
@@ -3455,7 +3455,7 @@ func _show_people() -> void:
 	for fid in db.ids("factions"):
 		var fdef := db.get_def("factions", fid)
 		var pole := world.faction_pole_of(fid)
-		var leaning := "[ %s  ◀═══▶  %s ]" % [String(fdef["pole_a_label"]), String(fdef["pole_b_label"])]
+		var leaning := "[ %s  ◀———▶  %s ]" % [String(fdef["pole_a_label"]), String(fdef["pole_b_label"])]
 		if pole == String(fdef["pole_a"]):
 			leaning = "▶ %s  (vs %s)" % [String(fdef["pole_a_label"]), String(fdef["pole_b_label"])]
 		elif pole == String(fdef["pole_b"]):
@@ -3532,14 +3532,14 @@ func _show_threads() -> void:
 		col.add_child(_label("Settled (%d):" % comp.size(), Palette.GOOD, 0.88))
 		for tid in comp:
 			if db.has("threads", String(tid)):
-				col.add_child(_label("  ✓ " + String(db.get_def("threads", String(tid))["name"]), Palette.GOOD, 0.82))
+				col.add_child(_label("  [+] " + String(db.get_def("threads", String(tid))["name"]), Palette.GOOD, 0.82))
 	var ref_list: Array = world.threads_state.get("refused", [])
 	var fail_list: Array = world.threads_state.get("failed", [])
 	if not ref_list.is_empty() or not fail_list.is_empty():
 		col.add_child(_label("Refused / Abandoned (%d):" % [ref_list.size() + fail_list.size()], Palette.ALERT, 0.88))
 		for tid in ref_list:
 			if db.has("threads", String(tid)):
-				col.add_child(_label("  ✕ %s [Refused]" % String(db.get_def("threads", String(tid))["name"]), Palette.TEXT_DIM, 0.82))
+				col.add_child(_label("  [×] %s [Refused]" % String(db.get_def("threads", String(tid))["name"]), Palette.TEXT_DIM, 0.82))
 		for tid in fail_list:
 			if db.has("threads", String(tid)):
 				col.add_child(_label("  — %s [Abandoned]" % String(db.get_def("threads", String(tid))["name"]), Palette.TEXT_DIM, 0.82))
@@ -3753,7 +3753,7 @@ func _show_help() -> void:
 	var col := _open_overlay("Controls, Legend & Formulas", Palette.FALSE_SUN)
 	var preset_name := "WASD 8-Way (WASD + QEZC)" if settings.key_preset == "wasd" else "DCSS / Vi + WASD (Arrows, Numpad, WASD, hjklyubn)"
 	col.add_child(UiTheme.make_section_header("Movement & Tactics", Palette.GOLD, _fs(0.98)))
-	var mv_lbl := _label("Control preset: %s\nMove / Bump Attack: Arrows, Numpad, or %s\nRun straight: Shift + Direction   Wait 1 turn: . / 5 / Space\nCautious Auto-Fight: %s (melee, ranged, or safe approach)\nAuto-Explore: %s   Rest until healed: %s / ⇧5\nStairs / Gate: > / < / Enter   Look: %s (Tab cycles, Enter travels)\nQuick-Use consumable: %s   Quick-Drop: %s   Talents: 1–6   Menus: a–p" % [
+	var mv_lbl := _label("Control preset: %s\nMove / Bump Attack: Arrows, Numpad, or %s\nRun straight: Shift + Direction   Wait 1 turn: . / 5 / Space\nCautious Auto-Fight: %s (melee, ranged, or safe approach)\nAuto-Explore: %s   Rest until healed: %s / Shift+5\nStairs / Gate: > / < / Enter   Look: %s (Tab cycles, Enter travels)\nQuick-Use consumable: %s   Quick-Drop: %s   Talents: 1–6   Menus: a–p" % [
 		preset_name,
 		"WASD + QEZC" if settings.key_preset == "wasd" else "WASD (4-way) / hjklyubn",
 		_key_name("autofight"),
@@ -4116,9 +4116,9 @@ func _show_inventory() -> void:
 			var eq_tag := ""
 			if it != null and world.is_item_identified(it):
 				if it.buc == "blessed":
-					eq_tag = " [✦]"
+					eq_tag = " [+]"
 				elif it.buc == "cursed":
-					eq_tag = " [☠]"
+					eq_tag = " [×]"
 			var text := "%s: %s%s" % [slot.capitalize(), world.item_name(it) if it != null else "nothing", eq_tag]
 			var b := _btn(text, func() -> void: _show_item(it, -1, slot))
 			b.disabled = it == null
@@ -4201,9 +4201,9 @@ func _fill_carried(box: VBoxContainer) -> Button:
 			tags += " [?]"
 		else:
 			if it.buc == "blessed":
-				tags += " [✦]"
+				tags += " [+]"
 			elif it.buc == "cursed":
-				tags += " [☠]"
+				tags += " [×]"
 			if String(cmp["slot"]) != "" and not bool(cmp["unknown"]):
 				var has_up := false
 				var has_dn := false

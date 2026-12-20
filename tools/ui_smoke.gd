@@ -167,14 +167,14 @@ func _process(_delta: float) -> bool:
 					var gr: Rect2 = b_check.get_global_rect()
 					_check(gr.position.x >= -1.0 and gr.end.x <= vrect.size.x + 1.0, "touch button %s fits horizontally in viewport" % b_check.text)
 					_check(gr.position.y >= -1.0 and gr.end.y <= vrect.size.y + 1.0, "touch button %s fits vertically in viewport" % b_check.text)
-			if _find_button(main, "Stats ▾") != null:
-				_press("Stats ▾")
+			if _find_button(main, "Stats ▼") != null:
+				_press("Stats ▼")
 				for b_item in [up_b, dn_b, bag_b]:
 					var b_check := b_item as Button
 					if b_check != null:
 						var gr: Rect2 = b_check.get_global_rect()
 						_check(gr.end.y <= vrect.size.y + 1.0, "touch button %s stays onscreen with Stats expanded" % b_check.text)
-				_press("Stats ▴")
+				_press("Stats ▲")
 			_shot("game_touch")
 			if _find_button(main, "↑") != null:
 				_press("↑")

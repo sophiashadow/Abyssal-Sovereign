@@ -141,7 +141,7 @@ static func action(id: String, settings: GameSettings, world: World = null) -> D
 			return make(
 				"Rest Until Recovered",
 				"Waits safely until your Health is full (1 HP every 6 turns, 12 for Revenants) or stops immediately if a hostile, dangerous status, or unexpected wound appears.",
-				_k(settings, "rest") + " / ⇧5",
+				_k(settings, "rest") + " / Shift+5",
 				"Halted while wearing Eris or afflicted by Isolation.",
 				Palette.GOOD
 			)
@@ -212,7 +212,7 @@ static func action(id: String, settings: GameSettings, world: World = null) -> D
 		"help", "Help":
 			return make(
 				"Controls, Legend & Guide",
-				"Opens a complete reference of keyboard controls, DCSS shortcuts, inventory badge symbols ([▲][▼][?][✦][☠]), and combat formulas.",
+				"Opens a complete reference of keyboard controls, DCSS shortcuts, inventory badge symbols ([▲][▼][?][+][×]), and combat formulas.",
 				_k(settings, "help"),
 				"0 turns",
 				Palette.GOLD
@@ -660,9 +660,9 @@ static func item(w: World, db: ContentDB, it: Item, cmp: Dictionary = {}) -> Dic
 	if it.rarity != "common":
 		meta_parts.append(it.rarity.capitalize())
 	if it.buc == "blessed":
-		meta_parts.append("[✦] Blessed (+1 combat/armor, +10% Void/Radiant)")
+		meta_parts.append("[+] Blessed (+1 combat/armor, +10% Void/Radiant)")
 	elif it.buc == "cursed":
-		meta_parts.append("[☠] Cursed (-1 combat/armor, locked in slot)")
+		meta_parts.append("[×] Cursed (-1 combat/armor, locked in slot)")
 	var sid := String(d.get("set_id", ""))
 	if sid != "":
 		meta_parts.append("Set: " + ItemSets.set_name(sid))
@@ -670,4 +670,4 @@ static func item(w: World, db: ContentDB, it: Item, cmp: Dictionary = {}) -> Dic
 
 
 static func badge_legend() -> String:
-	return "[▲] Clear upgrade over equipped   [▼] Clear downgrade   [?] Unidentified\n[✦] Blessed (+1 mods, +10% Void/Radiant)   [☠] Cursed (locked until uncursed)"
+	return "[▲] Clear upgrade over equipped   [▼] Clear downgrade   [?] Unidentified\n[+] Blessed (+1 mods, +10% Void/Radiant)   [×] Cursed (locked until uncursed)"

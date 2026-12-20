@@ -152,9 +152,9 @@ func test_regional_terrain_rules_water_sanctuary_and_iron_grate() -> void:
 	w._chain_hit("debility")
 	eq(w.subjugation, 1, "sanctuary flagstones cushion Subjugation gain by 1")
 	w.player.hp = w.player.stat("max_hp") - 2
-	w.turns = 3
+	w.turns = 5
 	w._natural_regen()
-	eq(w.player.hp, w.player.stat("max_hp") - 1, "sanctuary flagstones halve regen interval (heals on turn 3)")
+	eq(w.player.hp, w.player.stat("max_hp") - 1, "sanctuary flagstones halve regen interval (heals on turn 5)")
 
 	# Iron grate wakes unaware monsters within radius 5.
 	var rat := TestHelpers.monster(w, "warren_rat")

@@ -37,7 +37,7 @@ const LOG_LIMIT := 300
 const EVENT_LIMIT := 64
 ## The player recovers 1 health every this many turns (scaled by the
 ## species' heal_mult: a revenant mends at half speed).
-const REGEN_TURNS := 6
+const REGEN_TURNS := 10
 
 enum State { PLAYING, DEAD, WON }
 
