@@ -1030,11 +1030,11 @@ func player_use_at(index: int, target_pos: Vector2i = Vector2i(-1, -1)) -> bool:
 	var slot := _slot_for(it)
 	var old := player.equipped(slot)
 	if old != null and old.buc == "cursed":
-		old.identified = true
+		identify_item(old)
 		log_msg("The cursed %s will not let go! Read a scroll of unbinding or break the chain." % item_name(old), "danger")
 		return false
 	var was_unid := not it.identified
-	it.identified = true
+	identify_item(it)
 	_tel("equip", _slot_for(it) + ":" + it.template_id + (":" + it.rarity if it.rarity != "common" else ""))
 	player.inventory.remove_at(index)
 	var hp_frac := float(player.hp) / float(player.stat("max_hp"))
