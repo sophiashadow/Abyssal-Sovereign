@@ -208,3 +208,5 @@ JSON packs are validated against `ContentSchema` at load. The validator reports 
 - **T4.2 causal artifact biography (`SAVE_VERSION := 14` unchanged):**
   - `src/sim/item.gd` & `src/sim/world.gd`: bounded `Item.bio` (`MAX_BIO := 5`, optional `"bio"` key omitted when empty) records boss/guardian kills, curse unbinding, and first-time Sphere entries on notable gear (`rare`/`artifact`/`relic`).
   - `src/ui/explain.gd` & `src/ui/main.gd`: displays provenance only when identified.
+- **T4.4 post-death epilogue (`SAVE_VERSION := 14` unchanged):**
+  - `src/sim/world.gd` & `src/ui/main.gd`: `World.witness_epilogue(max_turns := 15)` clones the dead `World`, reveals the floor, and advances ticking traps/emitters, monster statuses, and patrol steps silently without mutating the original `World`, `Rng`, `Morgue`, or `Codex`.

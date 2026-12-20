@@ -4613,6 +4613,16 @@ func _show_end() -> void:
 		UiTheme.style_mono_label(ml)
 		mf.add_child(ml)
 		col.add_child(mf)
+	if not won:
+		var epilogue := world.witness_epilogue(15)
+		if not epilogue.is_empty():
+			col.add_child(UiTheme.make_section_header("Aftermath (15 turns later)", Palette.LORE, _fs(0.9)))
+			var efp := PanelContainer.new()
+			efp.add_theme_stylebox_override("panel", UiTheme.box(Color(Palette.VOID, 0.78), Palette.PANEL_EDGE, 4, 8, 1))
+			var efl := _label("\n".join(epilogue), Palette.TEXT_DIM, 0.78)
+			efl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			efp.add_child(efl)
+			col.add_child(efp)
 	var seals := Morgue.conduct_seals(world)
 	if not seals.is_empty():
 		var conduct_col := UiTheme.make_section_header("Conduct Seals" if won else "Conducts Held", Palette.FALSE_SUN, _fs(0.95))

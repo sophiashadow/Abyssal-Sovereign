@@ -2364,6 +2364,58 @@ func _next_actor() -> Actor:
 	return best
 
 
+## T4.4 Post-death "Witness the Labyrinth" autonomous epilogue.
+## Clones this dead World and advances the floor silently for `max_turns` turns
+## so burning/bleeding survivors, ticking traps/emitters, and wandering foes
+## resolve without ever mutating this World, its RNG, Morgue, or Codex.
+func witness_epilogue(max_turns: int = 15) -> PackedStringArray:
+	var out: PackedStringArray = []
+	if state != State.DEAD or max_turns <= 0 or db == null:
+		return out
+	var errs: PackedStringArray = []
+	var ep := World.from_dict(db, to_dict(), errs)
+	if ep == null or not errs.is_empty():
+		return out
+	var m := ep.current_floor()
+	if m == null:
+		return out
+	m.visible.fill(1)
+	var msg_start := ep.messages.size()
+	for _t in max_turns:
+		ep._tick_delayed_traps()
+		var living := m.actors.duplicate()
+		var any_monster := false
+		for a in living:
+			if a == null or a.is_player or not a.is_alive():
+				continue
+			any_monster = true
+			ep._tick_statuses(a)
+			if not a.is_alive():
+				continue
+			if a.awake and not a.has_status("pinned"):
+				# Settle awake foes back toward patrol around the fallen exile.
+				if ep.rng.chance_pct(35):
+					var dirs := Grid.DIRS_8.duplicate()
+					ep.rng.shuffle(dirs)
+					for d in dirs:
+						var np: Vector2i = a.pos + d
+						if m.in_bounds(np) and m.can_step(a.pos, np) and m.actor_at(np) == null and np != ep.player.pos:
+							a.pos = np
+							ep._on_actor_enter_tile(a, np)
+							break
+		if not any_monster:
+			break
+	for i in range(msg_start, ep.messages.size()):
+		var txt := String(ep.messages[i].get("t", "")).strip_edges()
+		if txt != "" and (out.is_empty() or out[out.size() - 1] != txt):
+			out.append(txt)
+		if out.size() >= 6:
+			break
+	if out.is_empty():
+		out.append("Silence settles over %s." % String(ep.current_floor_def().get("name", "the dark")))
+	return out
+
+
 func _begin_player_turn() -> void:
 	_tick_cooldowns()
 	_tick_statuses(player)

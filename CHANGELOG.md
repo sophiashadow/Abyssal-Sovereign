@@ -6,6 +6,9 @@ Current save schema: `World.SAVE_VERSION := 14` (automatic migration `v1 → v14
 
 ## [Unreleased]
 
+### Tier 4 — T4.4 "Witness the Labyrinth" Post-Death Epilogue (2026-12-20)
+- **T4.4 (`src/sim/world.gd`, `src/ui/main.gd`, `tests/test_epilogue.gd`):** Added `World.witness_epilogue(max_turns := 15)` which clones the dead `World` via `World.from_dict(db, to_dict(), errs)`, marks full visibility (`m.visible.fill(1)`), and silently resolves ticking traps/emitters, monster statuses, and settling patrol steps for up to 15 turns without ever mutating the original dead `World`, its `Rng`, `Morgue`, or `Codex`. Surfaced as an `"Aftermath (15 turns later)"` panel in `Main._show_end()` on death (`World.SAVE_VERSION := 14` unchanged).
+
 ### Tier 4 — T4.2 Causal Mythic Artifact Biography (2026-12-20)
 - **T4.2 (`src/sim/item.gd`, `src/sim/world.gd`, `src/ui/explain.gd`, `src/ui/main.gd`, `tests/test_artifact_bio.gd`):** Added bounded provenance history (`Item.MAX_BIO := 5`, `Item.record_bio()`, optional `"bio"` save key omitted when empty for zero churn on `World.SAVE_VERSION := 14`). Notable equipped items (`rare`, `artifact`, `relic`) record causal deeds on boss/guardian kills, curse unbinding, and new Sphere crossings (zero RNG, zero power). Surfaced in `_show_item()` and `Explain.item()` only when identified.
 

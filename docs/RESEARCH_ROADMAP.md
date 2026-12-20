@@ -266,7 +266,7 @@ Scale: **L** = Low, **M** = Medium, **H** = High. Priority favors high player va
 - **Test requirements:** Resource/scar application, hunter spawning/persistence, escape validity.
 - **Expected player-facing result:** Unforgettable high-drama survival stories at genuine long-term cost.
 
-#### T4.4 — Post-Death 15-Turn "Witness the Labyrinth" Autonomous Epilogue
+#### T4.4 — Post-Death 15-Turn "Witness the Labyrinth" Autonomous Epilogue *(IMPLEMENTED 2026-12-20, `SAVE_VERSION := 14`)*
 - **Design spec:** After death, optionally step the floor AI for 15 turns with full visibility so the player watches survivors fight, hazards burn out, or the boss return to patrol. Pure read-only copy/state after Morgue & save deletion are finalized.
 - **Acceptance criteria:** Never alters final Morgue, Codex, turn count, or seed; skippable in 1 keypress; zero impact on permadeath deletion.
 - **Dependencies:** T2.1.

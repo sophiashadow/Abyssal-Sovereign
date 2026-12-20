@@ -2,7 +2,17 @@
 
 For the next agent: Antigravity, Gemini, Codex, Claude or any other. Read `AGENTS.md` first; its rules win over this file. Update this file at every stop.
 
-## Current state (2026-12-20, `main` after `039f30a` + T4.2)
+## Current state (2026-12-20, `main` after `964c3c0` + T4.4)
+
+- **Latest committed base:** `964c3c0` (**T4.2** bounded causal artifact biography, optional `"bio"` save key). Prior local commits: `039f30a` (**T3.4** safe `user://mods/` pack loader + `tools/validate_mod.gd`), `2827bbf` (**T3.1** `Replay` + CLI verifier + **T2.1** Dijkstra AI `-20.5%` wall-clock), `837c9ab` (repaired **T2.2–T2.4** + **T2.5** conduct seals; `280/280` tests, `6,738` checks, `ui_smoke` `39/39` × 3, `ui_rc2_adversarial` `40/40` × 2).
+- **T4.4 — "Witness the Labyrinth" post-death epilogue (`SAVE_VERSION := 14` unchanged):**
+  - `src/sim/world.gd`: `World.witness_epilogue(max_turns := 15)` clones the dead `World`, reveals the floor, and advances ticking traps/emitters, monster statuses, and patrol steps silently (strictly immutable original `World`, `Rng`, `Morgue`, `Codex`).
+  - `src/ui/main.gd`: renders `"Aftermath (15 turns later)"` panel on death in `_show_end()`.
+  - `tests/test_epilogue.gd`: `1/1` (`8` checks).
+- **Next:** **Push `main`** (`837c9ab`..`HEAD`) when authorized by owner to replace non-compiling `8542215` on `origin/main`. Remaining major features: **T3.2** (conduct-driven patron covenants & curse-lock bargains, `SAVE_VERSION := 15`), **T3.3** (coarse-tick autonomous rival delvers), **T4.1** (Fallen Exile echoes), and **T4.3** (oath-burning escape & auditor-hunter).
+- **Still `NOT_RUN`:** Windows runtime, Web IndexedDB persistence & real-browser audio retest, physical Android re-test, Android release signing, and structured human playtesting (`docs/PLAYTEST.md`).
+
+## Historical state (2026-12-20, `main` after `039f30a` + T4.2 — committed as `964c3c0`)
 
 - **Latest committed base:** `039f30a` (**T3.4** safe `user://mods/` pack loader, `Morgue` mod flag, `tools/validate_mod.gd`). Prior local commits: `2827bbf` (**T3.1** `Replay` + CLI verifier + **T2.1** Dijkstra AI `-20.5%` wall-clock) and `837c9ab` (repaired **T2.2–T2.4** + **T2.5** conduct seals; `280/280` tests, `6,738` checks, `ui_smoke` `39/39` × 3, `ui_rc2_adversarial` `40/40` × 2).
 - **T4.2 — Causal mythic artifact biography (`SAVE_VERSION := 14` unchanged):**
