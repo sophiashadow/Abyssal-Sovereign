@@ -6,6 +6,9 @@ Current save schema: `World.SAVE_VERSION := 14` (automatic migration `v1 → v14
 
 ## [Unreleased]
 
+### Tier 4 — T4.2 Causal Mythic Artifact Biography (2026-12-20)
+- **T4.2 (`src/sim/item.gd`, `src/sim/world.gd`, `src/ui/explain.gd`, `src/ui/main.gd`, `tests/test_artifact_bio.gd`):** Added bounded provenance history (`Item.MAX_BIO := 5`, `Item.record_bio()`, optional `"bio"` save key omitted when empty for zero churn on `World.SAVE_VERSION := 14`). Notable equipped items (`rare`, `artifact`, `relic`) record causal deeds on boss/guardian kills, curse unbinding, and new Sphere crossings (zero RNG, zero power). Surfaced in `_show_item()` and `Explain.item()` only when identified.
+
 ### Tier 3 — T3.4 Declarative Mod Pack Loader & Validator CLI (2026-12-20)
 - **T3.4 (`src/content/content_db.gd`, `src/sim/morgue.gd`, `tools/validate_mod.gd`, `tests/test_mods.gd`):** Added `ContentDB.USER_MODS_DIR` (`user://mods`), `discover_packs()` (sorted, skips `.` / `_` disabled dirs), `load_default_safe()` (rejects invalid packs into `rejected_mods` with warnings without corrupting core content or other valid packs), `is_modded()`, and `mod_fingerprint()`. Flagged modded runs in `Morgue.format()` (`Mods: <names> (<fp>)`). Added standalone headless validator CLI `tools/validate_mod.gd`. Zero changes to `World` RNG or `World.SAVE_VERSION := 14`.
 

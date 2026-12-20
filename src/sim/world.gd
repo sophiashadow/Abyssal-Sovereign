@@ -320,6 +320,21 @@ func identify_pack() -> int:
 	return count
 
 
+func _is_notable_item(it: Item) -> bool:
+	if it == null:
+		return false
+	return it.rarity in ["rare", "artifact"] or String(it.def(db).get("kind", "")) == "relic"
+
+
+func _record_equipped_bio(line: String) -> void:
+	if player == null:
+		return
+	for slot in Actor.SLOTS:
+		var eq := player.equipped(slot)
+		if _is_notable_item(eq):
+			eq.record_bio(line)
+
+
 func unbind_curses(only_equipped: bool = false) -> int:
 	var uncursed := 0
 	for slot in Actor.SLOTS:
@@ -327,12 +342,16 @@ func unbind_curses(only_equipped: bool = false) -> int:
 		if it != null and it.buc == "cursed":
 			it.buc = "uncursed"
 			it.identified = true
+			if _is_notable_item(it):
+				it.record_bio("Unbound in Sphere %d" % depth)
 			uncursed += 1
 	if not only_equipped:
 		for it in player.inventory:
 			if it.buc == "cursed":
 				it.buc = "uncursed"
 				it.identified = true
+				if _is_notable_item(it):
+					it.record_bio("Unbound in Sphere %d" % depth)
 				uncursed += 1
 	if uncursed == 0 and not only_equipped:
 		for slot in Actor.SLOTS:
@@ -717,6 +736,8 @@ func _enter_floor_by_id(target_id: String, arrival_kind: String, from_id: String
 	floor_id = target_id
 	var fd := db.floor_def(target_id)
 	depth = int(fd["depth"])
+	if depth > max_sphere_reached:
+		_record_equipped_bio("Entered Sphere %d (%s)" % [depth, String(fd.get("name", target_id))])
 	max_sphere_reached = maxi(max_sphere_reached, depth)
 	if not visited_floors.has(target_id):
 		visited_floors.append(target_id)
@@ -4508,6 +4529,8 @@ func _kill_monster(mon: Actor) -> void:
 	var m := current_floor()
 	m.actors.erase(mon)
 	log_msg("The %s is destroyed." % mon.name, "good")
+	if mon.tags.has("boss") or mon.tags.has("guardian"):
+		_record_equipped_bio("Slew %s in Sphere %d" % [mon.name, depth])
 	_tel("boss_kill" if mon.tags.has("boss") else ("elite_kill" if mon.is_elite else "kill"), mon.template_id)
 	var sp := db.get_def("species", player.species_id)
 	gain_xp(int(roundf(mon.xp_value * float(sp.get("xp_mult", 1.0)))))

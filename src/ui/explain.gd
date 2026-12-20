@@ -709,6 +709,8 @@ static func item(w: World, db: ContentDB, it: Item, cmp: Dictionary = {}) -> Dic
 	var sid := String(d.get("set_id", ""))
 	if sid != "":
 		meta_parts.append("Set: " + ItemSets.set_name(sid))
+	if not it.bio.is_empty():
+		lines.append("Provenance: " + it.bio[it.bio.size() - 1])
 	return make(name, "\n".join(lines), "", " · ".join(meta_parts), Color(it.effective_color(db)).lerp(Palette.TEXT, 0.3))
 
 

@@ -252,7 +252,7 @@ Scale: **L** = Low, **M** = Medium, **H** = High. Priority favors high player va
 - **Test requirements:** Stat-cap clamp test, missing-morgue fallback, opt-out toggle.
 - **Expected player-facing result:** Poignant personal history woven back into subsequent descents.
 
-#### T4.2 — Causal Mythic Artifact Biography Rewriting
+#### T4.2 — Causal Mythic Artifact Biography Rewriting *(IMPLEMENTED 2026-12-20, `SAVE_VERSION := 14`)*
 - **Design spec:** Track key causal events on artifact/legendary items (bosses slain, Spheres crossed, curses broken) and dynamically append concise provenance lines to the item's inspection card.
 - **Acceptance criteria:** Bounded history array (max 5 lines); deterministic; zero gameplay power creep.
 - **Dependencies:** `Cosmology`, `Item`.

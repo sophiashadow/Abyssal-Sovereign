@@ -205,3 +205,6 @@ JSON packs are validated against `ContentSchema` at load. The validator reports 
   - `src/content/content_db.gd`: `USER_MODS_DIR := "user://mods"`, `discover_packs()`, `load_default_safe()` (quarantines invalid packs into `rejected_mods` without corrupting core), `is_modded()`, `mod_fingerprint()`.
   - `tools/validate_mod.gd`: standalone headless validator CLI reporting core/pack fingerprints, warnings, and errors.
   - `src/sim/morgue.gd`: flags modded runs with `Mods: <names> (<mod_fp>)`.
+- **T4.2 causal artifact biography (`SAVE_VERSION := 14` unchanged):**
+  - `src/sim/item.gd` & `src/sim/world.gd`: bounded `Item.bio` (`MAX_BIO := 5`, optional `"bio"` key omitted when empty) records boss/guardian kills, curse unbinding, and first-time Sphere entries on notable gear (`rare`/`artifact`/`relic`).
+  - `src/ui/explain.gd` & `src/ui/main.gd`: displays provenance only when identified.

@@ -2,7 +2,18 @@
 
 For the next agent: Antigravity, Gemini, Codex, Claude or any other. Read `AGENTS.md` first; its rules win over this file. Update this file at every stop.
 
-## Current state (2026-12-20, `main` after `2827bbf` + T3.4)
+## Current state (2026-12-20, `main` after `039f30a` + T4.2)
+
+- **Latest committed base:** `039f30a` (**T3.4** safe `user://mods/` pack loader, `Morgue` mod flag, `tools/validate_mod.gd`). Prior local commits: `2827bbf` (**T3.1** `Replay` + CLI verifier + **T2.1** Dijkstra AI `-20.5%` wall-clock) and `837c9ab` (repaired **T2.2–T2.4** + **T2.5** conduct seals; `280/280` tests, `6,738` checks, `ui_smoke` `39/39` × 3, `ui_rc2_adversarial` `40/40` × 2).
+- **T4.2 — Causal mythic artifact biography (`SAVE_VERSION := 14` unchanged):**
+  - `src/sim/item.gd`: `MAX_BIO := 5`, `bio`, `record_bio()`, optional `"bio"` save key omitted when empty.
+  - `src/sim/world.gd`: records boss/guardian kills, curse unbinding, and new Sphere entries on notable gear (`rare`/`artifact`/`relic`), zero RNG/power.
+  - `src/ui/explain.gd` & `src/ui/main.gd`: surfaces provenance only when identified.
+  - `tests/test_artifact_bio.gd`: `2/2` (`18` checks).
+- **Next:** **Push `main`** (`837c9ab`..`HEAD`) when authorized by owner to replace non-compiling `8542215` on `origin/main`. Next feature candidates: **T3.2** (conduct-driven patron covenants & curse-lock bargains, `SAVE_VERSION := 15`) or **T3.3** (coarse-tick autonomous rival delvers).
+- **Still `NOT_RUN`:** Windows runtime, Web IndexedDB persistence & real-browser audio retest, physical Android re-test, Android release signing, and structured human playtesting (`docs/PLAYTEST.md`).
+
+## Historical state (2026-12-20, `main` after `2827bbf` + T3.4 — committed as `039f30a`)
 
 - **Latest committed base:** `2827bbf` (**T3.1** deterministic `Replay` + CLI verifier + **T2.1** Dijkstra AI optimization `-20.5%` wall-clock on identical `test_soak` outcomes). Prior commit `837c9ab` repaired **T2.2–T2.4** and added **T2.5** conduct seals (`280/280` tests, `6,738` checks, `ui_smoke` `39/39` × 3, `ui_rc2_adversarial` `40/40` × 2).
 - **T3.4 — Declarative `user://mods/` pack loader & headless validator CLI (`SAVE_VERSION := 14` unchanged):**

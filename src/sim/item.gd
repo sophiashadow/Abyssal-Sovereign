@@ -3,6 +3,8 @@ extends RefCounted
 ## An item instance. Its rules come from the content definition `template_id`;
 ## the instance holds per-drop affixes, rarity, blessed/cursed state, and ID state.
 
+const MAX_BIO := 5
+
 var id: int = 0
 var template_id: String = ""
 var quantity: int = 1
@@ -18,6 +20,8 @@ var bonus_status: String = ""
 ## True while the player has deliberately left this on the floor. Auto-explore
 ## and tap-to-walk ignore it; an explicit Get still takes it.
 var dropped: bool = false
+## T4.2 bounded causal provenance lines (omitted from save when empty).
+var bio: Array[String] = []
 
 
 func def(db: ContentDB) -> Dictionary:
@@ -111,13 +115,28 @@ func display_name(db: ContentDB, id_known: Dictionary = {}, id_aliases: Dictiona
 	return label if quantity <= 1 else "%d x %s" % [quantity, label]
 
 
+func record_bio(entry: String) -> bool:
+	var line := entry.strip_edges()
+	if line == "":
+		return false
+	if not bio.is_empty() and bio[bio.size() - 1] == line:
+		return false
+	bio.append(line)
+	while bio.size() > MAX_BIO:
+		bio.remove_at(0)
+	return true
+
+
 func to_dict() -> Dictionary:
-	return {
+	var d := {
 		"id": id, "t": template_id, "q": quantity, "x": pos.x, "y": pos.y,
 		"rar": rarity, "aff": affixes.duplicate(), "buc": buc, "idn": identified,
 		"mods": mods.duplicate(true), "res": resists.duplicate(true),
 		"dt": bonus_damage_type, "st": bonus_status, "drp": dropped,
 	}
+	if not bio.is_empty():
+		d["bio"] = bio.duplicate()
+	return d
 
 
 static func from_dict(d: Dictionary) -> Item:
@@ -136,4 +155,8 @@ static func from_dict(d: Dictionary) -> Item:
 	it.bonus_damage_type = String(d.get("dt", ""))
 	it.bonus_status = String(d.get("st", ""))
 	it.dropped = bool(d.get("drp", false)) # optional: absent in older saves
+	var raw_bio: Variant = d.get("bio", [])
+	if typeof(raw_bio) == TYPE_ARRAY:
+		for bl in raw_bio:
+			it.record_bio(String(bl))
 	return it

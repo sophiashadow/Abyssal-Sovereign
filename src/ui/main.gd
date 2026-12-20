@@ -4448,6 +4448,8 @@ func _show_item(it: Item, index: int, slot: String) -> void:
 		var desc_txt := String(d["description"]) if world.is_item_identified(it) else "An unfamiliar article. Its properties are hidden until tested or witnessed."
 		col.add_child(_label(desc_txt, Palette.TEXT_DIM))
 	col.add_child(_label(_item_stats(it), Palette.RECORD, 0.9))
+	if world.is_item_identified(it) and not it.bio.is_empty():
+		col.add_child(_label("Provenance:\n" + "\n".join(it.bio), Palette.LORE, 0.82))
 	if slot == "" and Assist.slot_of(world, it) != "":
 		var cmp := Assist.compare_item(world, it)
 		var worn := String(cmp["equipped"])
