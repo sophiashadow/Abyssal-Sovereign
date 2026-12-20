@@ -107,6 +107,10 @@ var event_serial: int = 0
 var conduct_no_damage := false
 var conduct_no_healing := false
 var conduct_melee_only := false
+## T2.2: run-level memory of affix properties seen per item template (template_id -> entry).
+var affix_property_memory: Dictionary = {}
+## T2.2: ids of identified items marked inferior to what this run has already seen.
+var inferior_item_ids: Dictionary = {}
 ## Transient (never saved): player health at the start of the current action,
 ## compared in `_finish_player_action` to catch deliberate healing while
 ## letting the natural regen tick pass.
@@ -137,8 +141,8 @@ static func new_run(content: ContentDB, seed_value: int, species_id: String, cla
 	w.conduct_no_damage = true
 	w.conduct_no_healing = true
 	w.conduct_melee_only = true
-    w.affix_property_memory := {}  # run-level: which affix properties have been seen (mods, resists, types, statuses)
-    w.inferior_item_ids := {}  # set of item IDs marked inferior this run
+	w.affix_property_memory = {}
+	w.inferior_item_ids = {}
 	w._hp_before_action = w.player.hp
 	w._maxhp_before_action = w.player.stat("max_hp")
 	w._enter_floor(1, true)
@@ -264,21 +268,23 @@ func is_item_identified(it: Item) -> bool:
 
 
 func identify_item(it: Item) -> bool:
-    var changed := false
-    if String(it.def(db).get("kind", "")) == "consumable":
-        if not bool(id_known.get(it.template_id, false)):
-            id_known[it.template_id] = true
-            changed = true
-    elif not it.identified:
-        it.identified = true
-        # T2.2: Update affix property memory and check for inferior dupes
-        if _update_affix_memory_and_check_inferior(it):
-            # Item was marked inferior - tracked in World.inferior_item_ids
-            pass
-        changed = true
-    if changed and turns > 0:
-        _emit_event("identify", {"item_id": it.template_id, "pos": player.pos})
-    return changed
+	var changed := false
+	if String(it.def(db).get("kind", "")) == "consumable":
+		if not bool(id_known.get(it.template_id, false)):
+			id_known[it.template_id] = true
+			changed = true
+	elif not it.identified:
+		it.identified = true
+		# T2.2: Update affix property memory and check for inferior dupes
+		if _update_affix_memory_and_check_inferior(it):
+			# Item was marked inferior - tracked in World.inferior_item_ids
+			pass
+		changed = true
+	if changed and turns > 0:
+		_emit_event("identify", {"item_id": it.template_id, "pos": player.pos})
+	return changed
+
+
 func identify_pack() -> int:
 	var count := 0
 	for slot in Actor.SLOTS:
@@ -537,6 +543,8 @@ func _build_floor_by_id(fid: String) -> FloorMap:
 		var tid := String(pt.get("target", ""))
 		if db.has("floors", tid):
 			pt["label"] = String(db.floor_def(tid)["name"])
+	for rm in m.room_mods:
+		_emit_event("room_mod", rm)
 	for s in m.spawns:
 		if s["kind"] == "monster":
 			var mon := _new_monster(String(s["id"]), s["pos"])
@@ -2325,30 +2333,36 @@ func _begin_player_turn() -> void:
 	_update_allegiance()
 	_tick_threads()
 	Cosmology.advance_if_due(self)
-# T2.3: Decrement ticking traps
-var m := current_floor()
-for f in m.features:
-    if String(f.get("kind", "")) == "trap" and bool(f.get("is_ticking", false)):
-        var rem := int(f.get("ticks_remaining", 0)) - 1
-        f["ticks_remaining"] := rem
-        if rem <= 0:
-            # Trigger the delayed trap
-            f["is_ticking"] := false
-            f["used"] := true
-            f["revealed"] := true
-            _emit_event("trap_trigger", {"pos": Vector2i(int(f["x"]), int(f["y"])), "trap": String(f.get("sub", "spike"))}})
-            var tdef: Dictionary = Ecology.TRAPS.get(String(f.get("sub", "spike")), Ecology.TRAPS["spike"])
-            var ttype := String(tdef["damage_type"])
-            var mit := Combat.mitigate(Dice.roll(String(tdef["damage"]), rng), player, ttype)
-            var dmg := int(mit["damage"])
-            if player.is_alive():
-                log_msg("A %s springs for %d (%s)!" % [tdef["name"], dmg, ttype], "danger")
-                apply_damage(player, dmg, String(tdef["name"]), ttype)
-                if player.is_alive():
-                    apply_status(player, String(tdef["status"]))
-            elif m.is_visible(Vector2i(int(f["x"]), int(f["y"]))):
-                log_msg("A %s springs for %d!" % [tdef["name"], dmg], "combat")
-        
+	# T2.3: Decrement ticking traps; a delayed trap springs when its countdown ends.
+	var tm := current_floor()
+	for f in tm.features:
+		if String(f.get("kind", "")) != "trap" or not bool(f.get("is_ticking", false)):
+			continue
+		var rem := int(f.get("ticks_remaining", 0)) - 1
+		f["ticks_remaining"] = rem
+		if rem > 0:
+			continue
+		f["is_ticking"] = false
+		f["used"] = true
+		f["revealed"] = true
+		var tpos := Vector2i(int(f["x"]), int(f["y"]))
+		_emit_event("trap_trigger", {"pos": tpos, "trap": String(f.get("sub", "spike")), "delayed": true})
+		var tdef: Dictionary = Ecology.TRAPS.get(String(f.get("sub", "spike")), Ecology.TRAPS["spike"])
+		var victim := tm.actor_at(tpos)
+		if victim == null:
+			if tm.is_visible(tpos):
+				log_msg("A %s springs." % tdef["name"], "combat")
+			continue
+		var ttype := String(tdef["damage_type"])
+		var mit := Combat.mitigate(Dice.roll(String(tdef["damage"]), rng), victim, ttype)
+		var tdmg := int(mit["damage"])
+		if victim.is_player:
+			log_msg("A %s springs for %d (%s)!" % [tdef["name"], tdmg, ttype], "danger")
+		elif tm.is_visible(tpos):
+			log_msg("A %s springs on the %s for %d!" % [tdef["name"], victim.name, tdmg], "combat")
+		apply_damage(victim, tdmg, String(tdef["name"]), ttype)
+		if victim.is_alive():
+			apply_status(victim, String(tdef["status"]))
 	update_fov()
 	_hp_before_action = player.hp
 	_maxhp_before_action = player.stat("max_hp")
@@ -2657,37 +2671,36 @@ func _on_actor_enter_tile(actor: Actor, pos: Vector2i) -> void:
 		return
 	var f := m.feature_at(pos)
 	if f.get("kind", "") == "trap" and not bool(f.get("used", false)) and not (actor.is_player and String(f.get("sub", "")) == "snare"):
-# Traps with delayed_turns > 0 set as "ticking" and trigger after N turns
-# Traps with delayed_turns == 0 trigger immediately (backward-compatible)
-	var delayed := int(f.get("delayed_turns", 0))
+		# T2.3: traps with delayed_turns > 0 are armed ("ticking") and trigger after N turns;
+		# traps with delayed_turns == 0 trigger immediately (backward-compatible).
+		var delayed := int(f.get("delayed_turns", 0))
 
-	if delayed > 0:
-		# Pressure-plate trap: begin counting down; actor wont re-trigger on subsequent enters
-		f["revealed"] = true
-		f["used"] = true
-		f["is_ticking"] := true
-		f["ticks_remaining"] := delayed
-		_emit_event("trap_set", {"pos": pos, "trap": String(f.get("sub", "spike")), "turns": delayed})
-		if actor.is_player and m.is_visible(pos):
-			log_msg("You hear a %s click into place." % String(TRAPS.get(String(f.get("sub", "spike")), {}).get("name", "trap")), "info")
-	else:
+		if delayed > 0:
+			# Pressure-plate trap: begin counting down; actor wont re-trigger on subsequent enters
+			f["revealed"] = true
+			f["used"] = true
+			f["is_ticking"] = true
+			f["ticks_remaining"] = delayed
+			_emit_event("trap_set", {"pos": pos, "trap": String(f.get("sub", "spike")), "turns": delayed})
+			if actor.is_player and m.is_visible(pos):
+				log_msg("You hear a %s click into place." % String(Ecology.TRAPS.get(String(f.get("sub", "spike")), {}).get("name", "trap")), "info")
+		else:
 
-		# Immediate trigger (default behavior, backward-compatible)
-		var tdef: Dictionary = Ecology.TRAPS.get(String(f.get("sub", "spike")), Ecology.TRAPS["spike"])
-		f["revealed"] = true
-		f["used"] = true
-		_emit_event("trap_trigger", {"pos": pos, "trap": String(f.get("sub", "spike"))})
-		var ttype := String(tdef["damage_type"])
-		var mit := Combat.mitigate(Dice.roll(String(tdef["damage"]), rng), actor, ttype)
-		var dmg := int(mit["damage"])
-		if actor.is_player:
-			log_msg("You trigger a %s for %d (%s)!" % [tdef["name"], dmg, ttype], "danger")
-		elif m.is_visible(pos):
-			log_msg("The %s springs a %s for %d!" % [actor.name, tdef["name"], dmg], "combat")
-		apply_damage(actor, dmg, String(tdef["name"]), ttype)
-		if actor.is_alive():
-			apply_status(actor, String(tdef["status"]))
-			apply_status(actor, String(tdef["status"]))
+			# Immediate trigger (default behavior, backward-compatible)
+			var tdef: Dictionary = Ecology.TRAPS.get(String(f.get("sub", "spike")), Ecology.TRAPS["spike"])
+			f["revealed"] = true
+			f["used"] = true
+			_emit_event("trap_trigger", {"pos": pos, "trap": String(f.get("sub", "spike"))})
+			var ttype := String(tdef["damage_type"])
+			var mit := Combat.mitigate(Dice.roll(String(tdef["damage"]), rng), actor, ttype)
+			var dmg := int(mit["damage"])
+			if actor.is_player:
+				log_msg("You trigger a %s for %d (%s)!" % [tdef["name"], dmg, ttype], "danger")
+			elif m.is_visible(pos):
+				log_msg("The %s springs a %s for %d!" % [actor.name, tdef["name"], dmg], "combat")
+			apply_damage(actor, dmg, String(tdef["name"]), ttype)
+			if actor.is_alive():
+				apply_status(actor, String(tdef["status"]))
 
 
 func player_interact(pos: Vector2i, choice: String = "") -> bool:
@@ -5013,87 +5026,55 @@ static func from_dict(content: ContentDB, d: Dictionary, errors: PackedStringArr
 	return w
 
 func _update_affix_memory_and_check_inferior(it: Item) -> bool:
-    var m := current_floor()
-    var key := it.template_id
-    var was_inferior := false
-
-    # Initialize memory entry for this item template if new
-    if not m.affix_property_memory.has(key):
-        m.affix_property_memory[key] := {
-            max_mods := {},
-            max_resists := {},
-            damage_types_seen := [],
-            statuses_seen := [],
-        }
-
-    # Check each affix on the item
-    for aid in it.affixes:
-        var def := Affixes.PREFIXES.has(aid) ? Affixes.PREFIXES[aid] : Affixes.SUFFIXES.get(aid, {})
-        if def.is_empty():
-            continue
-
-        # Track and compare mods: record max seen, mark inferior if current <= max_seen
-        var mods := def.get("mods", {})
-        for stat_name, mod_value in mods:
-            # Record the property as seen (track maximum)
-            var prev_max := m.affix_property_memory[key]["max_mods"].get(stat_name, -1)
-            if int(mod_value) > int(prev_max):
-                m.affix_property_memory[key]["max_mods"][stat_name] := mod_value
-
-            # If current mod <= max seen, this affix is not strictly better; 
-            # if it's also <= in all stats, it's inferior
-            # We'll do a full check after all affixes
-
-        # Track resists: record max seen
-        var resists := def.get("resists", {})
-        for dt, resist_pct in resists:
-            var prev_max := m.affix_property_memory[key]["max_resists"].get(dt, -1)
-            if int(resist_pct) > int(prev_max):
-                m.affix_property_memory[key]["max_resists"][dt] := resist_pct
-
-        # Track damage type
-        if def.has("damage_type"):
-            var dmg := def["damage_type"]
-            if not dmg in m.affix_property_memory[key]["damage_types_seen"]:
-                m.affix_property_memory[key]["damage_types_seen"].append(dmg)
-
-        # Track status
-        if def.has("status"):
-            var st := def["status"]
-            if not st in m.affix_property_memory[key]["statuses_seen"]:
-                m.affix_property_memory[key]["statuses_seen"].append(st)
-
-    # Now check if this item's affixes are inferior to what's been seen
-    # An item is inferior if ALL its affix properties are <= the max seen
-    was_inferior := true
-    for aid in it.affixes:
-        var def := Affixes.PREFIXES.has(aid) ? Affixes.PREFIXES[aid] : Affixes.SUFFIXES.get(aid, {})
-        if def.is_empty():
-            continue
-
-        var mods := def.get("mods", {})
-        var resists := def.get("resists", {})
-
-        # Check mods: if any stat on this affix is > the max seen, not inferior
-        for stat_name, mod_value in mods:
-            var max_seen := m.affix_property_memory[key]["max_mods"].get(stat_name, -1)
-            if int(mod_value) > int(max_seen):
-                was_inferior := false
-                break
-
-        # Check resists: if any resist is > the max seen, not inferior
-        if was_inferior:
-            for dt, resist_pct in resists:
-                var max_seen := m.affix_property_memory[key]["max_resists"].get(dt, -1)
-                if int(resist_pct) > int(max_seen):
-                    was_inferior := false
-                    break
-
-        if not was_inferior:
-            break
-
-    # Mark item ID as inferior in tracking set
-    if was_inferior:
-        m.inferior_item_ids.insert(it.id)
-
-    return was_inferior
+	## T2.2: compare the item's affix properties with the best seen so far this run for
+	## its template, then fold the item into that memory. An item is inferior when it
+	## carries at least one affix property and none of them beats what was seen before.
+	var key := it.template_id
+	if not affix_property_memory.has(key):
+		affix_property_memory[key] = {
+			"max_mods": {},
+			"max_resists": {},
+			"damage_types_seen": [],
+			"statuses_seen": [],
+		}
+	var mem: Dictionary = affix_property_memory[key]
+	var max_mods: Dictionary = mem["max_mods"]
+	var max_resists: Dictionary = mem["max_resists"]
+	var types_seen: Array = mem["damage_types_seen"]
+	var statuses_seen: Array = mem["statuses_seen"]
+	var props := 0
+	var beats_seen := false
+	for aid in it.affixes:
+		var def: Dictionary = Affixes.PREFIXES[aid] if Affixes.PREFIXES.has(aid) else Affixes.SUFFIXES.get(aid, {})
+		if def.is_empty():
+			continue
+		var mods: Dictionary = def.get("mods", {})
+		for stat_name in mods:
+			var mod_value := int(mods[stat_name])
+			props += 1
+			if mod_value > int(max_mods.get(stat_name, -999999)):
+				beats_seen = true
+				max_mods[stat_name] = mod_value
+		var resists: Dictionary = def.get("resists", {})
+		for dt in resists:
+			var resist_pct := int(resists[dt])
+			props += 1
+			if resist_pct > int(max_resists.get(dt, -999999)):
+				beats_seen = true
+				max_resists[dt] = resist_pct
+		if def.has("damage_type"):
+			var dmg_type: Variant = def["damage_type"]
+			props += 1
+			if not types_seen.has(dmg_type):
+				beats_seen = true
+				types_seen.append(dmg_type)
+		if def.has("status"):
+			var st: Variant = def["status"]
+			props += 1
+			if not statuses_seen.has(st):
+				beats_seen = true
+				statuses_seen.append(st)
+	var was_inferior := props > 0 and not beats_seen
+	if was_inferior:
+		inferior_item_ids[it.id] = true
+	return was_inferior

@@ -20,6 +20,8 @@ var items: Array[Item] = []
 var spawns: Array[Dictionary] = []
 ## Ecology features (traps, secret doors, altars, shrines, vaults, merchants, challenges).
 var features: Array[Dictionary] = []
+## T2.4: terrain-adaptive room modifications recorded during generation (not saved).
+var room_mods: Array[Dictionary] = []
 ## Branch & alternate-route portals: {"x", "y", "target", "label", "kind"}.
 var portals: Array[Dictionary] = []
 
