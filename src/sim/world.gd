@@ -10,7 +10,7 @@ extends RefCounted
 ## id 1, so the player wins ties. Player actions return true if they spent
 ## time; the world then runs monsters until it is the player's turn again.
 
-const SAVE_VERSION := 14
+const SAVE_VERSION := 15
 const SUBJUGATION_LIMIT := 6
 ## Eight Chains grammar: monster tag -> status laid on the player and chance per hit.
 ## (chain_fog is delivered by the litany in _monster_turn.)
@@ -113,8 +113,16 @@ var conduct_melee_only := false
 var _hp_before_action := 0
 var _maxhp_before_action := 0
 ## T2.2 Run-level affix memory (affix_id -> true). Rebuilt from identified items
-## on load so SAVE_VERSION := 14 stays unchanged and deterministic.
+## on load so save compatibility stays untouched and deterministic.
 var affix_memory: Dictionary = {}
+## T3.2 Conduct-driven patron covenants & opt-in curse-lock bargains (v15).
+var covenants_state: Dictionary = {"active": [], "broken": []}
+## T3.3 Coarse-tick autonomous rival delvers leaving traces (v15).
+var rivals_state: Dictionary = {}
+## T4.3 Once-per-run oath-burning desperation escape & Auditor-Hunter (v15).
+var oath_burn_used: bool = false
+var auditor_active: bool = false
+var auditor_slain: bool = false
 
 var _player_dist := PackedInt32Array()
 var _player_dist_pos := Vector2i(-99999, -99999)
@@ -141,6 +149,11 @@ static func new_run(content: ContentDB, seed_value: int, species_id: String, cla
 	w.conduct_no_healing = true
 	w.conduct_melee_only = true
 	w.affix_memory = {}
+	w.covenants_state = Covenants.empty_state()
+	w.rivals_state = Rivals.init_state(w.atlas, seed_value)
+	w.oath_burn_used = false
+	w.auditor_active = false
+	w.auditor_slain = false
 	w._hp_before_action = w.player.hp
 	w._maxhp_before_action = w.player.stat("max_hp")
 	w._enter_floor(1, true)
@@ -744,6 +757,10 @@ func _enter_floor_by_id(target_id: String, arrival_kind: String, from_id: String
 	if first_ever:
 		floors[target_id] = _build_floor_by_id(target_id)
 	var m := current_floor()
+	if Rivals.stamp_trace_on_floor(self, m):
+		log_msg("Fresh tallow wax marks the floor — another exile passed this way.", "lore")
+	if auditor_active and not auditor_slain:
+		_ensure_auditor_on_floor(m)
 	var target := m.up_pos if arrival_kind == "above" else (m.down_pos if m.down_pos.x >= 0 else m.up_pos)
 	if from_id != "":
 		for pt in m.portals:
@@ -1033,6 +1050,7 @@ func player_fire(target_pos: Vector2i = Vector2i(-1, -1)) -> bool:
 		return false
 	# Conduct (T1.5): a ranged shot is not a basic melee attack.
 	conduct_melee_only = false
+	_check_covenant_taboos("ranged")
 	if foe == null:
 		log_msg("Your shot flies into empty air.", "info")
 		return _finish_player_action(COST_ATTACK)
@@ -2427,6 +2445,9 @@ func _begin_player_turn() -> void:
 	_update_allegiance()
 	_tick_threads()
 	Cosmology.advance_if_due(self)
+	if Rivals.advance_if_due(self) > 0:
+		if Rivals.stamp_trace_on_floor(self, current_floor()):
+			log_msg("Cold tallow wax catches the light nearby — a rival passed through.", "lore")
 	_tick_delayed_traps()
 	update_fov()
 	_hp_before_action = player.hp
@@ -2683,6 +2704,175 @@ func _advance_contract() -> void:
 	else:
 		log_msg("%s: the oath holds (%d/%d)." % [cd["name"], contract_progress, int(cd["floors"])], "info")
 	_thread_event("attest_contract", signed_cid)
+
+
+# ---------------------------------------------------------------- T3.2 covenants, T4.1 echoes & T4.3 desperation
+
+func _sync_player_covenants() -> void:
+	if player == null:
+		return
+	var act: Array = covenants_state.get("active", [])
+	if act.is_empty():
+		player.flags.erase("covenants")
+	else:
+		player.flags["covenants"] = act.duplicate()
+
+
+## T3.2 Swear a conduct-driven patron covenant (one active copy per id).
+func player_take_covenant(cid: String) -> bool:
+	if state != State.PLAYING or not Covenants.has_def(cid) or cid == "oath_lock":
+		return false
+	var act: Array = covenants_state["active"]
+	var brk: Array = covenants_state["broken"]
+	if act.has(cid) or brk.has(cid):
+		return false
+	act.append(cid)
+	_sync_player_covenants()
+	log_msg("You swear the %s." % Covenants.label(cid), "lore")
+	return true
+
+
+## T3.2 Opt-in curse-lock bargain: locks an equipped item as cursed in exchange
+## for the oath_lock covenant's combat/will bonus.
+func player_take_curse_bargain(slot: String) -> bool:
+	if state != State.PLAYING or not (slot in Actor.SLOTS):
+		return false
+	var eq := player.equipped(slot)
+	if eq == null:
+		return false
+	var act: Array = covenants_state["active"]
+	if act.has("oath_lock"):
+		return false
+	eq.buc = "cursed"
+	eq.identified = true
+	act.append("oath_lock")
+	_sync_player_covenants()
+	log_msg("You seal a Curse-Lock Bargain onto your %s." % item_name(eq), "lore")
+	return true
+
+
+func _check_covenant_taboos(event: String) -> void:
+	var act: Array = covenants_state.get("active", [])
+	if act.is_empty():
+		return
+	var brk: Array = covenants_state["broken"]
+	var broken_now: Array[String] = []
+	for cid in act:
+		if Covenants.taboo_of(String(cid)) == event:
+			broken_now.append(String(cid))
+	if broken_now.is_empty():
+		return
+	for cid in broken_now:
+		act.erase(cid)
+		if not brk.has(cid):
+			brk.append(cid)
+		subjugation = mini(chain_limit(), subjugation + 1)
+		log_msg("Taboo broken: %s collapses (+1 Subjugation)." % Covenants.label(cid), "danger")
+	_sync_player_covenants()
+
+
+## T4.1 Opt-in: spawns a depth-capped echo from a local Morgue string if it
+## matches `depth`. Graceful no-op on blank/invalid Morgue text.
+func spawn_echo_from_morgue(morgue_text: String) -> Actor:
+	var info := Echoes.parse_morgue_text(morgue_text)
+	if info.is_empty() or int(info.get("depth", 1)) != depth:
+		return null
+	var m := current_floor()
+	if m == null:
+		return null
+	var spot := _farthest_safe_spot(m)
+	if spot.x < 0:
+		return null
+	var echo := Echoes.build_echo_actor(db, info, depth, next_entity_id, spot)
+	if echo == null:
+		return null
+	next_entity_id += 1
+	m.actors.append(echo)
+	return echo
+
+
+## T4.3 Once-per-run oath-burning desperation escape at low HP (<= 35%).
+## Breaks active contract (or inflicts a -2 max-HP scar), blinks to the farthest
+## safe tile, grants 3 turns of Veiled, and summons the Auditor-Hunter.
+func player_burn_oath() -> bool:
+	if state != State.PLAYING or oath_burn_used:
+		return false
+	if player.hp * 100 > player.stat("max_hp") * 35:
+		return false
+	var m := current_floor()
+	var dest := _farthest_safe_spot(m)
+	if dest.x < 0:
+		return false
+	oath_burn_used = true
+	if contract != "":
+		_breach_contract("You burn your vow to escape!")
+	else:
+		player.base["max_hp"] = maxi(4, int(player.base["max_hp"]) - 2)
+		player.hp = mini(player.hp, player.stat("max_hp"))
+		log_msg("You sear your own name from the ledger (-2 Max HP scar)!", "danger")
+	player.pos = dest
+	apply_status(player, "veiled")
+	auditor_active = true
+	auditor_slain = false
+	_ensure_auditor_on_floor(m)
+	update_fov()
+	return _finish_player_action(COST_MOVE)
+
+
+func _farthest_safe_spot(m: FloorMap) -> Vector2i:
+	var best := Vector2i(-1, -1)
+	var best_d := -1
+	for y in m.height:
+		for x in m.width:
+			var p := Vector2i(x, y)
+			if not m.in_bounds(p) or m.get_tile(p) != Tiles.FLOOR or Tiles.is_hazard(m.get_tile(p)):
+				continue
+			if p == player.pos or m.actor_at(p) != null or not m.feature_at(p).is_empty():
+				continue
+			var d := Grid.chebyshev(player.pos, p)
+			if d > best_d:
+				best_d = d
+				best = p
+	return best
+
+
+func _ensure_auditor_on_floor(m: FloorMap) -> Actor:
+	if m == null:
+		return null
+	for a in m.actors:
+		if a != null and a.is_alive() and a.tags.has("auditor_hunter"):
+			return a
+	var spot := _farthest_safe_spot(m)
+	if spot.x < 0:
+		return null
+	var base_mon := "iron_auditor" if db.has("monsters", "iron_auditor") else db.ids("monsters")[0]
+	var hunter := Actor.new()
+	hunter.id = next_entity_id
+	next_entity_id += 1
+	hunter.template_id = base_mon
+	hunter.is_player = false
+	hunter.name = "Auditor-Hunter"
+	hunter.glyph = "A"
+	hunter.color = "#ff4d6d"
+	hunter.pos = spot
+	hunter.db = db
+	hunter.tags = ["auditor_hunter", "dominion"]
+	var hp := 14 + depth * 6
+	hunter.base = {
+		"max_hp": hp,
+		"damage": "1d%d+%d" % [4 + depth / 2, maxi(0, depth / 2)],
+		"accuracy": depth + 1,
+		"evasion": depth,
+		"defense": 1 + depth / 2,
+		"speed": 105,
+		"perception": 12,
+	}
+	hunter.hp = hp
+	hunter.xp_value = 30 + depth * 12
+	hunter.awake = true
+	m.actors.append(hunter)
+	log_msg("Somewhere on this floor, an Auditor-Hunter takes up your scent.", "danger")
+	return hunter
 
 
 func _breach_contract(reason: String) -> void:
@@ -4583,6 +4773,10 @@ func _kill_monster(mon: Actor) -> void:
 	log_msg("The %s is destroyed." % mon.name, "good")
 	if mon.tags.has("boss") or mon.tags.has("guardian"):
 		_record_equipped_bio("Slew %s in Sphere %d" % [mon.name, depth])
+	if mon.tags.has("auditor_hunter"):
+		auditor_slain = true
+		auditor_active = false
+		log_msg("The Auditor-Hunter dissolves; your burned oath will trouble you no more.", "lore")
 	_tel("boss_kill" if mon.tags.has("boss") else ("elite_kill" if mon.is_elite else "kill"), mon.template_id)
 	var sp := db.get_def("species", player.species_id)
 	gain_xp(int(roundf(mon.xp_value * float(sp.get("xp_mult", 1.0)))))
@@ -4697,10 +4891,13 @@ func _consume(a: Actor, it: Item, index: int) -> void:
 			log_msg("You use the %s and recover %d health." % [d["name"], a.hp - before], "good")
 			if a.is_player:
 				_contract_event("heal_item")
+				_check_covenant_taboos("heal_item")
 		"status":
 			log_msg("You drink the %s." % d["name"], "info")
 			if String(d["status"]) == "false_light":
 				apotheosis += 2
+				if a.is_player:
+					_check_covenant_taboos("false_light")
 			apply_status(a, String(d["status"]))
 			if a.is_player and it.template_id == "almoners_ration":
 				_contract_event("heal_item")
@@ -4867,6 +5064,13 @@ func to_dict() -> Dictionary:
 		"npcs_met": npcs_met.duplicate(),
 		"threads_state": threads_state.duplicate(true),
 		"cosmology_state": cosmology_state.duplicate(true) if not cosmology_state.is_empty() else Cosmology.empty_state(run_seed),
+		"covenants_state": covenants_state.duplicate(true),
+		"rivals_state": rivals_state.duplicate(true) if not rivals_state.is_empty() else Rivals.empty_state(run_seed),
+		"desperation": {
+			"burned": oath_burn_used,
+			"auditor_active": auditor_active,
+			"auditor_slain": auditor_slain,
+		},
 		"rng": rng.get_state_string(),
 		"player": player.to_dict(),
 		"conduct": {
@@ -5040,6 +5244,12 @@ static func _migrate(d: Dictionary) -> Dictionary:
 		# untracked: every flag loads false rather than claiming a conduct
 		# the player may already have broken.
 		out["conduct"] = {"no_damage": false, "no_healing": false, "melee_only": false}
+		ver = 14
+	if ver == 14:
+		out["save_version"] = 15
+		out["covenants_state"] = out.get("covenants_state", Covenants.empty_state())
+		out["rivals_state"] = out.get("rivals_state", Rivals.empty_state(String(out.get("seed", "0")).to_int()))
+		out["desperation"] = out.get("desperation", {"burned": false, "auditor_active": false, "auditor_slain": false})
 	return out
 
 
@@ -5139,9 +5349,20 @@ static func from_dict(content: ContentDB, d: Dictionary, errors: PackedStringArr
 		w.npcs_met.append(String(mid))
 	w.threads_state = Actor._ints(d.get("threads_state", {"pool": [], "active": {}, "completed": [], "refused": [], "failed": [], "pending": []}))
 	w.cosmology_state = Actor._ints(d.get("cosmology_state", Cosmology.empty_state(w.run_seed)))
+	var cov_raw: Variant = d.get("covenants_state", Covenants.empty_state())
+	w.covenants_state = cov_raw.duplicate(true) if typeof(cov_raw) == TYPE_DICTIONARY else Covenants.empty_state()
+	var riv_raw: Variant = d.get("rivals_state", Rivals.empty_state(w.run_seed))
+	w.rivals_state = Actor._ints(riv_raw) if typeof(riv_raw) == TYPE_DICTIONARY else Rivals.empty_state(w.run_seed)
+	var desp_raw: Variant = d.get("desperation", {})
+	if typeof(desp_raw) == TYPE_DICTIONARY:
+		var dd: Dictionary = desp_raw
+		w.oath_burn_used = bool(dd.get("burned", false))
+		w.auditor_active = bool(dd.get("auditor_active", false))
+		w.auditor_slain = bool(dd.get("auditor_slain", false))
 	w.rng = Rng.new(0)
 	w.rng.set_state_string(String(d["rng"]))
 	w.player = Actor.from_dict(d["player"], content)
+	w._sync_player_covenants()
 	w._hp_before_action = w.player.hp
 	w._maxhp_before_action = w.player.stat("max_hp")
 	for key in d["floors"]:

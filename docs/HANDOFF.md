@@ -2,7 +2,20 @@
 
 For the next agent: Antigravity, Gemini, Codex, Claude or any other. Read `AGENTS.md` first; its rules win over this file. Update this file at every stop.
 
-## Current state (2026-12-20, `main` after `964c3c0` + T4.4)
+## Current state (2026-12-20, `main` after `6a0f861` + T3.2/T3.3/T4.1/T4.3, `SAVE_VERSION := 15`)
+
+- **All research-driven Tiers 1–4 milestones are implemented and verified locally (`World.SAVE_VERSION := 15`, `v1 → v15` migration intact).**
+  - **T3.2:** [src/sim/covenants.gd](../src/sim/covenants.gd) (`quiet_witness`, `iron_debt`, `ash_penitent`, `oath_lock`), `World.player_take_covenant()`, `player_take_curse_bargain()`, `_check_covenant_taboos()`.
+  - **T3.3:** [src/sim/rivals.gd](../src/sim/rivals.gd) (2 autonomous rivals on dedicated RNG stream, every 25 turns, `"rival_trace"` footprints in `Ecology`).
+  - **T4.1:** [src/sim/echoes.gd](../src/sim/echoes.gd) (pure Morgue parser + floor-budget-capped echo builder, `World.spawn_echo_from_morgue()`).
+  - **T4.3:** `World.player_burn_oath()` (once-per-run `<= 35%` HP escape breaking active contract or `-2` max-HP scar + persistent patrolling `auditor_hunter`).
+  - **Tests:** [tests/test_tier3_4_systems.gd](../tests/test_tier3_4_systems.gd) (`4/4`, `39` checks) + `test_save::test_v14_save_migrates_to_v15` (`19/19`, `127` checks).
+- **Last verified (local, Linux, 2026-12-20):**
+  - `./tools/verify.sh` (with `user://` backup & automatic restore): **`292 tests, 292 passed, 0 failed, 6,850 checks, 287.0s`**, 0 engine errors (`test_soak` `119.0s` vs `167.6s` pre-Dijkstra optimization = **`−29.0%`**); `ui_smoke.gd` `39/39` × 3 viewports (`1280x720`, `2340x1080`, `720x1280`); `ui_rc2_adversarial.gd` `40/40` × 2 viewports (`1280x720`, `720x1280`).
+- **Next:** Push local commits (`837c9ab`..`HEAD`) to `origin/main` when authorized by owner (replaces non-compiling `8542215`). Optional UI polish: replay viewer overlay, covenant/curse-bargain shrine menu, mod toggle UI, opt-in echo toggle, and oath-burn button/confirm modal.
+- **Still `NOT_RUN`:** Windows runtime, Web IndexedDB persistence & real-browser audio retest, physical Android re-test, Android release signing, and structured human playtesting (`docs/PLAYTEST.md`).
+
+## Historical state (2026-12-20, `main` after `964c3c0` + T4.4 — committed as `6a0f861`)
 
 - **Latest committed base:** `964c3c0` (**T4.2** bounded causal artifact biography, optional `"bio"` save key). Prior local commits: `039f30a` (**T3.4** safe `user://mods/` pack loader + `tools/validate_mod.gd`), `2827bbf` (**T3.1** `Replay` + CLI verifier + **T2.1** Dijkstra AI `-20.5%` wall-clock), `837c9ab` (repaired **T2.2–T2.4** + **T2.5** conduct seals; `280/280` tests, `6,738` checks, `ui_smoke` `39/39` × 3, `ui_rc2_adversarial` `40/40` × 2).
 - **T4.4 — "Witness the Labyrinth" post-death epilogue (`SAVE_VERSION := 14` unchanged):**

@@ -115,6 +115,8 @@ static func glyph(feat: Dictionary) -> String:
 			return "&"
 		"super_mob_trace":
 			return "~"
+		"rival_trace":
+			return ","
 	return "?"
 
 
@@ -156,6 +158,8 @@ static func color(feat: Dictionary) -> String:
 			return "#f2c35c"
 		"super_mob_trace":
 			return "#c77dff"
+		"rival_trace":
+			return "#d3bea0"
 	return "#eee5d3"
 
 
@@ -199,6 +203,8 @@ static func label(feat: Dictionary) -> String:
 			return String(feat.get("cosmo_label", "Ancient Way-Shrine")) + (" (silent)" if bool(feat.get("used", false)) else "")
 		"super_mob_trace":
 			return String(feat.get("cosmo_label", "Colossal Trace")) + (" (investigated)" if bool(feat.get("used", false)) else "")
+		"rival_trace":
+			return "footprints of %s" % String(feat.get("sub", "a rival exile"))
 	return "feature"
 
 
@@ -240,6 +246,8 @@ static func description(feat: Dictionary) -> String:
 			return "An ancient devotional stone older than the Inquisition's ledger. Offer devotion, blood, or knowledge—or invoke a miracle at high favor."
 		"super_mob_trace":
 			return "Unmistakable evidence left by an extraordinary world entity roaming this Sphere."
+		"rival_trace":
+			return "Cold tallow wax and boot-marks left by another exile descending through the labyrinth."
 	return ""
 
 

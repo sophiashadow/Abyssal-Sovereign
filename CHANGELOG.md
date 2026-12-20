@@ -2,9 +2,17 @@
 
 All notable changes to **Abyssal Sovereign** are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
-Current save schema: `World.SAVE_VERSION := 14` (automatic migration `v1 → v14`).
+Current save schema: `World.SAVE_VERSION := 15` (automatic migration `v1 → v15`).
 
 ## [Unreleased]
+
+### Tier 3 & Tier 4 Close-Out — T3.2, T3.3, T4.1, T4.3 (`SAVE_VERSION := 15`, 2026-12-20)
+- **T3.2 — Conduct-driven patron covenants & curse-lock bargains (`src/sim/covenants.gd`, `src/sim/actor.gd`, `src/sim/world.gd`, `src/persistence/save_check.gd`):** Added `Covenants` (`quiet_witness`, `iron_debt`, `ash_penitent`, `oath_lock`), `World.player_take_covenant()`, `World.player_take_curse_bargain(slot)`, and `_check_covenant_taboos()` (removes broken covenant, adds `+1` Subjugation, never instakills). Wired boons cleanly through `Actor._mod_sum()` / `Actor.resist()` (`flags["covenants"]`).
+- **T3.3 — Coarse-tick autonomous rival delvers (`src/sim/rivals.gd`, `src/sim/ecology.gd`, `src/sim/world.gd`):** Added `Rivals` simulating two offscreen exiles (*Brother Malen*, *Vespera of the Salt*) every `25` turns using a dedicated saved RNG stream (`Rng.derive(run_seed, "rivals")`), never entering `sealed_stair` or stealing quest items, and leaving inspectable `"rival_trace"` footprints on floors.
+- **T4.1 — Depth-capped Fallen Exile echoes (`src/sim/echoes.gd`, `src/sim/world.gd`):** Added pure Morgue parser `Echoes.parse_morgue_text()`, floor-budget-capped `Echoes.build_echo_actor()`, and opt-in `World.spawn_echo_from_morgue(text)` (matching Sphere only; graceful no-op when empty).
+- **T4.3 — Oath-burning desperation escape & Auditor-Hunter (`src/sim/world.gd`):** Added once-per-run `World.player_burn_oath()` at `<= 35%` HP: breaks active Contract (or applies `-2` max-HP scar), blinks to farthest safe tile, grants `veiled`, and summons a persistent patrolling `auditor_hunter` across floors until defeated.
+- **Save schema (`World.SAVE_VERSION := 15`):** Added `v14 → v15` migration backfilling `covenants_state`, `rivals_state`, and `desperation`, plus `SaveCheck` validation and `tests/test_save.gd::test_v14_save_migrates_to_v15`.
+- **Verification:** Added `tests/test_tier3_4_systems.gd` (`4/4`, `39` checks). Full `./tools/verify.sh` passed: **`292/292` headless tests (`6,850` checks, `287.0s`, 0 engine errors; `test_soak` `119.0s` vs `167.6s` pre-optimization = `-29.0%`)**; `ui_smoke.gd` `39/39` × 3 viewports; `ui_rc2_adversarial.gd` `40/40` × 2 viewports.
 
 ### Tier 4 — T4.4 "Witness the Labyrinth" Post-Death Epilogue (2026-12-20)
 - **T4.4 (`src/sim/world.gd`, `src/ui/main.gd`, `tests/test_epilogue.gd`):** Added `World.witness_epilogue(max_turns := 15)` which clones the dead `World` via `World.from_dict(db, to_dict(), errs)`, marks full visibility (`m.visible.fill(1)`), and silently resolves ticking traps/emitters, monster statuses, and settling patrol steps for up to 15 turns without ever mutating the original dead `World`, its `Rng`, `Morgue`, or `Codex`. Surfaced as an `"Aftermath (15 turns later)"` panel in `Main._show_end()` on death (`World.SAVE_VERSION := 14` unchanged).

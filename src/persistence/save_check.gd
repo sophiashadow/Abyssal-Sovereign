@@ -70,6 +70,15 @@ static func problems(d: Dictionary, db: ContentDB) -> PackedStringArray:
 		out.append("threads_state has invalid field types")
 	if not Cosmology.is_valid_state(d.get("cosmology_state")):
 		out.append("cosmology_state is malformed")
+	var cov: Variant = d.get("covenants_state", null)
+	if cov != null and not Covenants.is_valid_state(cov):
+		out.append("covenants_state is malformed")
+	var riv: Variant = d.get("rivals_state", null)
+	if riv != null and not Rivals.is_valid_state(riv):
+		out.append("rivals_state is malformed")
+	var desp: Variant = d.get("desperation", null)
+	if desp != null and typeof(desp) != TYPE_DICTIONARY:
+		out.append("desperation state is malformed")
 	return out
 
 

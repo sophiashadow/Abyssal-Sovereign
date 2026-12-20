@@ -154,7 +154,7 @@ func set_mask_seized_turns(n: int) -> void:
 
 
 func _mod_sum(stat_name: String, excluded_slots: Array = []) -> int:
-	if equipment.is_empty() and statuses.is_empty() and talents.is_empty() and not has_trait("mask_stances"):
+	if equipment.is_empty() and statuses.is_empty() and talents.is_empty() and not has_trait("mask_stances") and not flags.has("covenants"):
 		return 0
 	var total := 0
 	for slot in SLOTS:
@@ -180,6 +180,8 @@ func _mod_sum(stat_name: String, excluded_slots: Array = []) -> int:
 		var rank := int(talents[tid])
 		if rank > 0 and db.has("talents", String(tid)):
 			total += int(db.get_def("talents", String(tid)).get("mods", {}).get(stat_name, 0)) * rank
+	if flags.has("covenants"):
+		total += Covenants.mod_sum(flags["covenants"], stat_name)
 	return total
 
 
@@ -246,7 +248,7 @@ func melee_damage_type() -> String:
 
 
 func resist(dmg_type: String) -> int:
-	if resists.is_empty() and equipment.is_empty() and statuses.is_empty() and not has_trait("mask_stances"):
+	if resists.is_empty() and equipment.is_empty() and statuses.is_empty() and not has_trait("mask_stances") and not flags.has("covenants"):
 		return 0
 	var total := int(resists.get(dmg_type, 0))
 	for slot in SLOTS:
@@ -258,6 +260,8 @@ func resist(dmg_type: String) -> int:
 		total += int(db.get_def("statuses", s["id"]).get("resists", {}).get(dmg_type, 0))
 	if has_trait("mask_stances"):
 		total += int(Masks.resists(mask).get(dmg_type, 0))
+	if flags.has("covenants"):
+		total += Covenants.resist_sum(flags["covenants"], dmg_type)
 	return clampi(total, -100, 100)
 
 

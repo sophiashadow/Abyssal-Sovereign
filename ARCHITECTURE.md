@@ -31,7 +31,7 @@ JSON packs are validated against `ContentSchema` at load. The validator reports 
 
 ## Saves
 
-- **Format.** `user://run.save.json`, holding a `save_version` (currently 13; v1–v13 saves migrate automatically), run state, all visited floors, and the log. Terrain and exploration are base64 byte arrays.
+- **Format.** `user://run.save.json`, holding a `save_version` (currently 15; v1–v15 saves migrate automatically), run state, all visited floors, and the log. Terrain and exploration are base64 byte arrays.
 - **Writes are atomic:** the save goes to `.tmp`, then is renamed.
 - **Loading.**
   1. Parse the JSON.
@@ -210,3 +210,11 @@ JSON packs are validated against `ContentSchema` at load. The validator reports 
   - `src/ui/explain.gd` & `src/ui/main.gd`: displays provenance only when identified.
 - **T4.4 post-death epilogue (`SAVE_VERSION := 14` unchanged):**
   - `src/sim/world.gd` & `src/ui/main.gd`: `World.witness_epilogue(max_turns := 15)` clones the dead `World`, reveals the floor, and advances ticking traps/emitters, monster statuses, and patrol steps silently without mutating the original `World`, `Rng`, `Morgue`, or `Codex`.
+
+## Save v15 — Covenants, Rivals, Echoes & Desperation (`main`, 2026-12-20)
+
+- **Save schema (`World.SAVE_VERSION := 15`, `v14 -> v15` migration):** Added root keys `covenants_state`, `rivals_state`, and `desperation` (`burned`, `auditor_active`, `auditor_slain`); validated in `SaveCheck.problems()`.
+- **T3.2 (`src/sim/covenants.gd`, `src/sim/actor.gd`, `src/sim/world.gd`):** Pure `Covenants` definitions (`quiet_witness`, `iron_debt`, `ash_penitent`, `oath_lock`), synced into `player.flags["covenants"]` for `Actor._mod_sum()` and `Actor.resist()`. Taboo breaks remove the covenant and add `+1` Subjugation.
+- **T3.3 (`src/sim/rivals.gd`, `src/sim/ecology.gd`, `src/sim/world.gd`):** Dedicated saved RNG stream (`Rng.derive(run_seed, "rivals")`) advances 2 autonomous exiles every `25` turns across non-`sealed_stair` Atlas floors, leaving inspectable `"rival_trace"` markers.
+- **T4.1 (`src/sim/echoes.gd`, `src/sim/world.gd`):** Pure Morgue parser + floor-budget-capped echo actor builder (`World.spawn_echo_from_morgue()`), opt-in and matching Sphere depth only.
+- **T4.3 (`src/sim/world.gd`):** Once-per-run `World.player_burn_oath()` at `<= 35%` HP breaks active Contract (or applies `-2` max-HP scar), blinks to farthest safe tile with `veiled`, and spawns a persistent patrolling `auditor_hunter` across floors until defeated.

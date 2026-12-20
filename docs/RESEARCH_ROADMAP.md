@@ -222,14 +222,14 @@ Scale: **L** = Low, **M** = Medium, **H** = High. Priority favors high player va
 - **Test requirements:** Full-run record→replay hash identity test across 5 seeds.
 - **Expected player-facing result:** Shareable post-mortem replays and exact bug-reproduction transcripts.
 
-#### T3.2 — Conduct-Driven Patron Covenants & Opt-In Curse-Lock Bargains
+#### T3.2 — Conduct-Driven Patron Covenants & Opt-In Curse-Lock Bargains *(IMPLEMENTED 2026-12-20, `SAVE_VERSION := 15`; optional shrine/menu UI surface pending)*
 - **Design spec:** Connect `Cosmology` entities to active covenants granting distinct passive boons and ongoing conduct taboos, plus opt-in curse-lock bargains (power in exchange for locking an equipment slot or advancing Subjugation). Requires `SAVE_VERSION := 15` with migration defaulting covenants to empty.
 - **Acceptance criteria:** Complete `v13 -> v14` migration + `SaveCheck` rules; breaking a taboo triggers readable warning & fair penalty (never unannounced instakill).
 - **Dependencies:** `Cosmology`, `SAVE_VERSION := 15`.
 - **Test requirements:** Migration test, covenant grant/violation tests, balance soak on dedicated dev salt.
 - **Expected player-facing result:** Dramatic build-defining bargains that intertwine cosmology and tactics.
 
-#### T3.3 — Coarse-Tick Autonomous Rival Delvers Leaving Footprints
+#### T3.3 — Coarse-Tick Autonomous Rival Delvers Leaving Footprints *(IMPLEMENTED 2026-12-20, `SAVE_VERSION := 15`)*
 - **Design spec:** Simulate 1–2 offscreen rival exiles moving between Atlas floors on coarse turn intervals (e.g., every 25 turns), leaving readable traces (looted shrines, slain marks, dropped notes) and occasional encounters.
 - **Acceptance criteria:** Bounded CPU cost; deterministic from `Rng.derive(run_seed, "rivals")`; never steals mandatory quest/key items or softlocks the Unwritten Door.
 - **Dependencies:** T2.1, Atlas graph.
@@ -245,7 +245,7 @@ Scale: **L** = Low, **M** = Medium, **H** = High. Priority favors high player va
 
 ### Tier 4 — Experimental Features (Prototype Separately)
 
-#### T4.1 — Depth-Capped Fallen Exile Echo Encounters
+#### T4.1 — Depth-Capped Fallen Exile Echo Encounters *(IMPLEMENTED 2026-12-20; opt-in menu toggle pending)*
 - **Design spec:** Prototype spawning a depth-capped echo (ghost/memory) of a previous dead run from local `user://morgues/` (strictly cosmetic/optional, opt-in toggle, stat-capped to floor budget).
 - **Acceptance criteria:** Never unbalances early floors; toggleable off; graceful when no Morgue exists.
 - **Dependencies:** `Morgue`, `Codex`.
@@ -259,7 +259,7 @@ Scale: **L** = Low, **M** = Medium, **H** = High. Priority favors high player va
 - **Test requirements:** Event recording, cap trimming, save round-trip.
 - **Expected player-facing result:** Every relic carries a unique, earned story from the run.
 
-#### T4.3 — Diegetic Oath-Burning Desperation Escape & Auditor-Hunter
+#### T4.3 — Diegetic Oath-Burning Desperation Escape & Auditor-Hunter *(IMPLEMENTED 2026-12-20, `SAVE_VERSION := 15`; optional HUD confirm modal pending)*
 - **Design spec:** Prototype a once-per-run desperation action when pinned at low HP: burn an active Oath/Contract or max-HP scar to phase safely away, summoning a persistent patrolling Auditor-Hunter across subsequent floors.
 - **Acceptance criteria:** Explicit confirmation modal; fair hunter telegraphs and escape routes; never trivializes regular combat.
 - **Dependencies:** T2.1, `Cosmology`.

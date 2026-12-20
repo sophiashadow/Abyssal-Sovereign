@@ -252,6 +252,23 @@ func test_v13_save_migrates_to_v14() -> void:
 		ok(w3.conduct_no_damage, "conduct survives save/load round trip")
 
 
+func test_v14_save_migrates_to_v15() -> void:
+	var w := World.new_run(db(), 4242, "human", "fallen_knight", "Mig14")
+	var d := _through_json(w)
+	d["save_version"] = 14
+	d.erase("covenants_state")
+	d.erase("rivals_state")
+	d.erase("desperation")
+	var errors: PackedStringArray = []
+	var w2 := World.from_dict(db(), d, errors)
+	eq(errors.size(), 0, "v14 save migrates cleanly: %s" % ", ".join(errors))
+	ok(w2 != null, "migrated v14 world loaded")
+	if w2 != null:
+		ok(Covenants.is_valid_state(w2.covenants_state), "covenants_state backfilled validly")
+		ok(Rivals.is_valid_state(w2.rivals_state), "rivals_state backfilled validly")
+		ok(not w2.oath_burn_used and not w2.auditor_active and not w2.auditor_slain, "desperation defaults false")
+
+
 func test_round_trip_is_exact() -> void:
 	var w := World.new_run(db(), 4242, "cambion", "occultist", "Rt")
 	w.player_spend_stat("will")
