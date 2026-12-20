@@ -185,28 +185,28 @@ Scale: **L** = Low, **M** = Medium, **H** = High. Priority favors high player va
 - **Test requirements:** Pathing unit tests (hazard avoidance, immunity bypass, multi-goal, flee cornering) + perf benchmark.
 - **Expected player-facing result:** Smarter, more believable squad behavior that rewards flanking, trap placement, and terrain control.
 
-#### T2.2 — Run-Level Affix ("Rune") Property Memory & Inferior-Dupe Tagging
+#### T2.2 — Run-Level Affix ("Rune") Property Memory & Inferior-Dupe Tagging *(IMPLEMENTED 2026-12-20, `SAVE_VERSION := 14`)*
 - **Design spec:** Track identified affix ids seen this run in `World` (derived or optional field in save with default `[]`). Surface subtle `[dup]`/`[low]` cues in Pack view when carrying a strictly worse identified duplicate of an equipped slot item (same slot, no unique qualitative advantage).
 - **Acceptance criteria:** Zero leaks for unidentified items; preserves qualitative upgrades (e.g., elemental weapons or on-hit statuses are never tagged strictly worse); backwards-compatible save migration if persisted.
 - **Dependencies:** T1.1.
 - **Test requirements:** Unit tests for strict dominance checks, qualitative exemptions, and save compatibility.
 - **Expected player-facing result:** Less inventory clutter and faster gearing decisions mid-run.
 
-#### T2.3 — Separated Pressure-Plate Triggers & Delayed Emitters
+#### T2.3 — Separated Pressure-Plate Triggers & Delayed Emitters *(IMPLEMENTED 2026-12-20)*
 - **Design spec:** Extend `Ecology` features with `"plate"` (trigger linked by `link_id` to a nearby emitter/gate) and `"emitter"` (fires telegraph turn `t`, erupts `t+1` with fire/cold/void/radiant pulse affecting both actors and hazards).
 - **Acceptance criteria:** Always telegraphed ≥1 turn before firing; players can lure monsters onto plates or trigger combos safely; `Assist` auto-explore treats armed emitters as hazards.
 - **Dependencies:** `Ecology`, `DungeonGen`.
 - **Test requirements:** Deterministic trigger→telegraph→erupt tests, monster-on-plate interaction, auto-explore stop check.
 - **Expected player-facing result:** Memorable systemic room puzzles and emergent environmental kills.
 
-#### T2.4 — Terrain-Adaptive Chokepoint Room Machines with Anti-Cheese Internal Levers
+#### T2.4 — Terrain-Adaptive Chokepoint Room Machines with Anti-Cheese Internal Levers *(terrain-adaptive `ambush_choke` IMPLEMENTED 2026-12-20; portcullis/lever archetype optional follow-up)*
 - **Design spec:** Add room archetypes using terrain-adaptive portcullis/grate doors and internal reset/override levers so players cannot trivially kite infinitely across thresholds without committing or solving the room.
 - **Acceptance criteria:** Guaranteed solvable & reachable (no softlocks; flood-fill passes); internal lever always accessible from inside the sealed pocket; compatible with `RoomArchetypes` and `test_reachability.gd`.
 - **Dependencies:** T2.3, `RoomArchetypes`.
 - **Test requirements:** 100+ seed reachability & anti-softlock suite.
 - **Expected player-facing result:** Higher tactical variety across Spheres with distinct set-piece chambers.
 
-#### T2.5 — Voluntary Conduct Tracking & Deep-Sphere Mastery Seals *(conduct ledger shipped as T1.5 in SAVE_VERSION 14; mastery seals pending)*
+#### T2.5 — Voluntary Conduct Tracking & Deep-Sphere Mastery Seals *(IMPLEMENTED 2026-12-20: T1.5 ledger in `SAVE_VERSION := 14` + `Morgue.conduct_seals()` in Morgue & end screen; Codex seal tab optional follow-up)*
 - **Design spec:** Pure observer tracking run conducts (e.g., *Unlit* — no False Light, *Bare Face* — no active Mask, *Unbroken* — no Transmutation, *Silent Step* — zero alarms/traps sprung). Record earned mastery seals in `Morgue` and `Codex` (zero gameplay power).
 - **Acceptance criteria:** Preserves RNG; zero power grants; survives save/load; displayed cleanly on victory Morgue and Codex.
 - **Dependencies:** `Morgue`, `Codex` (optional `SAVE_VERSION` bump if persisted cleanly with defaults).

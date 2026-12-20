@@ -57,8 +57,12 @@ static func avoid_set(m: FloorMap) -> Dictionary:
 			if m.is_explored(p) and Tiles.is_hazard(m.get_tile(p)):
 				out[p] = true
 	for f in m.features:
-		if String(f.get("kind", "")) == "trap" and bool(f.get("revealed", false)) and not bool(f.get("used", false)):
-			out[Vector2i(int(f["x"]), int(f["y"]))] = true
+		var fk := String(f.get("kind", ""))
+		var fx := Vector2i(int(f["x"]), int(f["y"]))
+		if fk == "trap" and bool(f.get("revealed", false)) and (not bool(f.get("used", false)) or bool(f.get("is_ticking", false))):
+			out[fx] = true
+		elif fk == "emitter" and bool(f.get("is_ticking", false)):
+			out[fx] = true
 	return out
 
 
@@ -510,6 +514,46 @@ static func _diff_snapshots(before: Dictionary, after: Dictionary) -> PackedStri
 		else:
 			lines.append("%s %+d" % [label, delta])
 	return lines
+
+
+## T2.2 Pure observer: true only when an identified equippable item is strictly
+## worse numerically than the identified item currently worn in its slot, with
+## no unique qualitative advantage (damage type, on-hit status, set, artifact, or blessed).
+static func is_inferior_duplicate(w: World, it: Item) -> bool:
+	if w == null or it == null or not w.is_item_identified(it):
+		return false
+	var slot := slot_of(w, it)
+	if slot == "":
+		return false
+	var cur := w.player.equipped(slot)
+	if cur == null or cur == it or not w.is_item_identified(cur):
+		return false
+	if it.rarity == "artifact" and cur.rarity != "artifact":
+		return false
+	if it.buc == "blessed" and cur.buc != "blessed":
+		return false
+	var it_set := String(it.def(w.db).get("set_id", ""))
+	var cur_set := String(cur.def(w.db).get("set_id", ""))
+	if it_set != "" and it_set != cur_set:
+		return false
+	if slot in ["weapon", "ranged"]:
+		if it.effective_damage_type(w.db) != cur.effective_damage_type(w.db):
+			return false
+		var it_st := it.effective_status(w.db)
+		if it_st != "" and it_st != cur.effective_status(w.db):
+			return false
+	var cmp := compare_item(w, it)
+	var has_up := false
+	var has_dn := false
+	for ln in cmp["lines"]:
+		var s := String(ln)
+		if s.begins_with("damage type:") or s.begins_with("on hit:"):
+			continue
+		if s.find("+") >= 0:
+			has_up = true
+		if s.find("-") >= 0:
+			has_dn = true
+	return has_dn and not has_up
 
 
 ## Integers only; averages are in tenths so the comparison stays exact.

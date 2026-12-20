@@ -4339,6 +4339,8 @@ func _fill_carried(box: VBoxContainer) -> Button:
 					tags += " [▲]"
 				elif has_dn and not has_up:
 					tags += " [▼]"
+				if Assist.is_inferior_duplicate(world, it):
+					tags += " [low]"
 		var b := _btn(world.item_name(it) + tags, func() -> void:
 			if drop_mode:
 				var d := it.def(db)
@@ -4430,8 +4432,8 @@ func _show_item(it: Item, index: int, slot: String) -> void:
 		return
 	var d := it.def(db)
 	var shown := world.item_name(it).capitalize()
-    if it.id in world.inferior_item_ids:
-        shown = "Inferior " + shown
+	if Assist.is_inferior_duplicate(world, it):
+		shown = "Inferior " + shown
 	var col := _open_overlay(shown, Color(it.effective_color(db)).lerp(Palette.TEXT, 0.3))
 	var sp := _sprite_rect(registry.item_region(it, db), 44.0 * settings.text_scale()) if registry != null else null
 	if sp != null:
@@ -4609,19 +4611,13 @@ func _show_end() -> void:
 		UiTheme.style_mono_label(ml)
 		mf.add_child(ml)
 		col.add_child(mf)
-	# Conduct summary display
-	if world.conduct_no_damage or world.conduct_no_healing or world.conduct_melee_only:
-		var conduct_col := UiTheme.make_section_header("Conduct", Palette.FALSE_SUN, _fs(0.95))
+	var seals := Morgue.conduct_seals(world)
+	if not seals.is_empty():
+		var conduct_col := UiTheme.make_section_header("Conduct Seals" if won else "Conducts Held", Palette.FALSE_SUN, _fs(0.95))
 		var cc := PanelContainer.new()
 		cc.add_theme_stylebox_override("panel", UiTheme.box(Color(Palette.VOID, 0.85), Palette.PANEL_EDGE, 4, 8, 1))
-		var c_lines: PackedStringArray = []
-		if world.conduct_no_damage:
-			c_lines.append("No damage: survived the entire run without taking damage")
-		if world.conduct_no_healing:
-			c_lines.append("No healing: completed the run without using any healing items or talents")
-		if world.conduct_melee_only:
-			c_lines.append("Melee only: completed the run using only melee basic attacks")
-		var cl := _label(" · ".join(c_lines), Palette.TEXT_DIM, 0.82)
+		var cl := _label(" · ".join(seals), Palette.TEXT_DIM, 0.82)
+		cl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		cc.add_child(cl)
 		col.add_child(conduct_col)
 		col.add_child(cc)

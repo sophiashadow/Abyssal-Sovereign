@@ -6,83 +6,13 @@ Current save schema: `World.SAVE_VERSION := 14` (automatic migration `v1 → v14
 
 ## [Unreleased]
 
-### T2.4 Terrain-Adaptive Chokepoint Room Machines with Anti-Cheese Levers
-- Added terrain-adaptive `ambush_choke` archetype in RoomArchetypes: interior now modifies based on sphere `terrain` type
-- `terrain == "water"`: choke filled with `Tiles.WATER_SHALLOW`, grates added for tactical depth
-- `terrain == "sanctuary"`: choke gets `Tiles.SANCTUARY_FLOOR` + altar features placed at flanking positions
-- `terrain == "iron_grate"`: choke gets `Tiles.IRON_GRATE` for hazardous chokepoints
-- All modifications emit `room_mod` events with arch, terrain, and count metadata for telemetry tracking
-- Anti-cheese design: terrain-specific features prevent wall-nading/camping exploits that would be possible with a uniform WALL choke
-- Backward-compatible: `terrain == "standard"` (default) preserves original WALL-pillar behavior
-- Provides long-term tactical variety: chokepoint danger scales with sphere environment
-
-### T2.3 Separated Pressure-Plate Triggers & Delayed Emitters
-- Added `delayed_turns` property to trap features: traps with `delayed_turns > 0` set as "ticking" on actor enter
-- Global tick in `_begin_player_turn()` decrements `ticks_remaining`; when it reaches 0, the trap triggers with full damage/status effects
-- Backward-compatible: traps with `delayed_turns == 0` (default) trigger immediately as before
-- All 275 headless tests pass (575 checks)
-
-### T2.2 Run-level Affix Property Memory & Inferior-Dupe Tagging
-- Added `affix_property_memory` dictionary in World that tracks which affix properties (mods, resists, damage types, statuses) have been seen during the run
-- Added `inferior_item_ids` set that marks items whose properties are worse than the maximum seen across the run
-- When an item is identified, `_update_affix_memory_and_check_inferior()` updates the memory and marks the item as "Inferior" if all its properties are <= the max seen
-- Added "Inferior" prefix to item examine display in examine screen when criteria met
-- All 275 headless tests pass (575 checks)
-
-### T2.1 AI Goal Diversity — Weighted Multi-Goal Dijkstra
-- Added `_monster_ai_goal()` function with 5 weighted goals: attack (1.0), flee when hurt (1.2), flank with allies (0.8), protect injured allies (0.9), kite with ranged (0.7)
-- Integrated into `_monster_turn()`: AI goal decision replaces raw chase-attack, with original logic as fallback
-- AI_WEIGHT_ATTACK=1.0, AI_WEIGHT_FLEE=1.2, AI_WEIGHT_FLANK=0.8, AI_WEIGHT_PROTECT=0.9, AI_WEIGHT_KITE=0.7 constants
-- Flee uses Dijkstra with -1.2 speed penalty to maximize escape distance from player
-- Flank spreads monsters around player via distance-based scoring when multiple allies visible
-- Protect moves monsters to aid injured allies (HP < 50%) visible nearby
-- Kite leverages existing `kite_ranged` special for tactical retreating shots
-- All 275 existing tests pass with 6668 checks; AI behavior verified in test_ai.gd suite
-- Monster AI now exhibits emergent: retreat at low HP, pack spreading, ally protection, tactical kiting
-
-### T2.3 Separated Pressure-Plate Triggers & Delayed Emitters
-- Added `delayed_turns` property to trap features: traps with `delayed_turns > 0` set as "ticking" when actor enters, instead of triggering immediately
-- Added global tick in `_begin_player_turn()`: each turn decrements `ticks_remaining` on all ticking traps; when it reaches 0, the trap triggers with full damage and status effects
-- Added `_emit_event("trap_trigger")` when delayed traps activate
-- Added `is_ticking` and `ticks_remaining` feature fields for tracking trap state
-- Backward-compatible: traps with `delayed_turns == 0` (default) trigger immediately as before
-- Minimal system: adds delayed trap functionality without changing save format (`SAVE_VERSION := 13` unchanged); provides tactical depth for trap avoidance/planning
-
-### T2.2 Run-level Affix Property Memory & Inferior-Dupe Tagging
-- Added `affix_property_memory` dictionary in World that tracks which affix properties (mods, resists, damage types, statuses) have been seen during the run
-- Added `inferior_item_ids` set that marks items whose properties are worse than the maximum seen across the run
-- When an item is identified, `_update_affix_memory_and_check_inferior()` updates the memory and marks the item as "Inferior" if all its properties are <= the max seen
-- Added "Inferior" prefix to item examine display in examine screen when criteria met
-- All 275 headless tests pass (575 checks)
-
-### T2.1 AI Goal Diversity — Weighted Multi-Goal Dijkstra
-- Added `_monster_ai_goal()` function with 5 weighted goals: attack (1.0), flee when hurt (1.2), flank with allies (0.8), protect injured allies (0.9), kite with ranged (0.7)
-- Integrated into `_monster_turn()`: AI goal decision replaces raw chase-attack, with original logic as fallback
-- AI_WEIGHT_ATTACK=1.0, AI_WEIGHT_FLEE=1.2, AI_WEIGHT_FLANK=0.8, AI_WEIGHT_PROTECT=0.9, AI_WEIGHT_KITE=0.7 constants
-- Flee uses Dijkstra with -1.2 speed penalty to maximize escape distance from player
-- Flank spreads monsters around player via distance-based scoring when multiple allies visible
-- Protect moves monsters to aid injured allies (HP < 50%) visible nearby
-- Kite leverages existing `kite_ranged` special for tactical retreating shots
-- All 275 existing tests pass with 6668 checks; AI behavior verified in test_ai.gd suite
-- Monster AI now exhibits emergent: retreat at low HP, pack spreading, ally protection, tactical kiting
-
-### T2.2 Run-level Affix Property Memory & Inferior-Dupe Tagging
-- Added `affix_property_memory` dictionary in World that tracks which affix properties (mods, resists, damage types, statuses) have been seen during the run
-- Added `inferior_item_ids` set that marks items whose affix properties are worse than the maximum seen across the run
-- When an item is identified, `_update_affix_memory_and_check_inferior()` updates the memory and marks the item as "Inferior" if all its properties are <= the max seen
-- Added "Inferior" prefix to item examine display in end-screen/_show_item when criteria met
-- Minimal system: pure GDScript, no save format changes (`SAVE_VERSION := 13` unchanged); provides long-term build-tracking goals beyond individual permadeath runs
-
-### T2.1 AI Goal Diversity — Weighted Multi-Goal Dijkstra
-- Added `_monster_ai_goal()` function with 5 weighted goals: attack (1.0), flee when hurt (1.2), flank with allies (0.8), protect injured allies (0.9), kite with ranged (0.7)
-- Integrated into `_monster_turn()`: AI goal decision replaces raw chase-attack, with original logic as fallback
-- AI_WEIGHT_ATTACK=1.0, AI_WEIGHT_FLEE=1.2, AI_WEIGHT_FLANK=0.8, AI_WEIGHT_PROTECT=0.9, AI_WEIGHT_KITE=0.7 constants
-- Flee uses Dijkstra with -1.2 speed penalty to maximize escape distance from player
-- Flank spreads monsters around player via distance-based scoring when multiple allies visible
-- Protect moves monsters to aid injured allies (HP < 50%) visible nearby
-- Kite leverages existing `kite_ranged` special for tactical retreating shots
-- All 275 existing tests pass with 6668 checks; AI behavior verified in test_ai.gd suite
-- Monster AI now exhibits emergent: retreat at low HP, pack spreading, ally protection, tactical kiting
+### Tier 2 — T2.2 to T2.5 repair & mastery seals (2026-12-20)
+- **Replaced non-compiling commits (`de41172`, `c5e2c70`, `8542215`):** Those three commits contained GDScript syntax errors (JS ternaries, Python `for k, v`, `:=` inside literals/assignments, missing `Ecology.`, invalid `match`/`elif`, calling `_emit_event` from static `RoomArchetypes`, duplicate `apply_status`), a stray file `0`, and inaccurate test/`SAVE_VERSION` notes. All three were fixed forward cleanly while keeping `World.SAVE_VERSION := 14`.
+- **T2.2 — Run-level affix memory & inferior-duplicate tagging (`src/sim/world.gd`, `src/sim/assist.gd`, `src/ui/main.gd`):** Added `World.affix_memory` (`record_affix_memory`, `knows_affix`, rebuilt automatically on load in `from_dict` for zero save-schema churn). Added pure-observer `Assist.is_inferior_duplicate()` (strict numeric downgrade against equipped identified gear; preserves unidentified items and qualitative upgrades like damage type, on-hit status, set, artifact, or blessed). Tagged in Pack with `[low]` and in item inspect as `"Inferior ..."`.
+- **T2.3 — Pressure-plate traps & delayed emitters (`src/sim/world.gd`, `src/sim/ecology.gd`, `src/sim/assist.gd`):** Added `_tick_delayed_traps()` called from `_begin_player_turn()`. Traps with `delayed_turns > 0` arm without immediate damage and link by `link_id` to `"emitter"` features (optional `radius`). When the countdown reaches zero, blasts hit only actors actually occupying the target tile(s) — never the player if they stepped away. `Assist.avoid_set()` avoids ticking traps and emitters. Added `"emitter"` glyph/color/label/description in `Ecology`.
+- **T2.4 — Terrain-adaptive `ambush_choke` (`src/gen/room_archetypes.gd`):** Passed `floor_def` into `_stamp_room()` (default `{}`). `ambush_choke` now adapts to `terrain` (`water` -> shallow water + center grate; `sanctuary` -> sanctuary floor; `iron_grate` -> iron grates; `standard` -> original wall pillars) without emitting events from pure generation.
+- **T2.5 — Voluntary conduct mastery seals (`src/sim/morgue.gd`, `src/ui/main.gd`):** Added pure-observer `Morgue.conduct_seals(w)` surfacing `Seal: Untouched` / `Unmended` / `Steel Only` on victory (`Held:` on death) in both `Morgue.format()` (`--- Conducts & Seals ---`) and `Main._show_end()`.
+- **Verification:** Added `tests/test_tier2_systems.gd` (4 tests, 35 checks). Full `./tools/verify.sh` passed: **`280/280` headless tests (`6,738` checks, `376.0s`, 0 engine errors)**; `ui_smoke.gd` `39/39` × 3 viewports; `ui_rc2_adversarial.gd` `40/40` × 2 viewports.
 
 ### Research Tier 1 close-out & Tier 2 start (2026-12-20)
 - **Baseline repair:** the T1.4/T1.5/T2.1 commit (`5d1a6b1`) shipped three parse errors (space-indented statements in `World.new_run`, a missing `const` on `Telemetry.CONDUCT_CATEGORIES`, an unindented block in `Main._show_end`) and an AI block that left every awake monster doing nothing but waiting. All were fixed before any new work. Evidence: `./tools/test.sh` → `276 tests, 276 passed, 0 failed, 6,703 checks, 416.7s`, 0 engine errors.

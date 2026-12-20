@@ -28,7 +28,7 @@ static func apply_to_map(m: FloorMap, floor_def: Dictionary, occupied: Dictionar
 		if not rng.chance_pct(65):
 			continue
 		var arch := _pick_for_region(terrain, rkind, r, rng)
-		_stamp_room(m, r, arch, occupied)
+		_stamp_room(m, r, arch, occupied, floor_def)
 		chosen_list.append(arch)
 	return chosen_list
 
@@ -72,7 +72,7 @@ static func _safe_floor_tile(m: FloorMap, p: Vector2i, tile_id: int, occupied: D
 		m.set_tile(p, tile_id)
 
 
-static func _stamp_room(m: FloorMap, r: Rect2i, arch: String, occupied: Dictionary) -> void:
+static func _stamp_room(m: FloorMap, r: Rect2i, arch: String, occupied: Dictionary, floor_def: Dictionary = {}) -> void:
 	var c := Vector2i(r.position.x + r.size.x / 2, r.position.y + r.size.y / 2)
 	match arch:
 		"pillared_hall":
@@ -90,56 +90,28 @@ static func _stamp_room(m: FloorMap, r: Rect2i, arch: String, occupied: Dictiona
 		"sanctuary_alcove":
 			for d in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(-1, 0)]:
 				_safe_floor_tile(m, c + d, Tiles.SANCTUARY_FLOOR, occupied)
-	"ambush_choke":
-	var terrain := String(floor_def.get("terrain", "standard"))
-	var rkind := String(floor_def.get("region_kind", "spine"))
-
-	var p1 := Vector2i(c.x - 1, c.y)
-	var p2 := Vector2i(c.x + 1, c.y)
-	var added_pillars := 0
-
-	# Terrain-adaptive choke modification
-	match terrain:
-		"water":
-			# Water choke: add water-filled sections and grates
-			if _can_pillar(m, p1, r, occupied):
-				m.set_tile(p1, Tiles.WATER_SHALLOW)
-				added_pillars += 1
-			if _can_pillar(m, p2, r, occupied):
-				m.set_tile(p2, Tiles.WATER_SHALLOW)
-				added_pillars += 1
-			_emit_event("room_mod", {"arch": "ambush_choke", "terrain": "water", "pillars": added_pillars})
-		elif terrain == "sanctuary":
-			# Sanctuary choke: add sanctuary floor and altars
-			if _can_pillar(m, p1, r, occupied):
-				m.set_tile(p1, Tiles.SANCTUARY_FLOOR)
-				added_pillars += 1
-			if _can_pillar(m, p2, r, occupied):
-				m.set_tile(p2, Tiles.SANCTUARY_FLOOR)
-				added_pillars += 1
-			# Add altar features
-			for d in [Vector2i(-2, 0), Vector2i(2, 0)]:
-				var alt_p := Vector2i(c.x + d.x, c.y)
-				if m.in_bounds(alt_p) and m.get_tile(alt_p) == Tiles.FLOOR and not occupied.has(alt_p):
-					m.set_tile(alt_p, Tiles.SANCTUARY_FLOOR)
-				_emit_event("room_mod", {"arch": "ambush_choke", "terrain": "sanctuary", "altars": 2})
-		elif terrain == "iron_grate":
-			# Iron grate choke: add iron grates and hazards
-			if _can_pillar(m, p1, r, occupied):
-				m.set_tile(p1, Tiles.IRON_GRATE)
-				added_pillars += 1
-			if _can_pillar(m, p2, r, occupied):
-				m.set_tile(p2, Tiles.IRON_GRATE)
-				added_pillars += 1
-			_emit_event("room_mod", {"arch": "ambush_choke", "terrain": "iron_grate", "grates": added_pillars})
-	else:
-		# Standard choke: add normal pillars (original behavior)
-		if _can_pillar(m, p1, r, occupied):
-			m.set_tile(p1, Tiles.WALL)
-			added_pillars += 1
-		if _can_pillar(m, p2, r, occupied):
-			m.set_tile(p2, Tiles.WALL)
-			added_pillars += 1
+		"ambush_choke":
+			var terrain := String(floor_def.get("terrain", "standard"))
+			var p1 := Vector2i(c.x - 1, c.y)
+			var p2 := Vector2i(c.x + 1, c.y)
+			match terrain:
+				"water":
+					_safe_floor_tile(m, p1, Tiles.WATER_SHALLOW, occupied)
+					_safe_floor_tile(m, p2, Tiles.WATER_SHALLOW, occupied)
+					_safe_floor_tile(m, c, Tiles.IRON_GRATE, occupied)
+				"sanctuary":
+					_safe_floor_tile(m, p1, Tiles.SANCTUARY_FLOOR, occupied)
+					_safe_floor_tile(m, p2, Tiles.SANCTUARY_FLOOR, occupied)
+					_safe_floor_tile(m, Vector2i(c.x - 2, c.y), Tiles.SANCTUARY_FLOOR, occupied)
+					_safe_floor_tile(m, Vector2i(c.x + 2, c.y), Tiles.SANCTUARY_FLOOR, occupied)
+				"iron_grate":
+					_safe_floor_tile(m, p1, Tiles.IRON_GRATE, occupied)
+					_safe_floor_tile(m, p2, Tiles.IRON_GRATE, occupied)
+				_:
+					if _can_pillar(m, p1, r, occupied):
+						m.set_tile(p1, Tiles.WALL)
+					if _can_pillar(m, p2, r, occupied):
+						m.set_tile(p2, Tiles.WALL)
 
 		"ritual_chamber":
 			for d in [Vector2i(-1, -1), Vector2i(1, 1)]:

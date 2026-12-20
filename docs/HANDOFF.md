@@ -2,7 +2,22 @@
 
 For the next agent: Antigravity, Gemini, Codex, Claude or any other. Read `AGENTS.md` first; its rules win over this file. Update this file at every stop.
 
-## Current state (2026-12-20, `main` at `5d1a6b1` + local repairs & T1.4/T1.5/T2.1, uncommitted)
+## Current state (2026-12-20, `main` at `8542215` + local repairs for T2.2–T2.4 and T2.5, uncommitted)
+
+- **Commits `de41172` (T2.2), `c5e2c70` (T2.3), and `8542215` (T2.4) did not compile** despite claiming "All 275 headless tests pass (575 checks)". Fixed forward locally on top of `8542215` (keeping `World.SAVE_VERSION := 14`; do **not** push without owner authorization):
+  - **T2.2:** `World.affix_memory` (rebuilt in `from_dict()` from identified items), pure-observer `Assist.is_inferior_duplicate()` (strict numeric downgrade preserving unidentified gear and qualitative advantages), `[low]` Pack tag and `"Inferior ..."` inspect title.
+  - **T2.3:** `World._tick_delayed_traps()` advances armed `delayed_turns` traps and `link_id`-coupled `"emitter"` features (with optional `radius`), damaging only actual tile occupants (never the player after stepping away). `Assist.avoid_set()` treats ticking traps/emitters as hazards; `Ecology` renders `"emitter"` features.
+  - **T2.4:** `RoomArchetypes._stamp_room()` accepts optional `floor_def`; `"ambush_choke"` adapts to `water`, `sanctuary`, `iron_grate`, or `standard` wall pillars with zero event/node calls.
+  - **T2.5:** `Morgue.conduct_seals(w)` surfaces `Seal: Untouched` / `Unmended` / `Steel Only` on victory (`Held:` on death) in both `Morgue.format()` and `Main._show_end()`.
+  - **Tests:** Added [tests/test_tier2_systems.gd](../tests/test_tier2_systems.gd) (4 tests, 35 checks).
+- **Last verified (local, Linux, 2026-12-20):**
+  - `./tools/verify.sh` (with `user://` backup & automatic restore): **`280 tests, 280 passed, 0 failed, 6,738 checks, 376.0s`**, 0 engine errors; `ui_smoke.gd` `39/39` × 3 viewports (`1280x720`, `2340x1080`, `720x1280`); `ui_rc2_adversarial.gd` `40/40` × 2 viewports (`1280x720`, `720x1280`).
+  - *Perf observation:* `test_soak` runtime increased from `52.6s` (pre-T2.1) to `153.5s` (post-T2.1 weighted Dijkstra AI). Worth profiling before adding T3.3 offscreen rivals.
+- **Docs synced:** `CHANGELOG.md` (removed triple-duplicated & inaccurate entries), `ROADMAP.md` (T2.2–T2.5 done, T3.1 next), `ARCHITECTURE.md` (T2.2–T2.5 notes), `docs/RESEARCH_ROADMAP.md`, `docs/HANDOFF.md`.
+- **Next:** **T3.1** deterministic command-log recorder & omniscience replay viewer (or profile T2.1 Dijkstra AI hot path first), then **T3.2** conduct-driven patron covenants (`SAVE_VERSION := 15`).
+- **Still `NOT_RUN`:** Windows runtime, Web IndexedDB persistence & real-browser audio retest, physical Android re-test, Android release signing, and structured human playtesting (`docs/PLAYTEST.md`).
+
+## Historical state (2026-12-20, `main` at `5d1a6b1` + local repairs & T1.4/T1.5/T2.1 — committed as `3a83090`)
 
 - **`5d1a6b1` did not compile** despite claiming "All 275 tests pass". Fix-forwarded locally (do **not** push without owner authorization):
   - Parse repairs: space-indented conduct assignments in `World.new_run`, missing `const` on `Telemetry.CONDUCT_CATEGORIES`, broken/unindented conduct block in `Main._show_end`.
@@ -29,7 +44,7 @@ For the next agent: Antigravity, Gemini, Codex, Claude or any other. Read `AGENT
     - `tools/m8_perf_bench.gd`: `turn_mean_ms=2.482`, `turn_p95_ms=11.146`, `save_bytes=50979`, `save_ms=3.17`, `load_ms=5.69`, `valid_reload=true`, `peak_static_mem_mb=88.67`.
     - `tools/soak.gd -- --seeds=1 --salt=t1_dev_check --tactical`: `16/64` wins (`25%`), `2` timeouts, mean `1,118` turns (`117.6s`); see `balance/CHANGES.md` §9.
   - Conduct flags `no_damage`/`no_healing` tracked in soak (observable via telemetry counters).
-  - **Next:** **T1.5** conduct tracking & mastery seals (flags `conduct_no_damage`, `conduct_no_healing`, `conduct_melee_only` displayed in end-screen); **T2.1** weighted multi-goal Dijkstra AI (monsters flee at low HP, flank with allies, protect injured, tactical kite); **T2.2** affix property memory & inferior-dupe tagging (run-level memory, Inferior tags in item examine); **T2.3** pressure-plate triggers & delayed emitters (traps with `delayed_turns`; trigger after N turns via _begin_player_turn tick); **T2.4** terrain-adaptive chokepoint room machines with anti-cheese levers (ambush_choke adapts to sphere terrain: water/grates, sanctuary/altars, iron_grate/grates); Tier 2 **T2.5** remaining per RESEARCH_ROADMAP.md
+  - **Next:** **T1.5** conduct tracking & mastery seals; **T2.1** weighted multi-goal Dijkstra AI; Tier 2 **T2.2–T2.5** remaining per RESEARCH_ROADMAP.md
   - **Still `NOT_RUN`:** Windows runtime, Web IndexedDB persistence & real-browser audio retest, physical Android re-test, Android release signing, and structured human playtesting (`docs/PLAYTEST.md`).
 
 ## Historical state (2026-12-18, `main` at `1e8d488`, after `v1.0.0-rc.3`)

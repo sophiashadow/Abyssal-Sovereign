@@ -99,6 +99,8 @@ static func glyph(feat: Dictionary) -> String:
 			return "!"
 		"ward_sigil":
 			return "*"
+		"emitter":
+			return "!" if bool(feat.get("is_ticking", false)) else "*"
 		"npc":
 			return "N"
 		"rune_puzzle":
@@ -140,6 +142,8 @@ static func color(feat: Dictionary) -> String:
 			return "#ff7a33"
 		"ward_sigil":
 			return "#c77dff"
+		"emitter":
+			return "#ff7a33" if bool(feat.get("is_ticking", false)) else "#c6aa70"
 		"npc":
 			return "#78bea7"
 		"rune_puzzle", "abandoned_rite":
@@ -178,6 +182,9 @@ static func label(feat: Dictionary) -> String:
 			return "Trial Bell Monolith" + (" (rung)" if bool(feat.get("used", false)) else "")
 		"ward_sigil":
 			return "Ophite Ward-Sigil"
+		"emitter":
+			var rem := int(feat.get("ticks_remaining", 0))
+			return "linked emitter (armed: %d)" % rem if bool(feat.get("is_ticking", false)) else "linked emitter"
 		"npc":
 			return String(feat.get("npc_name", feat.get("sub", "Unrecorded Traveler")))
 		"rune_puzzle":
@@ -217,6 +224,8 @@ static func description(feat: Dictionary) -> String:
 			return "An iron bell inscribed 'RING TO PROVE WORTH'. Summons an ambush for elite plunder and growth."
 		"ward_sigil":
 			return "A humming geometric ward that strikes adjacent foes with Void."
+		"emitter":
+			return "A linked wall or floor mechanism that discharges shortly after its pressure plate clicks." if not bool(feat.get("used", false)) else "A spent emitter."
 		"npc":
 			return "A recurring soul navigating Terra Tenebrae's competing institutions."
 		"rune_puzzle":

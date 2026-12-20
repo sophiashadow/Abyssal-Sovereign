@@ -40,6 +40,22 @@ static func last_moments(w: World, limit: int = 6) -> PackedStringArray:
 	return out
 
 
+## T2.5 Pure observer: voluntary conduct mastery seals derived from T1.5 flags.
+## Never mutates World or consumes Rng, and grants zero gameplay power.
+static func conduct_seals(w: World) -> PackedStringArray:
+	var out: PackedStringArray = []
+	if w == null:
+		return out
+	var prefix := "Seal: " if w.state == World.State.WON else "Held: "
+	if w.conduct_no_damage:
+		out.append(prefix + "Untouched (no damage taken)")
+	if w.conduct_no_healing:
+		out.append(prefix + "Unmended (no healing used)")
+	if w.conduct_melee_only:
+		out.append(prefix + "Steel Only (melee attacks only)")
+	return out
+
+
 ## Known, unspent survival tools remaining on death. Pure observer: never
 ## mutates World or consumes Rng, and never leaks unidentified consumables.
 static func unused_lifelines(w: World, db: ContentDB) -> PackedStringArray:
@@ -171,6 +187,13 @@ static func format(w: World, db: ContentDB) -> String:
 			lines.append("--- Unused Lifelines ---")
 			for lf in lifelines:
 				lines.append("  " + lf)
+
+	var seals := conduct_seals(w)
+	if not seals.is_empty():
+		lines.append("")
+		lines.append("--- Conducts & Seals ---")
+		for sl in seals:
+			lines.append("  " + sl)
 
 	lines.append("")
 	lines.append("--- Final Moments ---")
