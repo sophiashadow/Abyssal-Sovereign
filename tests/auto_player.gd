@@ -294,6 +294,27 @@ func _nearest_visible_hostile() -> Actor:
 
 func _learn_next_talent() -> bool:
 	var p := world.player
+	if tactical:
+		# Climb one tree vertically (T1 -> T2 -> T3) so tactical soaks exercise late-game actives.
+		var focus_tree := ""
+		for owned in p.talents:
+			var otd := world.db.get_def("talents", String(owned))
+			if String(otd["class_id"]) == p.class_id:
+				focus_tree = String(otd["tree"])
+				break
+		var best_t_id := ""
+		var best_score := -1
+		for tid in world.db.ids("talents"):
+			var td := world.db.get_def("talents", tid)
+			if String(td["class_id"]) != p.class_id or world.can_learn_talent(tid) != "":
+				continue
+			var score := (1000 if (focus_tree != "" and String(td["tree"]) == focus_tree) else 0) + int(td["tier"]) * 100 + (50 if String(td["kind"]) == "active" else 0)
+			if score > best_score:
+				best_score = score
+				best_t_id = tid
+		if best_t_id != "":
+			return world.player_learn_talent(best_t_id)
+		return false
 	var best_id := ""
 	var best_tier := 99
 	for tid in world.db.ids("talents"):

@@ -983,7 +983,7 @@ func _throw_consumable(it: Item, index: int, d: Dictionary, target_pos: Vector2i
 			_remember_player(a)
 			var raw := Dice.roll(String(d["damage"]), rng)
 			if alch_flask:
-				raw = maxi(1, int(roundf(float(raw) * 1.35)))
+				raw = maxi(1, int(roundf(float(raw) * 1.20)))
 			var mit := Combat.mitigate(raw, a, dtype)
 			log_msg("The %s blasts the %s for %d (%s)." % [d["name"], a.name, int(mit["damage"]), dtype], "combat")
 			apply_damage(a, int(mit["damage"]), player.name, dtype)
@@ -1003,7 +1003,7 @@ func _throw_consumable(it: Item, index: int, d: Dictionary, target_pos: Vector2i
 			else:
 				var hit_d := int(res["damage"])
 				if alch_flask:
-					hit_d = maxi(1, int(roundf(float(hit_d) * 1.35)))
+					hit_d = maxi(1, int(roundf(float(hit_d) * 1.20)))
 				log_msg("Your %s strikes the %s for %d%s." % [d["name"], foe.name, hit_d, _combat_note(res)], "combat")
 				apply_damage(foe, hit_d, player.name, dtype)
 				if foe.is_alive() and d.has("status"):
@@ -3402,7 +3402,7 @@ func apply_status(a: Actor, sid: String) -> void:
 			if a.talent_rank("alchemical_restraint") > 0:
 				dur = maxi(8, dur - 8 * a.talent_rank("alchemical_restraint"))
 			if a.has_trait("alchemical_potency"):
-				dur = maxi(8, dur - 10)
+				dur = maxi(8, dur - 6)
 	for s in a.statuses:
 		if s["id"] == sid:
 			s["turns"] = maxi(int(s["turns"]), dur)
@@ -4023,7 +4023,7 @@ func _consume(a: Actor, it: Item, index: int) -> void:
 	match String(d["effect"]):
 		"heal":
 			var sp := db.get_def("species", a.species_id) if a.is_player else {}
-			var alch_mult := 1.35 if (a.is_player and a.has_trait("alchemical_potency")) else 1.0
+			var alch_mult := 1.20 if (a.is_player and a.has_trait("alchemical_potency")) else 1.0
 			var amount := maxi(1, int(roundf(Dice.roll(String(d["heal"]), rng) * float(sp.get("heal_mult", 1.0)) * alch_mult)))
 			var before := a.hp
 			a.hp = mini(a.stat("max_hp"), a.hp + amount)
