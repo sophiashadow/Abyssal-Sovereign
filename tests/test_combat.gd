@@ -143,8 +143,8 @@ func test_kills_award_xp_and_levels() -> void:
 	var max_before := w.player.stat("max_hp")
 	w.apply_damage(mon, 999, "test")
 	ok(not mon.is_alive(), "killed")
-	eq(w.player.xp, 8, "6 xp x 1.25 human bonus, rounded")
-	w.gain_xp(8)
+	eq(w.player.xp, 7, "6 xp x 1.12 human bonus, rounded")
+	w.gain_xp(9)
 	eq(w.player.level, 2, "16 xp reaches level 2")
 	eq(w.player.stat("max_hp"), max_before + 6, "knight 5 + human 1 per level")
 
@@ -165,7 +165,7 @@ func test_soul_siphon_heals_on_kill() -> void:
 	var mon := TestHelpers.monster(w, "catalogued_dead")
 	w.player.hp = 3
 	w.apply_damage(mon, 999, "test")
-	eq(w.player.hp, 3 + 1 + w.player.stat("will"), "heal 1 + will")
+	eq(w.player.hp, 3 + 1 + w.player.stat("will") / 2, "heal 1 + will / 2")
 
 
 func test_guardian_opens_the_door_and_stepping_through_wins() -> void:

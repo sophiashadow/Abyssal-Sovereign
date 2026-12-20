@@ -24,6 +24,7 @@ var rest_below_pct := 70 ## rest when hp% is below this and nothing is in view
 var projectile_all := false ## throw projectiles at ordinary foes, not just elites and bosses
 var false_light_vs_unique := true
 var approach_unaware := true ## walk toward foes that have not noticed the player
+var tactical := false ## opt-in: kite at range, use stealth masks, cast offensive/escape scrolls & proactive wards
 
 
 func _init(w: World) -> void:
@@ -63,6 +64,8 @@ func step() -> bool:
 					return world.player_use(vial)
 			if p.has_trait("mask_stances") and p.mask != "eris" and p.mask_risk < World.MASK_RISK_MAX - 3 and not p.has_status("isolation"):
 				return world.player_switch_mask("eris")
+			if tactical and _try_tactical_escape(a):
+				return true
 			if _try_combat_talent(a):
 				return true
 			return world.player_move(d)
@@ -119,6 +122,8 @@ func step() -> bool:
 	if target != null and not approach_unaware and not target.awake and Grid.chebyshev(p.pos, target.pos) > 2:
 		target = null
 	if target != null:
+		if tactical and _try_tactical_approach_or_scroll(target):
+			return true
 		if projectile_all or target.is_elite or target.unique or target.tags.has("boss"):
 			var proj := _find_consumable("projectile")
 			if proj >= 0 and Grid.chebyshev(p.pos, target.pos) <= int(p.inventory[proj].def(world.db).get("range", 4)):
@@ -131,10 +136,15 @@ func step() -> bool:
 			var r_max := int(rw.def(world.db).get("range", 5))
 			var dist := Grid.chebyshev(p.pos, target.pos)
 			if dist >= 2 and dist <= r_max and world.projectile_trace(p.pos, target.pos, r_max)["hit_actor"] == target:
+				if tactical and dist == 2 and _should_kite(target):
+					if _try_kite_step(target):
+						return true
 				if world.player_fire(target.pos):
 					return true
 		if p.has_status("pinned"):
 			return world.player_wait()
+		if tactical and _should_kite(target) and _try_kite_step(target):
+			return true
 		var d := Pathing.distance_map(m, target.pos)
 		var s := Pathing.step_down(m, d, p.pos, func(q: Vector2i) -> bool: return m.actor_at(q) != null and q != target.pos)
 		if s != p.pos:
@@ -329,6 +339,186 @@ func _try_ranged_talent(foe: Actor) -> bool:
 			"hex_sigil", "serpent_hex", "radiant_rebuke", "solar_distillate", "null_litany", "alchemical_bomb", "frost_tincture", "thermal_catalysis", "chain_shackle", "warden_challenge"]:
 		if _can_use_talent(tid) and dist <= int(world.db.get_def("talents", tid).get("range", 0)):
 			return world.player_use_talent(tid, foe.pos)
+	return false
+
+
+func _try_tactical_escape(adj_foe: Actor) -> bool:
+	var p := world.player
+	var vis_count := world.visible_hostiles().size()
+	var low_hp := p.hp * 10 < p.stat("max_hp") * 4
+	var mid_hp := p.hp * 10 < p.stat("max_hp") * 6
+	var outnumbered := vis_count >= 2
+	var chained := p.has_status("isolation") or p.has_status("perception_fog") or p.has_status("bleeding") or p.has_status("entangled")
+	# Chain-breakers & anti-status talents/scrolls first.
+	if chained:
+		for ct in ["unwork_chains", "chain_reversal", "break_the_chain"]:
+			if _can_use_talent(ct) and world.player_use_talent(ct):
+				return true
+		var cb_idx := _find_scroll("chain_break")
+		if cb_idx >= 0 and world.player_use(cb_idx):
+			return true
+	# Class-specific escapes, disengages, and defensive saves.
+	if p.class_id == "assassin":
+		if (low_hp or (mid_hp and outnumbered)) and _can_use_talent("backstep") and world.player_use_talent("backstep"):
+			return true
+		if (low_hp or (mid_hp and not p.has_status("veiled"))) and _can_use_talent("fade_to_ash") and world.player_use_talent("fade_to_ash"):
+			return true
+	elif p.class_id == "tithe_marksman":
+		if _can_use_talent("vault_step") and world.player_use_talent("vault_step"):
+			return true
+	elif p.class_id == "rite_weaver":
+		if (low_hp or mid_hp or outnumbered) and _can_use_talent("rite_blink"):
+			var bpos := _find_blink_tile(adj_foe, 4)
+			if bpos.x >= 0 and world.player_use_talent("rite_blink", bpos):
+				return true
+	elif p.class_id == "ophite_binder":
+		if (low_hp or mid_hp or outnumbered) and _can_use_talent("slip_the_margin"):
+			var bpos := _find_blink_tile(adj_foe, 4)
+			if bpos.x >= 0 and world.player_use_talent("slip_the_margin", bpos):
+				return true
+	elif p.class_id == "occultist":
+		if p.mask_risk >= World.MASK_RISK_MAX - 4 and _can_use_talent("sovereign_vent") and world.player_use_talent("sovereign_vent", adj_foe.pos):
+			return true
+		if (low_hp or (mid_hp and outnumbered)) and _can_use_talent("veil_step"):
+			var bpos := _find_blink_tile(adj_foe, 4)
+			if bpos.x >= 0 and world.player_use_talent("veil_step", bpos):
+				return true
+	elif p.class_id == "false_light_alchemist":
+		if low_hp and _can_use_talent("philosophers_loan") and world.player_use_talent("philosophers_loan"):
+			return true
+	elif p.class_id == "preliator_warden":
+		if (mid_hp or adj_foe.unique or adj_foe.is_elite) and not p.has_status("braced"):
+			for wt in ["iron_posture", "threshold_hold", "unbroken_wall"]:
+				if _can_use_talent(wt) and world.player_use_talent(wt):
+					return true
+	elif p.class_id == "fallen_knight":
+		if (mid_hp or adj_foe.unique or adj_foe.is_elite) and not p.has_status("braced"):
+			for kt in ["shield_brace", "unyielding_march"]:
+				if _can_use_talent(kt) and world.player_use_talent(kt):
+					return true
+	# Healing & defensive buff scrolls when threatened.
+	if low_hp:
+		for hsp in ["reclaim_vigor", "oath_salve", "iron_skin", "sanctuary_ward", "quiet_shroud"]:
+			var h_idx := _find_scroll(hsp)
+			if h_idx >= 0 and world.player_use(h_idx):
+				return true
+	if not low_hp and not (outnumbered and _is_ranged_class()):
+		return false
+	if low_hp and (adj_foe.unique or outnumbered):
+		var phase_idx := _find_scroll("phase_step")
+		if phase_idx >= 0 and world.player_use(phase_idx):
+			return true
+	if _is_ranged_class() and not p.has_status("pinned"):
+		return _try_kite_step(adj_foe)
+	return false
+
+
+func _find_blink_tile(away_from: Actor, max_range: int) -> Vector2i:
+	var p := world.player
+	var m := world.current_floor()
+	var best := Vector2i(-1, -1)
+	var best_d := Grid.chebyshev(p.pos, away_from.pos)
+	for dy in range(-max_range, max_range + 1):
+		for dx in range(-max_range, max_range + 1):
+			var q := p.pos + Vector2i(dx, dy)
+			if not m.in_bounds(q) or not m.is_walkable(q) or not m.is_visible(q) or m.actor_at(q) != null:
+				continue
+			if Grid.chebyshev(p.pos, q) > max_range:
+				continue
+			var d := Grid.chebyshev(q, away_from.pos)
+			if d > best_d:
+				best_d = d
+				best = q
+	return best
+
+
+func _try_tactical_approach_or_scroll(target: Actor) -> bool:
+	var p := world.player
+	var dist := Grid.chebyshev(p.pos, target.pos)
+	var tough := target.is_elite or target.unique or target.tags.has("boss")
+	# Stealth: wear Nyx while approaching unaware foes to reduce notice chance.
+	if p.has_trait("mask_stances") and not target.awake and dist >= 2 and dist <= 6 and p.mask != "nyx" and p.mask_risk < World.MASK_RISK_MAX - 4 and not p.has_status("isolation"):
+		return world.player_switch_mask("nyx")
+	# Warden braces proactively when approaching ranged foes or elites/bosses.
+	if p.class_id == "preliator_warden" and not p.has_status("braced") and dist >= 2 and dist <= 5:
+		if tough or String(world.db.get_def("monsters", target.template_id).get("ranged_damage", "")) != "":
+			if _can_use_talent("iron_posture") and world.player_use_talent("iron_posture"):
+				return true
+	# Knight braces slightly earlier against bosses/elites.
+	if p.class_id == "fallen_knight" and tough and not p.has_status("braced") and dist >= 2 and dist <= 3:
+		if _can_use_talent("shield_brace") and world.player_use_talent("shield_brace"):
+			return true
+	# Assassin: drop pursuit / gain Veiled before closing on dangerous awake foes, or ambush unaware foes with throwing knife/shortbow at <=4.
+	if p.class_id == "assassin":
+		if target.awake and dist >= 2 and dist <= 3 and not p.has_status("veiled") and (tough or p.hp * 10 < p.stat("max_hp") * 7):
+			if _can_use_talent("fade_to_ash") and world.player_use_talent("fade_to_ash"):
+				return true
+		if not target.awake and dist >= 2 and dist <= 4:
+			var tk := _find_consumable("projectile")
+			if tk >= 0 and dist <= int(p.inventory[tk].def(world.db).get("range", 4)):
+				if world.player_use_at(tk, target.pos):
+					return true
+	# Proactive wards & snares when a foe is closing in.
+	if dist >= 2 and dist <= 3:
+		for ward_tid in ["summon_ward_sigil", "ophite_ward", "place_snare"]:
+			if _can_use_talent(ward_tid) and world.player_use_talent(ward_tid):
+				return true
+	# Offensive & control scrolls (using verified spell names from content/core/items.json).
+	if tough and dist <= 6:
+		for sp in ["abyssal_lance", "audit_banish", "false_dawn", "rime_nova", "cinder_storm", "void_snare"]:
+			var s_idx := _find_scroll(sp)
+			if s_idx < 0:
+				continue
+			var s_rng := int(p.inventory[s_idx].def(world.db).get("range", 3))
+			if dist <= s_rng and world.player_use_at(s_idx, target.pos):
+				return true
+		for bsp in ["haste_litany", "iron_skin", "cinder_ward", "consecrate_tile"]:
+			var b_idx := _find_scroll(bsp)
+			if b_idx >= 0 and world.player_use(b_idx):
+				return true
+	return false
+
+
+func _is_ranged_class() -> bool:
+	return world.player.class_id in ["tithe_marksman", "rite_weaver", "ophite_binder", "false_light_alchemist"]
+
+
+func _should_kite(target: Actor) -> bool:
+	var p := world.player
+	if p.has_status("pinned") or p.equipped("ranged") == null:
+		return false
+	var dist := Grid.chebyshev(p.pos, target.pos)
+	if p.class_id == "assassin":
+		return p.hp * 10 < p.stat("max_hp") * 5 and dist <= 2
+	if not _is_ranged_class():
+		return false
+	# Only kite when hurt or the foe is slowed/pinned (kiting a speed-100 foe at full HP wastes turns).
+	if dist <= 2 and (p.hp * 10 < p.stat("max_hp") * 7 or target.has_status("chilled") or target.has_status("pinned")):
+		return true
+	return false
+
+
+func _try_kite_step(target: Actor) -> bool:
+	var p := world.player
+	var m := world.current_floor()
+	var cur_d := Grid.chebyshev(p.pos, target.pos)
+	var best_dir := Vector2i.ZERO
+	var best_score := -999
+	for d in Grid.DIRS_8:
+		var np := p.pos + d
+		if not m.can_step(p.pos, np) or m.actor_at(np) != null:
+			continue
+		var nd := Grid.chebyshev(np, target.pos)
+		if nd <= cur_d:
+			continue
+		var score := nd * 10
+		if m.is_visible(target.pos):
+			score += 5
+		if score > best_score:
+			best_score = score
+			best_dir = d
+	if best_dir != Vector2i.ZERO:
+		return world.player_move(best_dir)
 	return false
 
 

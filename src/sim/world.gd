@@ -1822,8 +1822,8 @@ func _run_talent_effect(eff: String, td: Dictionary, target: Actor, target_pos: 
 		"gaze_of_lilith":
 			_remove_status(player, "perception_fog")
 			update_fov()
-			var base_d := 5 if (player.has_trait("mask_stances") and (player.mask == "lilith" or player.mask == Masks.UNION_ID)) else 3
-			var mit := Combat.mitigate(base_d + will_v + cambion_bonus, target, dtype)
+			var base_d := 4 if (player.has_trait("mask_stances") and (player.mask == "lilith" or player.mask == Masks.UNION_ID)) else 2
+			var mit := Combat.mitigate(base_d + (will_v * 3) / 4 + cambion_bonus, target, dtype)
 			var dmg := int(mit["damage"])
 			target.awake = true
 			_remember_player(target)
@@ -2105,7 +2105,7 @@ func _run_talent_effect(eff: String, td: Dictionary, target: Actor, target_pos: 
 			return COST_ATTACK
 		"hex_sigil", "radiant_rebuke", "chain_shackle":
 			var is_solar := String(td.get("id", "")) == "solar_distillate"
-			var base_d := (6 if is_solar else (5 if eff == "radiant_rebuke" else (4 if eff == "hex_sigil" else 3))) + will_v + cambion_bonus
+			var base_d := (6 if is_solar else (5 if eff == "radiant_rebuke" else (2 if eff == "hex_sigil" else 3))) + (will_v * 3) / 4 + cambion_bonus
 			var mit := Combat.mitigate(base_d, target, dtype)
 			var dmg := int(mit["damage"])
 			target.awake = true
@@ -3926,7 +3926,7 @@ func _kill_monster(mon: Actor) -> void:
 	_thread_event("boss", mon.template_id)
 	_thread_event("kill_monster", mon.template_id)
 	if player.has_trait("soul_siphon") and not player.has_status("isolation"):
-		var heal := 1 + maxi(0, player.stat("will")) + player.talent_rank("alchemical_restraint")
+		var heal := 1 + maxi(0, player.stat("will") / 2) + player.talent_rank("alchemical_restraint")
 		player.hp = mini(player.stat("max_hp"), player.hp + heal)
 	if player.resource_kind() == "resonance":
 		player.resource = mini(player.max_resource(), player.resource + 2)
@@ -3982,10 +3982,10 @@ func gain_xp(amount: int) -> void:
 		if player.level % 2 == 1:
 			player.base["accuracy"] = int(player.base["accuracy"]) + 1
 		player.stat_points += 1
-		# Talent points arrive on even levels only: a point every level meant a
-		# near-full tree before the third floor.
-		var talent_gain := 1 if player.level % 2 == 0 else 0
-		if player.has_trait("adaptable") and (player.level == 3 or player.level == 6):
+		# Talent points arrive on 2 of every 3 levels (2, 3, 5, 6, 8, 9, 11, 12)
+		# so players actually reach Tier 2-3 actives across a 7-sphere run.
+		var talent_gain := 1 if player.level % 3 != 1 else 0
+		if player.has_trait("adaptable") and (player.level == 4 or player.level == 7):
 			talent_gain += 1
 		player.talent_points += talent_gain
 		player.resource = mini(player.max_resource(), player.resource + maxi(2, player.max_resource() / 2))

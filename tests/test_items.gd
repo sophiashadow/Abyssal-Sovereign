@@ -60,12 +60,12 @@ func test_dropped_items_survive_saves_and_refuse_auto_pickup() -> void:
 
 
 func test_stackables_share_a_slot() -> void:
-	var w := TestHelpers.ascii_world(ROOM) # knights start with one salve
+	var w := TestHelpers.ascii_world(ROOM) # knights start with two salves
 	var slots := w.player.inventory.size()
 	_place(w, "healing_salve", w.player.pos)
 	w.player_pickup()
 	eq(w.player.inventory.size(), slots, "no new slot")
-	eq(_count(w, "healing_salve"), 2, "quantity 2")
+	eq(_count(w, "healing_salve"), 3, "quantity 3")
 
 
 func test_pack_capacity() -> void:
@@ -141,7 +141,10 @@ func test_healing_and_revenant_half_healing() -> void:
 func test_consumed_stack_shrinks_then_vanishes() -> void:
 	var w := TestHelpers.ascii_world(ROOM)
 	var before := w.player.inventory.size()
-	eq(_count(w, "healing_salve"), 1, "one salve")
+	eq(_count(w, "healing_salve"), 2, "two salves")
+	w.player_use(0)
+	eq(_count(w, "healing_salve"), 1, "one left")
+	eq(w.player.inventory.size(), before, "slot kept while stack > 0")
 	w.player_use(0)
 	eq(_count(w, "healing_salve"), 0, "used up")
 	eq(w.player.inventory.size(), before - 1, "slot freed")

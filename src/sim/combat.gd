@@ -108,7 +108,7 @@ static func resolve_ranged(attacker: Actor, defender: Actor, dist: int, dice: St
 		raw += 2 * wb_rank
 	if dmg_type == "fire" and attacker.has_trait("cinder_born"):
 		raw += 1
-	var pierce := (1 if attacker.has_trait("infernal_blood") else 0) + (1 if attacker.has_trait("steady_aim") else 0) + pierce_bonus
+	var pierce := (1 if attacker.has_trait("infernal_blood") else 0) + (2 if attacker.has_trait("steady_aim") else 0) + pierce_bonus
 	var mit := mitigate(raw, defender, dmg_type, pierce)
 	result["damage"] = int(mit["damage"])
 	result["resist"] = int(mit["resist"])

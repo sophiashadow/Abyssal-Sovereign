@@ -28,8 +28,9 @@ const SIGNATURE_TREE := {
 	"rite_weaver": "Chalk Geometry", "false_light_alchemist": "Volatile Flasks", "ophite_binder": "Seam Binding",
 }
 ## Talent effects that heal, ward or purge; the specialist keeps them for low health.
-const DEFENSIVE_EFFECTS: Array[String] = ["shield_brace", "unyielding_march", "threshold_hold", "volatile_salve", "transmute_pain",
-		"sanctify_ground", "break_the_chain", "philosophers_loan", "summon_ward_sigil", "fade_to_ash", "backstep", "veil_step"]
+const DEFENSIVE_EFFECTS: Array[String] = ["shield_brace", "unyielding_march", "threshold_hold", "iron_posture", "unbroken_wall",
+		"volatile_salve", "cleanse_vapor", "transmute_pain", "sanctify_ground", "quiet_absolution", "break_the_chain",
+		"philosophers_loan", "summon_ward_sigil", "ophite_ward", "place_snare", "fade_to_ash", "backstep", "veil_step"]
 
 var policy := "baseline"
 var mask_play := false ## wear a Mask only while fighting and cool in Bare Face between fights
@@ -252,13 +253,26 @@ func _learn_next_talent() -> bool:
 		return super._learn_next_talent()
 	var p := world.player
 	var sig := String(SIGNATURE_TREE.get(p.class_id, ""))
+	var has_off_t1 := false
+	for owned in p.talents:
+		var otd := world.db.get_def("talents", String(owned))
+		if int(otd["tier"]) == 1 and String(otd["kind"]) == "active" and not DEFENSIVE_EFFECTS.has(String(otd.get("effect", owned))):
+			has_off_t1 = true
+			break
 	var best_id := ""
 	var best_key := 1 << 30
 	for tid in world.db.ids("talents"):
 		var td := world.db.get_def("talents", tid)
 		if String(td["class_id"]) != p.class_id or world.can_learn_talent(tid) != "":
 			continue
-		var key := (0 if String(td["tree"]) == sig else 1000) + int(td["tier"]) * 10 + (0 if String(td["kind"]) == "active" else 1)
+		var eff := String(td.get("effect", tid))
+		var is_sig := String(td["tree"]) == sig
+		var is_act := String(td["kind"]) == "active"
+		var is_off_t1 := int(td["tier"]) == 1 and is_act and not DEFENSIVE_EFFECTS.has(eff)
+		var key := (0 if is_sig else 1000) + int(td["tier"]) * 10 + (0 if is_act else 1)
+		# Guarantee one offensive T1 active early so specialist can actually fight.
+		if not has_off_t1 and is_off_t1:
+			key -= 2000
 		if key < best_key:
 			best_key = key
 			best_id = tid
@@ -276,6 +290,11 @@ func _kit_talent(foe: Actor, defensive: bool) -> bool:
 		var eff := String(td.get("effect", tid))
 		if DEFENSIVE_EFFECTS.has(eff) != defensive:
 			continue
+		# Avoid recasting active stance buffs that are already running.
+		if eff in ["iron_posture", "shield_brace", "threshold_hold", "unbroken_wall"] and p.has_status("braced"):
+			continue
+		if eff in ["fade_to_ash", "backstep"] and p.has_status("veiled"):
+			continue
 		cands.append(String(tid))
 	cands.sort_custom(func(a: String, b: String) -> bool:
 		var ta := int(world.db.get_def("talents", a)["tier"])
@@ -284,12 +303,21 @@ func _kit_talent(foe: Actor, defensive: bool) -> bool:
 	for tid in cands:
 		if not _can_use_talent(tid):
 			continue
-		var rng_max := int(world.db.get_def("talents", tid).get("range", 0))
+		var td := world.db.get_def("talents", tid)
+		var rng_max := int(td.get("range", 0))
+		var targeting := String(td.get("targeting", "enemy"))
 		if rng_max == 0 and not defensive and dist > 1:
 			continue
 		if rng_max > 0 and dist > rng_max:
 			continue
-		if world.player_use_talent(tid, foe.pos):
+		var eff := String(td.get("effect", tid))
+		if eff == "veil_step":
+			var bpos := _find_blink_tile(foe, rng_max)
+			if bpos.x >= 0 and world.player_use_talent(tid, bpos):
+				return true
+			continue
+		var tgt_pos := Vector2i(-1, -1) if targeting == "self" else foe.pos
+		if world.player_use_talent(tid, tgt_pos):
 			return true
 	return false
 
@@ -298,15 +326,23 @@ func _try_combat_talent(foe: Actor) -> bool:
 	if policy != "specialist":
 		return super._try_combat_talent(foe)
 	var p := world.player
+	if (p.has_status("isolation") or p.has_status("perception_fog") or p.has_status("bleeding") or p.has_status("entangled")):
+		for ct in ["unwork_chains", "chain_reversal", "break_the_chain"]:
+			if _can_use_talent(ct) and world.player_use_talent(ct):
+				return true
 	if p.hp * 2 < p.stat("max_hp") and _kit_talent(foe, true):
 		return true
-	return _kit_talent(foe, false)
+	if _kit_talent(foe, false):
+		return true
+	return super._try_combat_talent(foe)
 
 
 func _try_ranged_talent(foe: Actor) -> bool:
 	if policy != "specialist":
 		return super._try_ranged_talent(foe)
-	return _kit_talent(foe, false)
+	if _kit_talent(foe, false):
+		return true
+	return super._try_ranged_talent(foe)
 
 
 # ------------------------------------------------------------------ masks
