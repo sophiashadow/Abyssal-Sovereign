@@ -2,7 +2,19 @@
 
 For the next agent: Antigravity, Gemini, Codex, Claude or any other. Read `AGENTS.md` first; its rules win over this file. Update this file at every stop.
 
-## Current state (2026-12-20, `main` after `6a0f861` + T3.2/T3.3/T4.1/T4.3, `SAVE_VERSION := 15`)
+## Current state (2026-12-20, `main` after `ea8fb90` + UI wiring & bulk QoL, `SAVE_VERSION := 15`)
+
+- **UI wiring & bulk QoL pass complete and verified locally (`World.SAVE_VERSION := 15` unchanged):**
+  - **Multi-drop & bulk pickup:** `World.player_drop_many()` & `player_pickup_all()`; Pack **Multi-Drop** mode (`[✓]`/`[ ]`, `Drop Selected`, one-click `Drop [low]`, `All`/`None`), `"Take All Underfoot (N)"` button when `>= 2` items lie on your tile, and `"×"` search clear button.
+  - **Tier 3–4 UI wiring:** `_show_covenants()` (from Pause & Build, plus active/broken list in Build), emergency `"Burn Oath (Emergency Escape)"` in Pause at `<= 35%` HP, and opt-in `load_mods` / `echoes_enabled` toggles in `GameSettings` & Settings (both default `false`).
+  - **Tooltip & Help fixes:** `[low] Inferior duplicate` in `Explain.badge_legend()`, tooltips for `load_mods`/`echoes_enabled`, and `_show_help()` hit-chance formula synced to live `Combat.MIN_HIT` (`15%–95%` + soft evasion cap above `8`).
+  - **Tests:** [tests/test_qol_bulk.gd](../tests/test_qol_bulk.gd) (`3/3`, `23` checks).
+- **Last verified (local, Linux, 2026-12-20):**
+  - `./tools/verify.sh` (with `user://` backup & automatic restore): **`295 tests, 295 passed, 0 failed, 6,873 checks, 278.1s`**, 0 engine errors; `ui_smoke.gd` `39/39` × 3 viewports (`1280x720`, `2340x1080`, `720x1280`); `ui_rc2_adversarial.gd` `40/40` × 2 viewports (`1280x720`, `720x1280`).
+- **Next:** Push local commits (`837c9ab`..`HEAD`) to `origin/main` when authorized by owner (replaces non-compiling `8542215`). Optional follow-up: post-death `Replay` UI viewer overlay.
+- **Still `NOT_RUN`:** Windows runtime, Web IndexedDB persistence & real-browser audio retest, physical Android re-test, Android release signing, and structured human playtesting (`docs/PLAYTEST.md`).
+
+## Historical state (2026-12-20, `main` after `6a0f861` + T3.2/T3.3/T4.1/T4.3 — committed as `ea8fb90`)
 
 - **All research-driven Tiers 1–4 milestones are implemented and verified locally (`World.SAVE_VERSION := 15`, `v1 → v15` migration intact).**
   - **T3.2:** [src/sim/covenants.gd](../src/sim/covenants.gd) (`quiet_witness`, `iron_debt`, `ash_penitent`, `oath_lock`), `World.player_take_covenant()`, `player_take_curse_bargain()`, `_check_covenant_taboos()`.

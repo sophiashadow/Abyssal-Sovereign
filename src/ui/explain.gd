@@ -650,6 +650,8 @@ static func setting(id: String) -> Dictionary:
 		"reset_hints": return make("Show Hints Again", "Clears the seen-hints record so onboarding tips appear again on this or future runs.")
 		"warn_descent": return make("Sphere Gate Advisories", "Warns on Sphere Gates if you are under-leveled for Depth 2, wounded, or carrying no healing.")
 		"confirm_destructive": return make("Confirm Irreversible Choices", "Asks before Transmuting Relics, forsaking a Contract, abandoning a Thread, or dropping rare/relic gear.")
+		"load_mods": return make("Load user://mods/ Packs", "Opt-in loading of declarative JSON content packs from user://mods/ on startup. Invalid packs are safely quarantined.")
+		"echoes_enabled": return make("Fallen Exile Echoes", "Opt-in chance to encounter depth-capped echoes of your past local Morgue deaths on matching Spheres.")
 		"log_filter": return make("Default Message Log Filter", "Chooses whether the log shows All messages, Combat only, Dangers only, or Story entries.")
 	return {}
 
@@ -715,4 +717,4 @@ static func item(w: World, db: ContentDB, it: Item, cmp: Dictionary = {}) -> Dic
 
 
 static func badge_legend() -> String:
-	return "[▲] Clear upgrade over equipped   [▼] Clear downgrade   [?] Unidentified\n[+] Blessed (+1 mods, +10% Void/Radiant)   [×] Cursed (locked until uncursed)"
+	return "[▲] Clear upgrade   [▼] Clear downgrade   [low] Inferior duplicate   [?] Unidentified\n[+] Blessed (+1 mods, +10% Void/Radiant)   [×] Cursed (locked until uncursed)"

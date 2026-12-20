@@ -6,6 +6,20 @@ Current save schema: `World.SAVE_VERSION := 15` (automatic migration `v1 → v15
 
 ## [Unreleased]
 
+### UI Wiring & Bulk QoL Pass (2026-12-20)
+- **Multi-drop & bulk pickup (`src/sim/world.gd`, `src/ui/main.gd`):**
+  - Added `World.player_drop_many(indices)` (deduped, descending removal, 1 turn total) and `World.player_pickup_all(skip_dropped)` (collects until pack limit, 1 turn total).
+  - Upgraded Drop mode into **Multi-Drop** with persistent `[✓]`/`[ ]` selection, `"Drop Selected (N)"` (single confirm if any precious item selected, respecting `confirm_destructive`), one-click `"Drop [low] (M)"`, `"All"`/`"None"` toggles, and a `"Multi-Drop"` / `"Done Dropping"` switch inside Pack.
+  - Added `"Take All Underfoot (N)"` button at the top of Pack when `>= 2` items lie on your tile, plus a `"×"` clear button beside the Pack search bar.
+- **UI wiring for Tier 3–4 systems (`src/ui/main.gd`, `src/ui/game_settings.gd`, `src/ui/explain.gd`):**
+  - Added `_show_covenants()` overlay (linked from Pause and Build) to swear patron covenants (`quiet_witness`, `iron_debt`, `ash_penitent`) or seal a Curse-Lock Bargain (`oath_lock`) onto an equipped slot with confirmation; Build lists active and broken covenants.
+  - Added emergency `"Burn Oath (Emergency Escape)"` button in Pause when `hp <= 35%` and unused (confirmed modal explaining the Contract break / `-2` Max HP scar and `Auditor-Hunter`).
+  - Added opt-in `load_mods` (`user://mods/` safe startup loading) and `echoes_enabled` (local `user://morgues/` Fallen Exile echoes) toggles in `GameSettings` & Settings, both defaulting off.
+- **Tooltip & Help accuracy fixes (`src/ui/explain.gd`, `src/ui/main.gd`):**
+  - Added `[low] Inferior duplicate` to `Explain.badge_legend()` and descriptions for `load_mods` / `echoes_enabled`.
+  - Fixed stale `_show_help()` hit-chance formula (`5%–95%` → live `Combat.MIN_HIT` `15%`–`95%` plus soft evasion cap above `8`).
+- **Verification:** Added `tests/test_qol_bulk.gd` (`3/3`, `23` checks). Full `./tools/verify.sh` passed: **`295/295` headless tests (`6,873` checks, `278.1s`, 0 engine errors)**; `ui_smoke.gd` `39/39` × 3 viewports; `ui_rc2_adversarial.gd` `40/40` × 2 viewports.
+
 ### Tier 3 & Tier 4 Close-Out — T3.2, T3.3, T4.1, T4.3 (`SAVE_VERSION := 15`, 2026-12-20)
 - **T3.2 — Conduct-driven patron covenants & curse-lock bargains (`src/sim/covenants.gd`, `src/sim/actor.gd`, `src/sim/world.gd`, `src/persistence/save_check.gd`):** Added `Covenants` (`quiet_witness`, `iron_debt`, `ash_penitent`, `oath_lock`), `World.player_take_covenant()`, `World.player_take_curse_bargain(slot)`, and `_check_covenant_taboos()` (removes broken covenant, adds `+1` Subjugation, never instakills). Wired boons cleanly through `Actor._mod_sum()` / `Actor.resist()` (`flags["covenants"]`).
 - **T3.3 — Coarse-tick autonomous rival delvers (`src/sim/rivals.gd`, `src/sim/ecology.gd`, `src/sim/world.gd`):** Added `Rivals` simulating two offscreen exiles (*Brother Malen*, *Vespera of the Salt*) every `25` turns using a dedicated saved RNG stream (`Rng.derive(run_seed, "rivals")`), never entering `sealed_stair` or stealing quest items, and leaving inspectable `"rival_trace"` footprints on floors.

@@ -913,6 +913,42 @@ func player_pickup(skip_dropped: bool = false) -> bool:
 	return _finish_player_action(COST_ITEM)
 
 
+## Picks up all non-dropped items underfoot until the pack is full. Spends 1 turn
+## if at least one item was collected.
+func player_pickup_all(skip_dropped: bool = true) -> int:
+	if state != State.PLAYING:
+		return 0
+	var here := current_floor().items_at(player.pos)
+	if here.is_empty():
+		return 0
+	var taken := 0
+	var last_name := ""
+	var full := false
+	for cand in here:
+		if skip_dropped and cand.dropped:
+			continue
+		if not _can_carry(player, cand):
+			full = true
+			break
+		current_floor().items.erase(cand)
+		last_name = item_name(cand)
+		cand.dropped = false
+		_add_to_inventory(player, cand)
+		taken += 1
+	if taken == 0:
+		if full:
+			log_msg("Your pack is full.", "danger")
+		return 0
+	if taken == 1:
+		log_msg("You take the %s." % last_name, "good")
+	else:
+		log_msg("You take %d items." % taken, "good")
+	if full:
+		log_msg("Your pack is full; some items remain.", "info")
+	_finish_player_action(COST_ITEM)
+	return taken
+
+
 func player_drop(index: int) -> bool:
 	if state != State.PLAYING or index < 0 or index >= player.inventory.size():
 		return false
@@ -923,6 +959,41 @@ func player_drop(index: int) -> bool:
 	current_floor().items.append(it)
 	log_msg("You drop the %s." % item_name(it))
 	return _finish_player_action(COST_ITEM)
+
+
+## Drops multiple inventory items in one turn. Deduplicates and sorts indices
+## descending so removal never shifts lower indices.
+func player_drop_many(indices: Array) -> int:
+	if state != State.PLAYING or indices.is_empty():
+		return 0
+	var uniq := {}
+	for raw in indices:
+		var idx := int(raw)
+		if idx >= 0 and idx < player.inventory.size():
+			uniq[idx] = true
+	if uniq.is_empty():
+		return 0
+	var sorted_idx: Array[int] = []
+	for k in uniq:
+		sorted_idx.append(int(k))
+	sorted_idx.sort()
+	sorted_idx.reverse()
+	var dropped_n := 0
+	var last_name := ""
+	for idx in sorted_idx:
+		var it := player.inventory[idx]
+		player.inventory.remove_at(idx)
+		it.pos = player.pos
+		it.dropped = true
+		current_floor().items.append(it)
+		last_name = item_name(it)
+		dropped_n += 1
+	if dropped_n == 1:
+		log_msg("You drop the %s." % last_name)
+	else:
+		log_msg("You drop %d items." % dropped_n)
+	_finish_player_action(COST_ITEM)
+	return dropped_n
 
 
 ## Equips or uses the inventory item at `index`, depending on its kind.

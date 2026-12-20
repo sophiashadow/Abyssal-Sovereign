@@ -61,6 +61,10 @@ var hints_seen: Dictionary = {}
 var last_profile: String = "exile"
 ## Ask before irreversible choices (Transmute, abandoning a thread, dropping a relic or rare item).
 var confirm_destructive: bool = true
+## T3.4 Opt-in loading of declarative JSON packs from user://mods/ on startup.
+var load_mods: bool = false
+## T4.1 Opt-in Fallen Exile echo encounters from local user://morgues/.
+var echoes_enabled: bool = false
 ## Which message kinds the log shows; indexes LOG_FILTERS.
 var log_filter_index: int = 0
 ## Pack view: indexes Assist.SORTS and Assist.FILTERS.
@@ -308,6 +312,8 @@ func load_from_path(path: String) -> void:
 			if _cfg_bool(cfg, "hints", h, false):
 				hints_seen[h] = true
 	confirm_destructive = _cfg_bool(cfg, "assist", "confirm_destructive", confirm_destructive)
+	load_mods = _cfg_bool(cfg, "content", "load_mods", load_mods)
+	echoes_enabled = _cfg_bool(cfg, "content", "echoes_enabled", echoes_enabled)
 	log_filter_index = clampi(_cfg_int(cfg, "assist", "log_filter_index", log_filter_index), 0, LOG_FILTERS.size() - 1)
 	inv_sort_index = clampi(_cfg_int(cfg, "assist", "inv_sort_index", inv_sort_index), 0, Assist.SORTS.size() - 1)
 	inv_filter_index = clampi(_cfg_int(cfg, "assist", "inv_filter_index", inv_filter_index), 0, Assist.FILTERS.size() - 1)
@@ -372,6 +378,8 @@ func save_to_path(path: String) -> void:
 	for h in hints_seen:
 		cfg.set_value("hints", String(h), true)
 	cfg.set_value("assist", "confirm_destructive", confirm_destructive)
+	cfg.set_value("content", "load_mods", load_mods)
+	cfg.set_value("content", "echoes_enabled", echoes_enabled)
 	cfg.set_value("assist", "log_filter_index", log_filter_index)
 	cfg.set_value("assist", "inv_sort_index", inv_sort_index)
 	cfg.set_value("assist", "inv_filter_index", inv_filter_index)

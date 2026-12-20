@@ -57,6 +57,7 @@ var _overlay_close_cb: Callable = Callable()
 var _overlay_hint_lbl: Label
 var _overlay_hotkeys: Dictionary = {}
 var _inv_drop_mode: bool = false
+var _drop_selected: Dictionary = {}
 var _menu_back: Callable = Callable()
 var _log_seen := -1
 var _last_depth := -1
@@ -105,7 +106,10 @@ func _ready() -> void:
 	add_child(tooltip)
 	_sync_audio_settings()
 	codex = CodexIO.load_codex()
-	db = ContentDB.load_default()
+	if settings.load_mods:
+		db = ContentDB.load_default_safe(ContentDB.discover_packs())
+	else:
+		db = ContentDB.load_default()
 	frames.load_default()
 	_apply_theme()
 	if not db.is_valid():
@@ -778,6 +782,7 @@ func _start_game(w: World) -> void:
 	_menu_back = Callable()
 	_hud_stats_expanded = false
 	_inv_query = ""
+	_drop_selected.clear()
 	_settings_scroll_y = 0
 	_last_sphere_icon_depth = -1
 	_last_depth = world.depth
@@ -794,6 +799,8 @@ func _start_game(w: World) -> void:
 	var sp := clampi(int(world.current_floor_def().get("sphere", 1)), 1, 7)
 	_seen_spheres[sp] = true
 	if world.turns == 0:
+		if settings.echoes_enabled:
+			_maybe_spawn_local_echo()
 		var op := frames.opening_frame()
 		if not op.is_empty():
 			_show_banner("ABYSSAL SOVEREIGN", String(op.get("title", "")), String(op.get("subtitle", "")), "sphere_%d" % sp, Palette.GOLD)
@@ -2122,6 +2129,7 @@ func _act_drop() -> void:
 	if _overlay_open() or world == null or world.state != World.State.PLAYING:
 		return
 	_inv_drop_mode = true
+	_drop_selected.clear()
 	_show_inventory()
 
 
@@ -2848,6 +2856,15 @@ func _show_build() -> void:
 		col.add_child(srow)
 	for sline in ItemSets.summaries(p, db):
 		col.add_child(_label("Set: " + sline, Palette.GOOD, 0.85))
+	var cov_active: Array = world.covenants_state.get("active", [])
+	var cov_broken: Array = world.covenants_state.get("broken", [])
+	for cid in cov_active:
+		col.add_child(_label("Covenant: %s" % Covenants.label(String(cid)), Palette.LUX, 0.85))
+	for cid in cov_broken:
+		col.add_child(_label("Broken: %s" % Covenants.label(String(cid)), Palette.ALERT, 0.82))
+	var cov_btn := _btn("Covenants & Bargains...", _show_covenants)
+	_overlay_bind(cov_btn, Explain.make("Covenants & Curse-Lock Bargains", "Swear conduct-driven patron covenants or seal a Curse-Lock Bargain on an equipped item.", "", "0 turns to inspect", Palette.LUX))
+	col.add_child(cov_btn)
 	var attr_row := HBoxContainer.new()
 	attr_row.add_theme_constant_override("separation", 8)
 	for attr in ContentSchema.ATTRIBUTES:
@@ -3835,6 +3852,7 @@ func _show_pause() -> void:
 		["Resume", _close_overlay, Explain.make("Resume", "Return to the dungeon.", "Esc")],
 		["Dungeon Map", _show_dungeon_map, Explain.action("dungeon_map", settings)],
 		["Atlas", _show_atlas, Explain.action("atlas", settings)],
+		["Covenants & Bargains", _show_covenants, Explain.make("Covenants & Curse-Lock Bargains", "Swear conduct-driven patron covenants or bind an equipped item with a Curse-Lock Bargain.", "", "0 turns to inspect", Palette.LUX)],
 		["People & Institutions", _show_people, Explain.action("people", settings)],
 		["Threads", _show_threads, Explain.action("threads", settings)],
 		["World Chronicle%s" % (" (%d)" % (world.cosmology_state.get("active_threats", {}) as Dictionary).size() if not (world.cosmology_state.get("active_threats", {}) as Dictionary).is_empty() else ""), func() -> void:
@@ -3866,8 +3884,94 @@ func _show_pause() -> void:
 	_overlay_bind(copy_seed_btn, Explain.make("Copy Run Seed", "Copies seed %d to your clipboard so anyone can replay this exact dungeon layout." % world.run_seed, "", "0 turns", Palette.GOLD))
 	_reg_hotkey(pause_items.size(), copy_seed_btn)
 	col.add_child(copy_seed_btn)
+	if world.player.hp * 100 <= world.player.stat("max_hp") * 35 and not world.oath_burn_used:
+		var burn_cost := "break your active Contract" if world.contract != "" else "scar your Max HP by -2"
+		var burn_btn := _btn("Burn Oath (Emergency Escape)", func() -> void:
+			_confirm("Burn your oath?", "Once per run: %s, blink to the farthest safe tile with Veiled, and summon a patrolling Auditor-Hunter across future floors." % burn_cost, "Burn Oath",
+				func() -> void:
+					_close_overlay()
+					world.player_burn_oath()
+					_after_action(),
+				_show_pause))
+		burn_btn.add_theme_color_override("font_color", Palette.ALERT)
+		_overlay_bind(burn_btn, Explain.make("Burn Oath (Desperation Escape)", "Once per run at <=35%% HP: %s to flee safely, drawing an Auditor-Hunter." % burn_cost, "", "1 turn · Once per run", Palette.ALERT))
+		col.add_child(burn_btn)
 	if resume != null:
 		resume.call_deferred("grab_focus")
+
+
+func _maybe_spawn_local_echo() -> void:
+	if world == null:
+		return
+	var dir := DirAccess.open("user://morgues")
+	if dir == null:
+		return
+	var files: Array[String] = []
+	for f in dir.get_files():
+		if f.ends_with(".txt"):
+			files.append(f)
+	files.sort()
+	files.reverse()
+	for i in mini(3, files.size()):
+		var txt := FileAccess.get_file_as_string("user://morgues/" + files[i])
+		if world.spawn_echo_from_morgue(txt) != null:
+			world.log_msg("A pale echo of a fallen exile lingers somewhere on this Sphere.", "lore")
+			return
+
+
+func _show_covenants() -> void:
+	if world == null or world.state != World.State.PLAYING:
+		return
+	var col := _open_overlay("Covenants & Bargains", Palette.LUX)
+	var act: Array = world.covenants_state.get("active", [])
+	var brk: Array = world.covenants_state.get("broken", [])
+	col.add_child(UiTheme.make_section_header("Patron Covenants", Palette.GOLD, _fs(0.95)))
+	for cid in Covenants.ids():
+		if cid == "oath_lock":
+			continue
+		var d: Dictionary = Covenants.DEFS[cid]
+		var mod_parts: PackedStringArray = []
+		for mk in d.get("mods", {}):
+			mod_parts.append("%s %+d" % [String(mk).replace("_", " ").capitalize(), int(d["mods"][mk])])
+		for rk in d.get("resists", {}):
+			mod_parts.append("%s resist %+d%%" % [String(rk).capitalize(), int(d["resists"][rk])])
+		var status_txt := " [Active]" if act.has(cid) else (" [Broken]" if brk.has(cid) else "")
+		var b := _btn("%s%s" % [String(d["name"]), status_txt], func() -> void:
+			_confirm("Swear %s?" % String(d["name"]), "Boon: %s\nTaboo: %s\nBreaking it adds +1 Subjugation and forfeits the boon." % [", ".join(mod_parts), String(d["taboo_desc"])], "Swear",
+				func() -> void:
+					if world.player_take_covenant(cid):
+						_refresh()
+					_show_covenants(),
+				_show_covenants))
+		b.disabled = act.has(cid) or brk.has(cid)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		_overlay_bind(b, Explain.make(String(d["name"]), "Boon: %s · Taboo: %s" % [", ".join(mod_parts), String(d["taboo_desc"])], "", "0 turns", Palette.LUX))
+		col.add_child(b)
+		col.add_child(_label("  %s — Taboo: %s" % [", ".join(mod_parts), String(d["taboo_desc"])], Palette.TEXT_DIM, 0.78))
+	col.add_child(UiTheme.make_section_header("Curse-Lock Bargain (Oath-Lock)", Palette.ALERT, _fs(0.95)))
+	if act.has("oath_lock"):
+		col.add_child(_label("Active: Accuracy +2, Damage +1, Will +2 (one item bound).", Palette.GOOD, 0.85))
+	else:
+		col.add_child(_label("Bind an equipped item as Cursed for Accuracy +2, Damage +1, Will +2:", Palette.TEXT_DIM, 0.82))
+		var any_slot := false
+		for slot in Actor.SLOTS:
+			var eq := world.player.equipped(slot)
+			if eq == null:
+				continue
+			any_slot = true
+			var s_id := String(slot)
+			var bb := _btn("Bind %s (%s)" % [s_id.capitalize(), world.item_name(eq)], func() -> void:
+				_confirm("Seal Curse-Lock Bargain?", "Your %s becomes Cursed (locked until uncursed). You gain Accuracy +2, Damage +1, Will +2." % world.item_name(eq), "Seal Bargain",
+					func() -> void:
+						if world.player_take_curse_bargain(s_id):
+							_refresh()
+						_show_covenants(),
+					_show_covenants))
+			bb.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			col.add_child(bb)
+		if not any_slot:
+			col.add_child(_label("(No items equipped to bind.)", Palette.TEXT_DIM, 0.8))
+	col.add_child(_btn("Close", _close_overlay))
 
 
 func _show_help() -> void:
@@ -3890,7 +3994,7 @@ func _show_help() -> void:
 	col.add_child(UiTheme.make_section_header("Inventory & Status Badges", Palette.GOLD, _fs(0.98)))
 	col.add_child(_label(Explain.badge_legend(), Palette.RECORD, 0.84))
 	col.add_child(UiTheme.make_section_header("Core Rules", Palette.GOLD, _fs(0.98)))
-	col.add_child(_label("Hit chance = 70% + 5% × (Accuracy − Evasion), clamped 5%–95% (ranged: −5% per tile beyond 3). Miss lines in the log show the chance rolled. Inspect any foe (hover or Look) to see your hit % against it; striking an unaware foe always hits.\nBlocking = Braced: there is no shield slot — armor protects passively. Braced grants +3 Defense, +1 Evasion, +15% physical resist for 5 turns (Fallen Knight: Shield Brace; Preliator Warden: Iron Posture; other talents/items can brace you). The status pill shows turns left.\nPhysical damage subtracts Defense (min 1). Fire, Cold, Radiant & Void bypass Defense and scale by Resist %.\nElemental combos: Fire + Chilled = Thermal Shock (+4 & Sundered); Cold + Burning = Scalding Steam (+3 & Fog).", Palette.TEXT_DIM, 0.82))
+	col.add_child(_label("Hit chance = %d%% + %d%% × (Accuracy − Effective Evasion), clamped %d%%–%d%% (evasion soft-caps above 8: 8 + (EVA − 8) / 2; ranged: −5%% per tile beyond 3). Miss lines in the log show the chance rolled. Inspect any foe (hover or Look) to see your hit %% against it; striking an unaware foe always hits.\nBlocking = Braced: there is no shield slot — armor protects passively. Braced grants +3 Defense, +1 Evasion, +15%% physical resist for 5 turns (Fallen Knight: Shield Brace; Preliator Warden: Iron Posture; other talents/items can brace you). The status pill shows turns left.\nPhysical damage subtracts Defense (min 1). Fire, Cold, Radiant & Void bypass Defense and scale by Resist %%.\nElemental combos: Fire + Chilled = Thermal Shock (+4 & Sundered); Cold + Burning = Scalding Steam (+3 & Fog)." % [Combat.BASE_HIT, Combat.HIT_PER_POINT, Combat.MIN_HIT, Combat.MAX_HIT], Palette.TEXT_DIM, 0.82))
 	var rebind_btn := _btn("Keyboard shortcuts & preset...", func() -> void: _show_controls(_build_game_screen))
 	_overlay_bind(rebind_btn, Explain.make("Customize Controls", "Switch between DCSS/Vi and Modern WASD, or rebind individual commands."))
 	col.add_child(rebind_btn)
@@ -4109,6 +4213,12 @@ func _show_settings(back: Callable) -> void:
 		col.add_child(tip.call(_btn("Confirm irreversible choices: %s" % ("on" if settings.confirm_destructive else "off"), func() -> void:
 			settings.confirm_destructive = not settings.confirm_destructive
 			rebuild.call()), "confirm_destructive"))
+		col.add_child(tip.call(_btn("Load user://mods/ packs (restart): %s" % ("on" if settings.load_mods else "off"), func() -> void:
+			settings.load_mods = not settings.load_mods
+			rebuild.call()), "load_mods"))
+		col.add_child(tip.call(_btn("Fallen Exile echoes: %s" % ("on" if settings.echoes_enabled else "off"), func() -> void:
+			settings.echoes_enabled = not settings.echoes_enabled
+			rebuild.call()), "echoes_enabled"))
 		col.add_child(tip.call(_stepper("Message log", settings.log_filter_name(),
 			func(d: int) -> void:
 				var n := GameSettings.LOG_FILTERS.size()
@@ -4222,11 +4332,22 @@ func _show_inventory() -> void:
 	if world == null or world.state != World.State.PLAYING:
 		return
 	var drop_mode := _inv_drop_mode
+	if not drop_mode:
+		_drop_selected.clear()
 	var p := world.player
-	var title := "Pack — Drop Item (%d/%d)" if drop_mode else "Pack (%d/%d)"
+	var title := "Pack — Multi-Drop (%d/%d)" if drop_mode else "Pack (%d/%d)"
 	var col := _open_overlay(title % [p.inventory.size(), Actor.INVENTORY_LIMIT], Palette.ALERT if drop_mode else Palette.GOLD)
 	_inv_drop_mode = drop_mode
 	var first: Button = null
+	var underfoot := world.current_floor().items_at(p.pos)
+	if not drop_mode and underfoot.size() >= 2:
+		var take_all_btn := _btn("Take All Underfoot (%d)" % underfoot.size(), func() -> void:
+			world.player_pickup_all(false)
+			_after_action()
+			_show_inventory())
+		UiTheme.style_primary_button(take_all_btn, settings)
+		_overlay_bind(take_all_btn, Explain.make("Take All Underfoot", "Collect all items lying on your tile until your Pack is full.", "", "1 turn", Palette.GOOD))
+		col.add_child(take_all_btn)
 	if not drop_mode:
 		col.add_child(UiTheme.make_section_header("Equipped", Palette.GOLD, _fs(1.0)))
 		for slot in Actor.SLOTS:
@@ -4256,7 +4377,7 @@ func _show_inventory() -> void:
 			col.add_child(row)
 			if first == null and not b.disabled:
 				first = b
-	col.add_child(UiTheme.make_section_header("Carried" + (" (select to drop)" if drop_mode else ""), Palette.GOLD, _fs(1.0)))
+	col.add_child(UiTheme.make_section_header("Carried" + (" (toggle items to drop)" if drop_mode else ""), Palette.GOLD, _fs(1.0)))
 	var controls := HBoxContainer.new()
 	controls.add_theme_constant_override("separation", 6)
 	var carried := VBoxContainer.new()
@@ -4272,6 +4393,19 @@ func _show_inventory() -> void:
 		_show_inventory())
 	filter_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_overlay_bind(filter_btn, Explain.make("Filter Item Kind", "Filter carried items by weapon, ranged, armor, amulet, consumable, relic, or key."))
+	var mode_btn := _btn("Done Dropping" if drop_mode else "Multi-Drop", func() -> void:
+		_inv_drop_mode = not _inv_drop_mode
+		if not _inv_drop_mode:
+			_drop_selected.clear()
+		_show_inventory())
+	mode_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_overlay_bind(mode_btn, Explain.make("Multi-Drop Mode", "Toggle selecting multiple items to drop together in a single turn."))
+	for c in [sort_btn, filter_btn, mode_btn]:
+		c.focus_mode = Control.FOCUS_NONE
+		controls.add_child(c)
+	col.add_child(controls)
+	var search_row := HBoxContainer.new()
+	search_row.add_theme_constant_override("separation", 6)
 	var search := LineEdit.new()
 	search.placeholder_text = "Search carried items..."
 	search.text = _inv_query
@@ -4279,11 +4413,73 @@ func _show_inventory() -> void:
 	search.text_changed.connect(func(t: String) -> void:
 		_inv_query = t
 		_fill_carried(carried))
-	for c in [sort_btn, filter_btn]:
-		c.focus_mode = Control.FOCUS_NONE
-		controls.add_child(c)
-	col.add_child(controls)
-	col.add_child(search)
+	var clear_q := _btn("×", func() -> void:
+		_inv_query = ""
+		search.text = ""
+		_fill_carried(carried), 36.0 * settings.text_scale())
+	clear_q.focus_mode = Control.FOCUS_NONE
+	_overlay_bind(clear_q, Explain.make("Clear Search", "Clears the Pack search box."))
+	search_row.add_child(search)
+	search_row.add_child(clear_q)
+	col.add_child(search_row)
+	if drop_mode:
+		var drop_bar := HBoxContainer.new()
+		drop_bar.add_theme_constant_override("separation", 6)
+		var low_indices: Array[int] = []
+		for li in p.inventory.size():
+			if Assist.is_inferior_duplicate(world, p.inventory[li]):
+				low_indices.append(li)
+		var sel_list: Array[int] = []
+		var sel_precious := false
+		for sk in _drop_selected:
+			var si := int(sk)
+			if si >= 0 and si < p.inventory.size():
+				sel_list.append(si)
+				var sit := p.inventory[si]
+				if String(sit.def(db).get("kind", "")) == "relic" or sit.rarity in ["rare", "artifact"]:
+					sel_precious = true
+		var drop_sel_btn := _btn("Drop Selected (%d)" % sel_list.size(), func() -> void:
+			if sel_list.is_empty():
+				return
+			var commit := func() -> void:
+				world.player_drop_many(sel_list)
+				_drop_selected.clear()
+				_after_action()
+				if p.inventory.is_empty():
+					_inv_drop_mode = false
+					_close_overlay()
+				else:
+					_show_inventory()
+			if sel_precious:
+				_confirm("Drop %d items?" % sel_list.size(), "Your selection includes rare, artifact, or relic gear. Dropped items stay on this floor.", "Drop All", commit, _show_inventory)
+			else:
+				commit.call())
+		drop_sel_btn.disabled = sel_list.is_empty()
+		drop_sel_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var drop_low_btn := _btn("Drop [low] (%d)" % low_indices.size(), func() -> void:
+			if low_indices.is_empty():
+				return
+			world.player_drop_many(low_indices)
+			_drop_selected.clear()
+			_after_action()
+			if p.inventory.is_empty():
+				_inv_drop_mode = false
+				_close_overlay()
+			else:
+				_show_inventory())
+		drop_low_btn.disabled = low_indices.is_empty()
+		drop_low_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var sel_all_btn := _btn("All" if sel_list.size() < p.inventory.size() else "None", func() -> void:
+			if _drop_selected.size() < p.inventory.size():
+				for ai in p.inventory.size():
+					_drop_selected[ai] = true
+			else:
+				_drop_selected.clear()
+			_show_inventory(), 64.0 * settings.text_scale())
+		for db_btn in [drop_sel_btn, drop_low_btn, sel_all_btn]:
+			db_btn.focus_mode = Control.FOCUS_NONE
+			drop_bar.add_child(db_btn)
+		col.add_child(drop_bar)
 	col.add_child(carried)
 	var carried_first := _fill_carried(carried)
 	if first == null:
@@ -4341,21 +4537,14 @@ func _fill_carried(box: VBoxContainer) -> Button:
 					tags += " [▼]"
 				if Assist.is_inferior_duplicate(world, it):
 					tags += " [low]"
-		var b := _btn(world.item_name(it) + tags, func() -> void:
+		var sel_prefix := ("[✓] " if _drop_selected.has(idx) else "[ ] ") if drop_mode else ""
+		var b := _btn(sel_prefix + world.item_name(it) + tags, func() -> void:
 			if drop_mode:
-				var d := it.def(db)
-				var precious := String(d["kind"]) == "relic" or it.rarity in ["rare", "artifact"]
-				if precious:
-					_confirm("Drop %s?" % world.item_name(it), "It stays on this floor; you can come back for it.", "Drop it",
-						func() -> void:
-							_close_overlay()
-							world.player_drop(idx)
-							_after_action(),
-						_act_drop)
+				if _drop_selected.has(idx):
+					_drop_selected.erase(idx)
 				else:
-					_close_overlay()
-					world.player_drop(idx)
-					_after_action()
+					_drop_selected[idx] = true
+				_show_inventory()
 			else:
 				_show_item(it, idx, ""))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
