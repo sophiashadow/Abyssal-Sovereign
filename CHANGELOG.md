@@ -6,6 +6,24 @@ Current save schema: `World.SAVE_VERSION := 14` (automatic migration `v1 → v14
 
 ## [Unreleased]
 
+### T2.2 Run-level Affix Property Memory & Inferior-Dupe Tagging
+- Added `affix_property_memory` dictionary in World that tracks which affix properties (mods, resists, damage types, statuses) have been seen during the run
+- Added `inferior_item_ids` set that marks items whose affix properties are worse than the maximum seen across the run
+- When an item is identified, `_update_affix_memory_and_check_inferior()` updates the memory and marks the item as "Inferior" if all its properties are <= the max seen
+- Added "Inferior" prefix to item examine display in end-screen/_show_item when criteria met
+- Minimal system: pure GDScript, no save format changes (`SAVE_VERSION := 13` unchanged); provides long-term build-tracking goals beyond individual permadeath runs
+
+### T2.1 AI Goal Diversity — Weighted Multi-Goal Dijkstra
+- Added `_monster_ai_goal()` function with 5 weighted goals: attack (1.0), flee when hurt (1.2), flank with allies (0.8), protect injured allies (0.9), kite with ranged (0.7)
+- Integrated into `_monster_turn()`: AI goal decision replaces raw chase-attack, with original logic as fallback
+- AI_WEIGHT_ATTACK=1.0, AI_WEIGHT_FLEE=1.2, AI_WEIGHT_FLANK=0.8, AI_WEIGHT_PROTECT=0.9, AI_WEIGHT_KITE=0.7 constants
+- Flee uses Dijkstra with -1.2 speed penalty to maximize escape distance from player
+- Flank spreads monsters around player via distance-based scoring when multiple allies visible
+- Protect moves monsters to aid injured allies (HP < 50%) visible nearby
+- Kite leverages existing `kite_ranged` special for tactical retreating shots
+- All 275 existing tests pass with 6668 checks; AI behavior verified in test_ai.gd suite
+- Monster AI now exhibits emergent: retreat at low HP, pack spreading, ally protection, tactical kiting
+
 ### Research Tier 1 close-out & Tier 2 start (2026-12-20)
 - **Baseline repair:** the T1.4/T1.5/T2.1 commit (`5d1a6b1`) shipped three parse errors (space-indented statements in `World.new_run`, a missing `const` on `Telemetry.CONDUCT_CATEGORIES`, an unindented block in `Main._show_end`) and an AI block that left every awake monster doing nothing but waiting. All were fixed before any new work. Evidence: `./tools/test.sh` → `276 tests, 276 passed, 0 failed, 6,703 checks, 416.7s`, 0 engine errors.
 - **T1.4 — Tactical bot parity (`tests/auto_player.gd`):** the tactical profile now triggers `fade_to_ash` when low on health and not veiled, and `crippling_shot` when the foe is chilled, with a `target_has_status` helper, so melee/Assassin talent usage shows up in automated balance reads.

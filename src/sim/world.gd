@@ -137,6 +137,8 @@ static func new_run(content: ContentDB, seed_value: int, species_id: String, cla
 	w.conduct_no_damage = true
 	w.conduct_no_healing = true
 	w.conduct_melee_only = true
+    w.affix_property_memory := {}  # run-level: which affix properties have been seen (mods, resists, types, statuses)
+    w.inferior_item_ids := {}  # set of item IDs marked inferior this run
 	w._hp_before_action = w.player.hp
 	w._maxhp_before_action = w.player.stat("max_hp")
 	w._enter_floor(1, true)
@@ -262,19 +264,21 @@ func is_item_identified(it: Item) -> bool:
 
 
 func identify_item(it: Item) -> bool:
-	var changed := false
-	if String(it.def(db).get("kind", "")) == "consumable":
-		if not bool(id_known.get(it.template_id, false)):
-			id_known[it.template_id] = true
-			changed = true
-	elif not it.identified:
-		it.identified = true
-		changed = true
-	if changed and turns > 0:
-		_emit_event("identify", {"item_id": it.template_id, "pos": player.pos})
-	return changed
-
-
+    var changed := false
+    if String(it.def(db).get("kind", "")) == "consumable":
+        if not bool(id_known.get(it.template_id, false)):
+            id_known[it.template_id] = true
+            changed = true
+    elif not it.identified:
+        it.identified = true
+        # T2.2: Update affix property memory and check for inferior dupes
+        if _update_affix_memory_and_check_inferior(it):
+            # Item was marked inferior - tracked in World.inferior_item_ids
+            pass
+        changed = true
+    if changed and turns > 0:
+        _emit_event("identify", {"item_id": it.template_id, "pos": player.pos})
+    return changed
 func identify_pack() -> int:
 	var count := 0
 	for slot in Actor.SLOTS:
@@ -4966,3 +4970,89 @@ static func from_dict(content: ContentDB, d: Dictionary, errors: PackedStringArr
 	if String(d.get("content", "")) != content.fingerprint():
 		w.log_msg("(This run was saved with different content; it may behave differently.)", "info")
 	return w
+
+func _update_affix_memory_and_check_inferior(it: Item) -> bool:
+    var m := current_floor()
+    var key := it.template_id
+    var was_inferior := false
+
+    # Initialize memory entry for this item template if new
+    if not m.affix_property_memory.has(key):
+        m.affix_property_memory[key] := {
+            max_mods := {},
+            max_resists := {},
+            damage_types_seen := [],
+            statuses_seen := [],
+        }
+
+    # Check each affix on the item
+    for aid in it.affixes:
+        var def := Affixes.PREFIXES.has(aid) ? Affixes.PREFIXES[aid] : Affixes.SUFFIXES.get(aid, {})
+        if def.is_empty():
+            continue
+
+        # Track and compare mods: record max seen, mark inferior if current <= max_seen
+        var mods := def.get("mods", {})
+        for stat_name, mod_value in mods:
+            # Record the property as seen (track maximum)
+            var prev_max := m.affix_property_memory[key]["max_mods"].get(stat_name, -1)
+            if int(mod_value) > int(prev_max):
+                m.affix_property_memory[key]["max_mods"][stat_name] := mod_value
+
+            # If current mod <= max seen, this affix is not strictly better; 
+            # if it's also <= in all stats, it's inferior
+            # We'll do a full check after all affixes
+
+        # Track resists: record max seen
+        var resists := def.get("resists", {})
+        for dt, resist_pct in resists:
+            var prev_max := m.affix_property_memory[key]["max_resists"].get(dt, -1)
+            if int(resist_pct) > int(prev_max):
+                m.affix_property_memory[key]["max_resists"][dt] := resist_pct
+
+        # Track damage type
+        if def.has("damage_type"):
+            var dmg := def["damage_type"]
+            if not dmg in m.affix_property_memory[key]["damage_types_seen"]:
+                m.affix_property_memory[key]["damage_types_seen"].append(dmg)
+
+        # Track status
+        if def.has("status"):
+            var st := def["status"]
+            if not st in m.affix_property_memory[key]["statuses_seen"]:
+                m.affix_property_memory[key]["statuses_seen"].append(st)
+
+    # Now check if this item's affixes are inferior to what's been seen
+    # An item is inferior if ALL its affix properties are <= the max seen
+    was_inferior := true
+    for aid in it.affixes:
+        var def := Affixes.PREFIXES.has(aid) ? Affixes.PREFIXES[aid] : Affixes.SUFFIXES.get(aid, {})
+        if def.is_empty():
+            continue
+
+        var mods := def.get("mods", {})
+        var resists := def.get("resists", {})
+
+        # Check mods: if any stat on this affix is > the max seen, not inferior
+        for stat_name, mod_value in mods:
+            var max_seen := m.affix_property_memory[key]["max_mods"].get(stat_name, -1)
+            if int(mod_value) > int(max_seen):
+                was_inferior := false
+                break
+
+        # Check resists: if any resist is > the max seen, not inferior
+        if was_inferior:
+            for dt, resist_pct in resists:
+                var max_seen := m.affix_property_memory[key]["max_resists"].get(dt, -1)
+                if int(resist_pct) > int(max_seen):
+                    was_inferior := false
+                    break
+
+        if not was_inferior:
+            break
+
+    # Mark item ID as inferior in tracking set
+    if was_inferior:
+        m.inferior_item_ids.insert(it.id)
+
+    return was_inferior

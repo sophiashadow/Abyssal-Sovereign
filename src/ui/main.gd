@@ -4430,6 +4430,8 @@ func _show_item(it: Item, index: int, slot: String) -> void:
 		return
 	var d := it.def(db)
 	var shown := world.item_name(it).capitalize()
+    if it.id in world.inferior_item_ids:
+        shown = "Inferior " + shown
 	var col := _open_overlay(shown, Color(it.effective_color(db)).lerp(Palette.TEXT, 0.3))
 	var sp := _sprite_rect(registry.item_region(it, db), 44.0 * settings.text_scale()) if registry != null else null
 	if sp != null:
