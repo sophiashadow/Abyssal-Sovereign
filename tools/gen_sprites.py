@@ -93,12 +93,21 @@ def outline_sprite(im: Image.Image, edge=VOID) -> Image.Image:
     return out
 
 
-def shade_volume(im: Image.Image, strength: float = 0.22) -> Image.Image:
-    """Applies subtle top-left keylight & bottom-right shadow to opaque pixels."""
+def shade_volume(im: Image.Image, strength: float = 0.24) -> Image.Image:
+    """Applies directional top-left warm keylight and hue-shifted porphyry/void shadows."""
     px = im.load()
     w, h = im.size
     out = im.copy()
     opx = out.load()
+    min_x, max_x = w, 0
+    for y in range(h):
+        for x in range(w):
+            if px[x, y][3] >= 200 and px[x, y][:3] != VOID[:3]:
+                if x < min_x:
+                    min_x = x
+                if x > max_x:
+                    max_x = x
+    span_x = max(1.0, float(max_x - min_x))
     for y in range(h):
         for x in range(w):
             c = px[x, y]
@@ -108,10 +117,21 @@ def shade_volume(im: Image.Image, strength: float = 0.22) -> Image.Image:
             left_open = x == 0 or px[x - 1, y][3] < 30
             down_open = y == h - 1 or px[x, y + 1][3] < 30
             right_open = x == w - 1 or px[x + 1, y][3] < 30
+            nx = (float(x - min_x) / span_x) - 0.5  # -0.5 left -> +0.5 right
+            ny = (float(y) / float(h)) - 0.35
+            res = c
             if up_open or left_open:
-                opx[x, y] = hi(c, strength)
+                res = mix(c, IVORY, strength * 0.65)
             elif down_open or right_open:
-                opx[x, y] = sh(c, strength * 1.1)
+                res = mix(c, PORPHYRY_DK, strength * 1.15)
+                res = mix(res, VOID, strength * 0.55)
+            elif nx < -0.15 and ny < 0.28:
+                res = mix(c, IVORY, strength * 0.22)
+            elif nx > 0.22:
+                res = mix(res, PORPHYRY_DK, strength * 0.42)
+            elif ny > 0.42:
+                res = mix(res, VOID, strength * 0.30)
+            opx[x, y] = (res[0], res[1], res[2], c[3])
     return out
 
 
@@ -159,13 +179,21 @@ def draw_sphere_tile_atlas(sphere_num: int, theme: dict) -> tuple[Sheet, dict[st
         t, d, _, _ = s.next_tile(key)
         d.rectangle([0, 0, 31, 31], fill=fl_base)
         px = t.load()
+        # Subtle slab-by-slab tonal variation so flagstones read as carved stone
+        slab_shift = ((v % 2) * 0.04)
+        fl_hi = mix(fl_base, IVORY, 0.05 + slab_shift * 0.4)
+        fl_lo = mix(fl_base, VOID, 0.08 + slab_shift * 0.5)
         for y in range(32):
             for x in range(32):
                 r = hsh(x, y, sphere_num * 41 + v * 7)
-                if r < 26:
+                top_slab = y < 16
+                left_slab = x < (8 if (v % 2 == 1) else 16) if top_slab else x < (((8 if (v % 2 == 1) else 16) + 12) % 32)
+                if r < 22:
                     px[x, y] = fl_alt
-                elif r > 240 and ((x + y) % 2 == 0):
-                    px[x, y] = mix(fl_base, mortar, 0.45)
+                elif r > 242 and ((x + y) % 2 == 0):
+                    px[x, y] = mix(fl_base, mortar, 0.42)
+                elif ((x * 3 + y * 5 + v) % 11 == 0) and r > 180:
+                    px[x, y] = fl_hi if (top_slab == left_slab) else fl_lo
         # Beveled flagstone grid
         for gy in (0, 16):
             d.line([(0, gy), (31, gy)], fill=mortar)
@@ -220,57 +248,67 @@ def draw_sphere_tile_atlas(sphere_num: int, theme: dict) -> tuple[Sheet, dict[st
         d.line([(0, 9), (31, 9)], fill=mix(wl_cap, VOID, 0.40))
         d.line([(0, 10), (31, 10)], fill=VOID)
         d.line([(0, 11), (31, 11)], fill=mix(wl_face, VOID, 0.55))
-        # Subtle dither on wall cap
+        # Subtle stone texture dither on wall cap and front face
         px = t.load()
         for y in range(2, 9):
             for x in range(32):
-                if hsh(x, y, sphere_num * 19 + v) < 28:
-                    px[x, y] = mix(wl_cap, VOID, 0.2)
+                hr = hsh(x, y, sphere_num * 19 + v)
+                if hr < 34:
+                    px[x, y] = mix(wl_cap, VOID, 0.22)
+                elif hr > 234:
+                    px[x, y] = mix(wl_cap, IVORY, 0.08)
+        for y in range(12, 31):
+            for x in range(32):
+                hr = hsh(x, y, sphere_num * 53 + v * 13)
+                if hr < 24:
+                    px[x, y] = mix(wl_face, VOID, 0.22)
+                elif hr > 242:
+                    px[x, y] = mix(wl_face, IVORY, 0.06)
         # Courses on front face
         for by in (17, 24):
-            d.line([(0, by), (31, by)], fill=mix(wl_face, VOID, 0.45))
-            d.line([(0, by + 1), (31, by + 1)], fill=mix(wl_face, IVORY, 0.08))
+            d.line([(0, by), (31, by)], fill=mix(wl_face, VOID, 0.48))
+            d.line([(0, by + 1), (31, by + 1)], fill=mix(wl_face, IVORY, 0.07))
         for bx in (7, 21):
-            d.line([(bx, 11), (bx, 17)], fill=mix(wl_face, VOID, 0.45))
-            d.line([((bx + 8) % 32, 18), ((bx + 8) % 32, 24)], fill=mix(wl_face, VOID, 0.45))
-            d.line([((bx + 3) % 32, 25), ((bx + 3) % 32, 31)], fill=mix(wl_face, VOID, 0.45))
+            d.line([(bx, 11), (bx, 17)], fill=mix(wl_face, VOID, 0.48))
+            d.line([((bx + 8) % 32, 18), ((bx + 8) % 32, 24)], fill=mix(wl_face, VOID, 0.48))
+            d.line([((bx + 3) % 32, 25), ((bx + 3) % 32, 31)], fill=mix(wl_face, VOID, 0.48))
 
         if v == 1:
             if st == "brass":
-                d.rectangle([9, 13, 22, 25], fill=mix(wl_face, GOLD, 0.26), outline=accent)
-                d.line([(16, 14), (16, 24)], fill=VOID)
-                d.point([(11, 15), (20, 15), (11, 23), (20, 23)], fill=GOLD_HI)
+                d.rectangle([10, 14, 21, 24], fill=mix(wl_face, GOLD, 0.16), outline=mix(wl_cap, accent, 0.35))
+                d.line([(16, 15), (16, 23)], fill=mix(wl_face, VOID, 0.65))
+                d.point([(11, 15), (20, 15), (11, 23), (20, 23)], fill=mix(GOLD_HI, wl_face, 0.45))
             elif st == "choir":
-                d.arc([9, 12, 22, 26], 180, 360, fill=GOLD, width=2)
-                d.rectangle([11, 17, 20, 25], fill=PORPHYRY_DK, outline=GOLD_DK)
-                d.line([(16, 18), (16, 24)], fill=LUX)
+                d.arc([10, 13, 21, 25], 180, 360, fill=mix(GOLD, wl_face, 0.42), width=1)
+                d.rectangle([12, 17, 19, 24], fill=mix(PORPHYRY_DK, VOID, 0.35), outline=mix(GOLD_DK, wl_face, 0.35))
+                d.line([(16, 18), (16, 23)], fill=mix(LUX, wl_face, 0.55))
             elif st == "solar":
-                d.ellipse([10, 13, 21, 24], fill=mix(wl_face, FALSE_SUN, 0.35), outline=FALSE_SUN)
-                d.ellipse([13, 16, 18, 21], fill=IVORY)
+                d.ellipse([11, 14, 20, 23], fill=mix(wl_face, FALSE_SUN, 0.22), outline=mix(FALSE_SUN, wl_face, 0.45))
+                d.ellipse([14, 17, 17, 20], fill=mix(IVORY, wl_face, 0.45))
             elif st == "iron":
-                d.rectangle([8, 12, 23, 26], fill=IRON_DK, outline=IRON_HI)
+                d.rectangle([9, 13, 22, 25], fill=mix(IRON_DK, VOID, 0.3), outline=mix(IRON_HI, wl_face, 0.4))
                 for gx in (12, 16, 20):
-                    d.line([(gx, 13), (gx, 25)], fill=IRON)
+                    d.line([(gx, 14), (gx, 24)], fill=mix(IRON, VOID, 0.25))
             elif st == "imperial":
-                d.rectangle([10, 13, 21, 25], fill=PORPHYRY_LT, outline=GOLD)
-                d.ellipse([13, 16, 18, 21], fill=BLOOD, outline=GOLD_HI)
+                d.rectangle([11, 14, 20, 24], fill=mix(PORPHYRY_LT, wl_face, 0.4), outline=mix(GOLD, wl_face, 0.42))
+                d.ellipse([14, 17, 17, 20], fill=mix(BLOOD, wl_face, 0.3), outline=mix(GOLD_HI, wl_face, 0.45))
             elif st == "sealed":
-                d.polygon([(16, 12), (22, 18), (16, 25), (10, 18)], fill=VOID, outline=LUX)
-                d.point([(16, 18)], fill=IVORY)
+                d.polygon([(16, 13), (21, 18), (16, 24), (11, 18)], fill=mix(VOID, wl_face, 0.25), outline=mix(LUX, wl_face, 0.42))
+                d.point([(16, 18)], fill=mix(IVORY, wl_face, 0.45))
             else:
-                # Ossuary skull niche
-                d.rectangle([10, 13, 21, 25], fill=VOID, outline=mix(wl_cap, accent, 0.4))
-                d.ellipse([12, 15, 19, 21], fill=mix(RECORD, wl_face, 0.25))
-                d.point([(14, 18), (17, 18)], fill=VOID)
+                # Subtle recessed ossuary niche (low contrast so masonry stays matte)
+                d.rectangle([11, 14, 20, 24], fill=mix(VOID, wl_face, 0.25), outline=mix(wl_cap, accent, 0.22))
+                d.ellipse([13, 16, 18, 21], fill=mix(RECORD, wl_face, 0.62))
+                d.point([(14, 18), (17, 18)], fill=mix(VOID, wl_face, 0.15))
         elif v == 2:
-            # Carved tally / iron bracket
-            d.line([(9, 15), (22, 15)], fill=accent)
-            for tx in (11, 15, 19):
-                d.line([(tx, 17), (tx, 22)], fill=mix(accent, RECORD, 0.45))
+            # Faint weathered masonry crack & subtle chalk tally
+            d.line([(10, 15), (20, 15)], fill=mix(wl_face, accent, 0.32))
+            for tx in (12, 15, 18):
+                d.line([(tx, 17), (tx, 21)], fill=mix(wl_face, RECORD, 0.28))
         elif v == 3:
             d.line([(4, 3), (10, 7)], fill=mix(wl_cap, VOID, 0.55))
-            d.rectangle([22, 19, 25, 22], fill=IRON_HI, outline=VOID)
-        d.line([(0, 31), (31, 31)], fill=mix(wl_face, VOID, 0.6))
+            d.rectangle([22, 19, 25, 22], fill=mix(IRON_HI, wl_face, 0.45), outline=mix(VOID, wl_face, 0.3))
+        d.line([(0, 31), (31, 31)], fill=mix(wl_face, VOID, 0.62))
         s.commit(key, t)
         tile_rects[key] = s.rects[key]
 
@@ -282,28 +320,33 @@ def draw_sphere_tile_atlas(sphere_num: int, theme: dict) -> tuple[Sheet, dict[st
         d.line([(0, 16), (31, 16)], fill=mortar)
         return t, d
 
-    # Stairs down (2) & stairs up (3)
+    # Stairs down (2) & stairs up (3) — recessed stone ledger-wells
     k = f"s{sphere_num}:2"
     s.next_tile(k)
     t, d = floor_underlay()
-    d.rectangle([4, 4, 27, 27], fill=VOID, outline=GOLD)
-    d.rectangle([5, 5, 26, 26], outline=GOLD_DK)
+    d.rectangle([3, 3, 28, 28], fill=VOID, outline=mix(wl_cap, GOLD, 0.45))
+    d.rectangle([4, 4, 27, 27], fill=VOID, outline=GOLD_DK)
+    d.rectangle([5, 5, 26, 26], outline=mix(GOLD, VOID, 0.45))
     for idx, step_y in enumerate(range(7, 24, 4)):
-        col = mix(GOLD_HI, VOID, idx * 0.16)
+        col = mix(GOLD_HI, VOID, 0.14 + idx * 0.18)
         d.rectangle([6 + idx * 2, step_y, 25, step_y + 2], fill=col)
+        d.line([(6 + idx * 2, step_y), (25, step_y)], fill=mix(col, IVORY, 0.25))
         d.line([(6 + idx * 2, step_y + 2), (25, step_y + 2)], fill=VOID)
-    d.polygon([(16, 26), (11, 20), (21, 20)], fill=FALSE_SUN, outline=VOID)
+    d.polygon([(16, 26), (12, 21), (20, 21)], fill=FALSE_SUN, outline=VOID)
     s.commit(k, t)
     tile_rects[k] = s.rects[k]
 
     k = f"s{sphere_num}:3"
     s.next_tile(k)
     t, d = floor_underlay()
-    d.rectangle([4, 4, 27, 27], fill=mix(fl_base, SILVER, 0.18), outline=RECORD)
+    d.rectangle([3, 3, 28, 28], fill=mix(fl_base, VOID, 0.45), outline=mix(wl_cap, SILVER, 0.45))
+    d.rectangle([4, 4, 27, 27], fill=mix(fl_base, VOID, 0.35), outline=mix(RECORD, VOID, 0.35))
     for idx, step_y in enumerate(range(22, 6, -4)):
-        col = mix(IVORY, SILVER_DK, idx * 0.16)
+        col = mix(SILVER, VOID, 0.18 + idx * 0.15)
         d.rectangle([6, step_y, 25 - idx * 2, step_y + 2], fill=col)
-    d.polygon([(16, 5), (11, 11), (21, 11)], fill=IVORY, outline=VOID)
+        d.line([(6, step_y), (25 - idx * 2, step_y)], fill=mix(col, IVORY, 0.28))
+        d.line([(6, step_y + 2), (25 - idx * 2, step_y + 2)], fill=VOID)
+    d.polygon([(16, 5), (12, 10), (20, 10)], fill=mix(IVORY, SILVER, 0.3), outline=VOID)
     s.commit(k, t)
     tile_rects[k] = s.rects[k]
 
@@ -311,13 +354,16 @@ def draw_sphere_tile_atlas(sphere_num: int, theme: dict) -> tuple[Sheet, dict[st
     k = f"s{sphere_num}:4"
     s.next_tile(k)
     t, d = floor_underlay()
-    d.rectangle([4, 2, 27, 29], fill=IRON_DK, outline=ALERT)
-    d.rectangle([6, 4, 25, 27], fill=PORPHYRY_DK, outline=IRON)
+    d.rectangle([3, 2, 28, 29], fill=VOID, outline=mix(ALERT, BLOOD, 0.35))
+    d.rectangle([5, 3, 26, 28], fill=IRON_DK, outline=IRON)
+    d.rectangle([6, 4, 25, 27], fill=PORPHYRY_DK, outline=IRON_DK)
     d.line([(16, 4), (16, 27)], fill=VOID, width=2)
     d.line([(7, 9), (24, 9)], fill=IRON_HI)
     d.line([(7, 22), (24, 22)], fill=IRON_HI)
+    d.point([(8, 6), (23, 6), (8, 25), (23, 25)], fill=IRON_HI)
     d.ellipse([11, 11, 21, 21], fill=BLOOD, outline=ALERT)
     d.ellipse([14, 14, 18, 18], fill=FALSE_SUN)
+    d.point([(15, 14)], fill=IVORY)
     s.commit(k, t)
     tile_rects[k] = s.rects[k]
 
@@ -620,27 +666,34 @@ def draw_avatars_full() -> tuple[Sheet, dict[str, list[int]]]:
         s.next_tile(key)
         t = Image.new("RGBA", (32, 32), VOID_T)
         d = ImageDraw.Draw(t)
-        # Contact shadow
-        d.ellipse([8, 26, 24, 30], fill=(8, 6, 9, 150))
-        # Boots
-        d.rectangle([11, 25, 14, 28], fill=IRON_DK)
-        d.rectangle([18, 25, 21, 28], fill=IRON_DK)
-        # Cloak & torso silhouette (humanoid shoulders + tapered robe)
-        d.polygon([(12, 12), (20, 12), (24, 26), (8, 26)], fill=body_c, outline=trim_c)
-        d.rectangle([13, 13, 19, 22], fill=mix(body_c, trim_c, 0.18))
+        # Boots (no baked grey pedestal — MapView renders soft contact shadow)
+        d.rectangle([11, 25, 14, 28], fill=mix(IRON_DK, VOID, 0.2))
+        d.rectangle([18, 25, 21, 28], fill=mix(IRON_DK, VOID, 0.2))
+        d.line([(11, 28), (14, 28)], fill=VOID)
+        d.line([(18, 28), (21, 28)], fill=VOID)
+        # Flowing cloak with shoulders, pinched waist & tattered hem
+        d.polygon([(9, 13), (23, 13), (22, 18), (24, 26), (19, 25), (16, 27), (13, 25), (8, 26), (10, 18)], fill=body_c, outline=trim_c)
+        # Inner surcoat & vertical cloak folds
+        d.polygon([(13, 13), (19, 13), (18, 24), (14, 24)], fill=mix(body_c, trim_c, 0.20))
+        d.line([(11, 15), (10, 25)], fill=mix(body_c, VOID, 0.42))
+        d.line([(21, 15), (22, 25)], fill=mix(body_c, VOID, 0.42))
         d.line([(16, 13), (16, 25)], fill=trim_c)
-        # Belt
+        # Shoulder mantle / collar & belt clasp
+        d.line([(10, 13), (22, 13)], fill=mix(trim_c, IVORY, 0.25))
         d.line([(11, 19), (21, 19)], fill=trim_c)
+        d.rectangle([15, 18, 17, 20], fill=GOLD_HI, outline=VOID)
         # Head / helm / hood
         d.ellipse([12, 4, 20, 12], fill=head_c, outline=trim_c)
         if style == "horned":
             d.line([(12, 6), (9, 2)], fill=EMBER, width=2)
             d.line([(20, 6), (23, 2)], fill=EMBER, width=2)
+            d.point([(9, 2), (23, 2)], fill=FALSE_SUN)
         elif style == "sallet":
-            d.rectangle([11, 4, 21, 9], fill=IRON_HI, outline=GOLD)
+            d.rectangle([11, 4, 21, 10], fill=IRON_HI, outline=GOLD)
             d.line([(12, 8), (20, 8)], fill=VOID)
+            d.point([(15, 6)], fill=IVORY)
         elif style == "shroud":
-            d.polygon([(16, 3), (22, 10), (10, 10)], outline=SILVER)
+            d.polygon([(16, 2), (22, 11), (10, 11)], outline=SILVER)
             d.line([(13, 10), (19, 10)], fill=RECORD)
         elif style == "veil":
             d.polygon([(16, 2), (22, 13), (10, 13)], outline=LUX)
@@ -652,7 +705,7 @@ def draw_avatars_full() -> tuple[Sheet, dict[str, list[int]]]:
         # Eyes
         if style != "sallet":
             d.point([(14, 8), (18, 8)], fill=FALSE_SUN if style == "horned" else IVORY)
-        t = shade_volume(t, 0.22)
+        t = shade_volume(t, 0.24)
         t = outline_sprite(t)
         s.commit(key, t)
         rects[key] = s.rects[key]
@@ -747,86 +800,142 @@ def draw_avatars_full() -> tuple[Sheet, dict[str, list[int]]]:
 
 
 def _draw_boss_bespoke(d: ImageDraw.ImageDraw, mid: str, col: tuple) -> None:
-    """Bespoke 26-30px silhouettes grounded on octagonal boss seal pedestals."""
-    d.ellipse([4, 24, 28, 30], fill=PORPHYRY_DK, outline=GOLD_HI)
-    d.line([(6, 27), (26, 27)], fill=GOLD_DK)
+    """Bespoke 26-30px silhouettes grounded on MapView's live boss seal & shadow."""
     if mid == "alley_rat_matriarch":
-        d.ellipse([5, 14, 23, 26], fill=sh(col, 0.25), outline=col)
-        d.ellipse([18, 10, 27, 18], fill=col, outline=ALERT)
-        d.polygon([(20, 9), (22, 5), (24, 10)], fill=BLOOD)
-        d.line([(3, 20), (8, 17)], fill=ALERT, width=2)
-        d.point([(24, 13)], fill=FALSE_SUN)
+        d.line([(2, 20), (6, 17), (9, 19)], fill=BLOOD, width=2)
+        d.ellipse([5, 13, 23, 24], fill=mix(col, VOID, 0.32), outline=col)
+        d.line([(8, 14), (19, 14)], fill=mix(col, IVORY, 0.18))
+        d.ellipse([18, 9, 27, 17], fill=col, outline=ALERT)
+        d.polygon([(20, 9), (22, 4), (24, 9)], fill=BLOOD)
+        d.polygon([(22, 9), (24, 5), (26, 9)], fill=GOLD_HI)  # tiny bone crown shard
+        d.line([(9, 23), (8, 28)], fill=mix(col, VOID, 0.35), width=2)
+        d.line([(13, 23), (13, 28)], fill=col, width=2)
+        d.line([(18, 23), (18, 28)], fill=mix(col, VOID, 0.35), width=2)
+        d.line([(22, 22), (23, 28)], fill=col, width=2)
+        d.point([(24, 12)], fill=FALSE_SUN)
     elif mid == "chapel_penitent_warden":
-        d.polygon([(16, 8), (25, 27), (7, 27)], fill=PORPHYRY, outline=col)
+        d.polygon([(9, 11), (23, 11), (22, 18), (25, 27), (19, 25), (16, 28), (13, 25), (7, 27), (10, 18)], fill=PORPHYRY, outline=col)
+        d.line([(16, 12), (16, 26)], fill=GOLD)
+        d.line([(10, 12), (22, 12)], fill=mix(GOLD_HI, IVORY, 0.25))
         d.ellipse([12, 3, 20, 11], fill=IRON_HI, outline=GOLD)
-        d.line([(6, 8), (6, 26)], fill=GOLD_HI, width=2)
+        d.line([(13, 7), (19, 7)], fill=VOID)
+        d.point([(14, 7), (18, 7)], fill=FALSE_SUN)
+        d.line([(6, 7), (6, 27)], fill=GOLD_HI, width=2)
+        d.line([(4, 10), (8, 10)], fill=FALSE_SUN)
         d.line([(25, 12), (28, 22)], fill=BLOOD, width=2)
     elif mid == "vault_enumerator":
-        d.rectangle([9, 10, 23, 26], fill=IRON_DK, outline=GOLD_HI)
+        d.rectangle([10, 23, 14, 28], fill=IRON_DK, outline=GOLD_DK)
+        d.rectangle([18, 23, 22, 28], fill=IRON_DK, outline=GOLD_DK)
+        d.polygon([(8, 11), (24, 11), (25, 24), (7, 24)], fill=IRON_DK, outline=GOLD_HI)
+        d.line([(16, 11), (16, 23)], fill=GOLD)
         d.polygon([(12, 3), (20, 3), (21, 10), (11, 10)], fill=GOLD, outline=IVORY)
+        d.line([(12, 7), (20, 7)], fill=VOID)
         d.line([(6, 9), (26, 9)], fill=FALSE_SUN, width=2)
-        d.ellipse([4, 11, 9, 16], outline=GOLD_HI)
-        d.ellipse([23, 11, 28, 16], outline=GOLD_HI)
+        d.ellipse([3, 11, 9, 17], outline=GOLD_HI)
+        d.ellipse([23, 11, 29, 17], outline=GOLD_HI)
     elif mid == "archivist_severin":
-        d.polygon([(16, 7), (24, 27), (8, 27)], fill=PORPHYRY_LT, outline=SILVER)
+        d.polygon([(10, 11), (22, 11), (25, 27), (19, 25), (16, 28), (13, 25), (7, 27)], fill=PORPHYRY_LT, outline=SILVER)
+        d.line([(16, 11), (16, 26)], fill=LUX)
         d.rectangle([12, 3, 20, 9], fill=RECORD, outline=LUX)
-        d.rectangle([5, 12, 11, 20], fill=IVORY, outline=GOLD)
-        d.line([(24, 7), (24, 26)], fill=LUX, width=2)
+        d.point([(14, 6), (18, 6)], fill=LUX)
+        d.rectangle([4, 12, 11, 21], fill=IVORY, outline=GOLD)
+        d.line([(6, 15), (9, 15)], fill=PORPHYRY_DK)
+        d.line([(24, 6), (24, 27)], fill=LUX, width=2)
+        d.ellipse([22, 3, 26, 7], fill=IVORY, outline=LUX)
     elif mid == "choir_cantor_prime":
-        d.polygon([(16, 9), (25, 27), (7, 27)], fill=PORPHYRY, outline=GOLD_HI)
+        d.polygon([(9, 11), (23, 11), (25, 27), (19, 25), (16, 28), (13, 25), (7, 27)], fill=PORPHYRY, outline=GOLD_HI)
+        d.line([(16, 12), (16, 26)], fill=GOLD_HI)
         d.polygon([(16, 1), (21, 10), (11, 10)], fill=GOLD, outline=IVORY)
-        d.line([(6, 6), (6, 25)], fill=FALSE_SUN, width=2)
+        d.line([(13, 7), (19, 7)], fill=PORPHYRY_DK)
+        d.line([(6, 6), (6, 26)], fill=FALSE_SUN, width=2)
         d.ellipse([23, 13, 28, 19], fill=FALSE_SUN, outline=GOLD)
+        d.point([(25, 16)], fill=IVORY)
     elif mid == "master_smelter_prosay":
-        d.rectangle([8, 10, 24, 26], fill=BLOOD_DK, outline=EMBER)
+        d.rectangle([10, 23, 14, 28], fill=IRON_DK, outline=EMBER)
+        d.rectangle([18, 23, 22, 28], fill=IRON_DK, outline=EMBER)
+        d.polygon([(7, 10), (25, 10), (26, 24), (6, 24)], fill=BLOOD_DK, outline=EMBER)
+        d.line([(10, 17), (22, 17)], fill=FALSE_SUN)
         d.ellipse([11, 3, 21, 11], fill=EMBER, outline=FALSE_SUN)
-        d.line([(25, 4), (25, 26)], fill=FALSE_SUN, width=2)
-        d.ellipse([22, 3, 28, 9], fill=EMBER, outline=IVORY)
+        d.point([(14, 7), (18, 7)], fill=IVORY)
+        d.line([(26, 4), (26, 27)], fill=FALSE_SUN, width=2)
+        d.ellipse([22, 2, 29, 9], fill=EMBER, outline=IVORY)
     elif mid == "cantor_helios_prime":
-        d.polygon([(16, 8), (24, 27), (8, 27)], fill=GOLD_DK, outline=FALSE_SUN)
-        d.ellipse([11, 2, 21, 12], fill=FALSE_SUN, outline=IVORY)
         d.line([(5, 14), (27, 14)], fill=FALSE_SUN)
+        d.line([(8, 6), (24, 22)], fill=mix(FALSE_SUN, GOLD, 0.35))
+        d.line([(24, 6), (8, 22)], fill=mix(FALSE_SUN, GOLD, 0.35))
+        d.polygon([(9, 11), (23, 11), (24, 27), (8, 27)], fill=GOLD_DK, outline=FALSE_SUN)
+        d.line([(16, 12), (16, 26)], fill=IVORY)
+        d.ellipse([11, 2, 21, 12], fill=FALSE_SUN, outline=IVORY)
+        d.ellipse([14, 5, 18, 9], fill=IVORY)
     elif mid == "marshal_krell":
-        d.rectangle([9, 10, 23, 26], fill=IRON, outline=ALERT)
+        d.rectangle([10, 23, 14, 28], fill=IRON_DK)
+        d.rectangle([18, 23, 22, 28], fill=IRON_DK)
+        d.polygon([(8, 11), (24, 11), (23, 24), (9, 24)], fill=IRON, outline=ALERT)
+        d.line([(16, 12), (16, 23)], fill=SILVER)
+        d.rectangle([6, 10, 10, 15], fill=IRON_HI, outline=GOLD)
+        d.rectangle([22, 10, 26, 15], fill=IRON_HI, outline=GOLD)
         d.rectangle([11, 3, 21, 10], fill=IRON_HI, outline=GOLD)
-        d.line([(5, 4), (5, 26)], fill=SILVER, width=2)
-        d.polygon([(3, 4), (9, 7), (5, 12)], fill=BLOOD)
+        d.line([(12, 7), (20, 7)], fill=VOID)
+        d.line([(5, 3), (5, 27)], fill=SILVER, width=2)
+        d.polygon([(3, 4), (10, 7), (5, 13)], fill=BLOOD, outline=ALERT)
     elif mid == "iron_auditor":
-        d.rectangle([8, 8, 24, 26], fill=IRON_DK, outline=IRON_HI)
+        d.rectangle([10, 23, 14, 28], fill=IRON_DK)
+        d.rectangle([18, 23, 22, 28], fill=IRON_DK)
+        d.polygon([(7, 9), (25, 9), (25, 24), (7, 24)], fill=IRON_DK, outline=IRON_HI)
         d.rectangle([11, 4, 21, 10], fill=IRON_HI, outline=GOLD_HI)
-        d.line([(12, 16), (20, 16)], fill=GOLD_HI, width=2)
-        d.line([(26, 6), (26, 26)], fill=SILVER, width=2)
+        d.line([(12, 7), (20, 7)], fill=VOID)
+        d.line([(11, 15), (21, 15)], fill=GOLD_HI, width=2)
+        d.point([(16, 19)], fill=FALSE_SUN)
+        d.line([(26, 5), (26, 27)], fill=SILVER, width=2)
+        d.polygon([(24, 6), (28, 6), (26, 2)], fill=SILVER)
     elif mid == "binder_malakor":
-        d.polygon([(16, 3), (27, 16), (16, 28), (5, 16)], fill=VOID, outline=LUX)
+        d.line([(5, 6), (27, 25)], fill=SILVER)
+        d.line([(27, 6), (5, 25)], fill=SILVER)
+        d.polygon([(16, 2), (27, 15), (16, 28), (5, 15)], fill=VOID, outline=LUX)
+        d.polygon([(16, 7), (23, 15), (16, 23), (9, 15)], outline=GOLD)
         d.ellipse([11, 10, 21, 20], fill=LUX, outline=IVORY)
-        d.line([(6, 8), (26, 24)], fill=SILVER)
-        d.line([(26, 8), (6, 24)], fill=SILVER)
+        d.point([(16, 15)], fill=IVORY)
     elif mid == "commander_voss":
-        d.rectangle([9, 10, 23, 26], fill=PORPHYRY, outline=GOLD_HI)
+        d.rectangle([10, 23, 14, 28], fill=IRON_DK)
+        d.rectangle([18, 23, 22, 28], fill=IRON_DK)
+        d.polygon([(9, 11), (23, 11), (22, 24), (10, 24)], fill=PORPHYRY, outline=GOLD_HI)
+        d.line([(16, 12), (16, 23)], fill=GOLD_HI)
         d.polygon([(11, 3), (21, 3), (22, 10), (10, 10)], fill=GOLD, outline=IVORY)
-        d.polygon([(3, 12), (9, 12), (9, 23), (3, 23)], fill=IRON_DK, outline=GOLD_HI)
-        d.line([(25, 5), (25, 25)], fill=SILVER, width=2)
+        d.line([(12, 7), (20, 7)], fill=VOID)
+        d.polygon([(2, 12), (9, 12), (9, 22), (5, 25), (2, 22)], fill=IRON_DK, outline=GOLD_HI)
+        d.line([(25, 4), (25, 26)], fill=SILVER, width=2)
     elif mid == "decreer_octavius":
-        d.polygon([(16, 8), (25, 27), (7, 27)], fill=PORPHYRY_LT, outline=GOLD_HI)
-        d.polygon([(10, 8), (12, 2), (16, 6), (20, 2), (22, 8)], fill=FALSE_SUN, outline=IVORY)
-        d.line([(6, 6), (6, 26)], fill=GOLD_HI, width=2)
+        d.polygon([(9, 11), (23, 11), (25, 27), (19, 25), (16, 28), (13, 25), (7, 27)], fill=PORPHYRY_LT, outline=GOLD_HI)
+        d.line([(16, 11), (16, 26)], fill=FALSE_SUN)
+        d.ellipse([12, 6, 20, 12], fill=IVORY, outline=GOLD)
+        d.point([(14, 8), (18, 8)], fill=VOID)
+        d.polygon([(10, 7), (12, 1), (16, 5), (20, 1), (22, 7)], fill=FALSE_SUN, outline=IVORY)
+        d.line([(5, 5), (5, 27)], fill=GOLD_HI, width=2)
+        d.point([(5, 4)], fill=LUX)
     elif mid == "forge_warden_cyrus":
-        d.rectangle([7, 9, 25, 26], fill=IRON_DK, outline=EMBER)
+        d.rectangle([10, 23, 14, 28], fill=IRON_DK, outline=EMBER)
+        d.rectangle([18, 23, 22, 28], fill=IRON_DK, outline=EMBER)
+        d.polygon([(7, 9), (24, 9), (25, 24), (6, 24)], fill=IRON_DK, outline=EMBER)
+        d.line([(10, 16), (22, 16)], fill=EMBER)
         d.rectangle([11, 3, 21, 9], fill=EMBER, outline=GOLD_HI)
-        d.line([(26, 5), (26, 25)], fill=IRON_HI, width=3)
-        d.rectangle([22, 5, 29, 10], fill=EMBER, outline=GOLD)
+        d.point([(14, 6), (18, 6)], fill=IVORY)
+        d.line([(26, 4), (26, 26)], fill=IRON_HI, width=3)
+        d.rectangle([22, 4, 29, 10], fill=EMBER, outline=GOLD)
     elif mid == "jailer_of_the_seventh":
-        d.polygon([(16, 8), (24, 27), (8, 27)], fill=IRON_DK, outline=SILVER)
+        d.polygon([(9, 11), (23, 11), (24, 27), (19, 25), (16, 28), (13, 25), (8, 27)], fill=IRON_DK, outline=SILVER)
+        d.line([(16, 12), (16, 26)], fill=SILVER)
         d.ellipse([11, 2, 21, 10], fill=RECORD, outline=ALERT)
-        d.line([(6, 10), (10, 25)], fill=IRON_HI, width=2)
-        d.ellipse([22, 12, 27, 17], outline=GOLD_HI, width=2)
+        d.point([(14, 6), (18, 6)], fill=ALERT)
+        d.line([(5, 9), (9, 25)], fill=IRON_HI, width=2)
+        d.ellipse([22, 12, 28, 18], outline=GOLD_HI, width=2)
     elif mid == "preliator_sentinel":
-        d.polygon([(16, 6), (26, 26), (6, 26)], fill=PORPHYRY_DK, outline=FALSE_SUN)
+        d.polygon([(7, 10), (25, 10), (26, 26), (20, 24), (16, 28), (12, 24), (6, 26)], fill=PORPHYRY_DK, outline=FALSE_SUN)
         d.rectangle([10, 10, 22, 24], fill=IRON_DK, outline=GOLD_HI)
         d.polygon([(11, 3), (16, 0), (21, 3), (20, 10), (12, 10)], fill=FALSE_SUN, outline=IVORY)
-        d.line([(4, 4), (4, 27)], fill=LUX, width=2)
-        d.line([(27, 4), (27, 27)], fill=GOLD_HI, width=2)
+        d.line([(4, 3), (4, 28)], fill=LUX, width=2)
+        d.line([(27, 3), (27, 28)], fill=GOLD_HI, width=2)
         d.ellipse([13, 13, 19, 19], fill=LUX, outline=IVORY)
+        d.point([(16, 16)], fill=IVORY)
 
 
 def draw_monsters_full() -> tuple[Sheet, dict[str, list[int]]]:
@@ -841,54 +950,93 @@ def draw_monsters_full() -> tuple[Sheet, dict[str, list[int]]]:
         if boss and mid:
             _draw_boss_bespoke(d, mid, accent_c)
         else:
-            d.ellipse([9, 26, 23, 29], fill=(8, 6, 9, 140))
             if shape == "beast":
-                d.ellipse([7, 15, 22, 25], fill=fill_c, outline=accent_c)
-                d.ellipse([18, 11, 26, 19], fill=fill_c, outline=accent_c)
-                d.line([(4, 20), (8, 17)], fill=accent_c, width=2)
-                d.line([(10, 24), (10, 27)], fill=accent_c, width=2)
-                d.line([(19, 24), (19, 27)], fill=accent_c, width=2)
-                d.point([(23, 14)], fill=ALERT)
+                # Hunched quadruped: tail, arched spine, haunches, snout, ears & paws
+                d.line([(4, 19), (7, 17), (9, 19)], fill=mix(fill_c, accent_c, 0.45), width=2)
+                d.ellipse([7, 14, 22, 23], fill=fill_c, outline=accent_c)
+                d.line([(10, 15), (19, 15)], fill=mix(fill_c, IVORY, 0.16))
+                d.ellipse([18, 10, 26, 18], fill=fill_c, outline=accent_c)
+                d.polygon([(25, 14), (28, 16), (25, 17)], fill=mix(fill_c, accent_c, 0.35))
+                d.point([(20, 9), (23, 9)], fill=accent_c)
+                d.line([(10, 22), (9, 27)], fill=mix(fill_c, VOID, 0.2), width=2)
+                d.line([(13, 22), (13, 27)], fill=fill_c, width=2)
+                d.line([(18, 22), (18, 27)], fill=mix(fill_c, VOID, 0.2), width=2)
+                d.line([(21, 21), (22, 27)], fill=fill_c, width=2)
+                d.point([(24, 13)], fill=ALERT)
             elif shape == "undead":
-                d.polygon([(13, 11), (19, 11), (23, 27), (9, 27)], fill=fill_c, outline=accent_c)
-                d.line([(13, 14), (19, 14)], fill=RECORD)
-                d.line([(13, 17), (19, 17)], fill=RECORD)
+                # Skeletal hunched figure with tattered shroud & ribcage
+                d.rectangle([12, 25, 14, 28], fill=mix(fill_c, VOID, 0.35))
+                d.rectangle([18, 25, 20, 28], fill=mix(fill_c, VOID, 0.35))
+                d.polygon([(10, 12), (22, 12), (21, 18), (23, 26), (18, 24), (16, 27), (13, 24), (9, 26), (11, 18)], fill=fill_c, outline=accent_c)
+                d.line([(13, 15), (19, 15)], fill=mix(RECORD, fill_c, 0.25))
+                d.line([(13, 18), (19, 18)], fill=mix(RECORD, fill_c, 0.25))
+                d.line([(16, 14), (16, 20)], fill=mix(RECORD, fill_c, 0.35))
                 d.ellipse([12, 4, 20, 11], fill=RECORD, outline=accent_c)
+                d.line([(13, 11), (19, 11)], fill=mix(RECORD, VOID, 0.35))
                 d.point([(14, 7), (18, 7)], fill=VOID)
+                d.point([(16, 9)], fill=VOID)
                 if glyph == "a":
                     d.arc([20, 10, 27, 22], 270, 90, fill=GOLD, width=2)
             elif shape == "soldier":
-                d.rectangle([10, 11, 22, 26], fill=fill_c, outline=accent_c)
+                # Broad-shouldered armored guard with visored helm & halberd
+                d.rectangle([11, 23, 14, 28], fill=IRON_DK)
+                d.rectangle([18, 23, 21, 28], fill=IRON_DK)
+                d.polygon([(9, 12), (23, 12), (21, 24), (11, 24)], fill=fill_c, outline=accent_c)
+                d.line([(16, 12), (16, 23)], fill=mix(fill_c, IVORY, 0.22))
+                d.rectangle([7, 11, 11, 15], fill=IRON_HI, outline=accent_c)
+                d.rectangle([21, 11, 25, 15], fill=IRON_HI, outline=accent_c)
+                d.line([(11, 20), (21, 20)], fill=GOLD)
                 d.polygon([(12, 4), (20, 4), (21, 11), (11, 11)], fill=IRON_HI, outline=accent_c)
                 d.line([(12, 8), (20, 8)], fill=VOID)
-                d.line([(25, 5), (25, 26)], fill=SILVER, width=2)
-                d.polygon([(23, 5), (27, 5), (25, 2)], fill=SILVER)
+                d.line([(26, 4), (26, 27)], fill=SILVER, width=2)
+                d.polygon([(24, 6), (28, 6), (26, 2)], fill=SILVER)
+                d.line([(24, 8), (28, 8)], fill=GOLD)
             elif shape == "inquisition":
-                d.polygon([(16, 9), (25, 27), (7, 27)], fill=fill_c, outline=accent_c)
+                # Peaked mitre, shoulder capelet, flared liturgical robe & lantern staff
+                d.polygon([(10, 12), (22, 12), (25, 27), (19, 25), (16, 27), (13, 25), (7, 27)], fill=fill_c, outline=accent_c)
+                d.line([(16, 12), (16, 26)], fill=GOLD)
+                d.line([(10, 13), (22, 13)], fill=mix(accent_c, IVORY, 0.25))
                 d.polygon([(16, 2), (21, 10), (11, 10)], fill=accent_c, outline=GOLD)
-                d.line([(6, 10), (6, 26)], fill=FALSE_SUN, width=2)
+                d.line([(6, 9), (6, 26)], fill=GOLD, width=2)
+                d.ellipse([4, 7, 8, 11], fill=FALSE_SUN, outline=IVORY)
                 d.point([(14, 8), (18, 8)], fill=IVORY)
             elif shape == "radiant":
-                d.polygon([(16, 3), (24, 15), (16, 27), (8, 15)], fill=fill_c, outline=FALSE_SUN)
-                d.line([(5, 15), (27, 15)], fill=FALSE_SUN)
-                d.ellipse([13, 12, 19, 18], fill=IVORY, outline=GOLD)
+                # Faceted solar diamond core with crisp corona rays
+                d.line([(16, 2), (16, 30)], fill=mix(FALSE_SUN, VOID, 0.2))
+                d.line([(4, 15), (28, 15)], fill=FALSE_SUN)
+                d.line([(8, 7), (24, 23)], fill=mix(FALSE_SUN, GOLD, 0.3))
+                d.line([(24, 7), (8, 23)], fill=mix(FALSE_SUN, GOLD, 0.3))
+                d.polygon([(16, 4), (24, 15), (16, 26), (8, 15)], fill=fill_c, outline=FALSE_SUN)
+                d.ellipse([12, 11, 20, 19], fill=GOLD_HI, outline=IVORY)
+                d.ellipse([14, 13, 18, 17], fill=IVORY)
             elif shape == "construct":
-                d.rectangle([8, 8, 24, 27], fill=fill_c, outline=accent_c)
-                d.rectangle([11, 11, 21, 15], fill=accent_c)
-                d.line([(8, 20), (24, 20)], fill=GOLD)
-                d.rectangle([10, 5, 22, 8], fill=IRON_HI, outline=accent_c)
+                # Heavy chamfered iron chassis with vents, legs & glowing visor slit
+                d.rectangle([10, 23, 14, 28], fill=IRON_DK, outline=accent_c)
+                d.rectangle([18, 23, 22, 28], fill=IRON_DK, outline=accent_c)
+                d.polygon([(9, 9), (23, 9), (25, 13), (24, 23), (8, 23), (7, 13)], fill=fill_c, outline=accent_c)
+                d.rectangle([11, 11, 21, 14], fill=VOID, outline=accent_c)
+                d.line([(12, 12), (20, 12)], fill=accent_c)
+                d.line([(10, 19), (22, 19)], fill=GOLD)
+                d.point([(16, 17)], fill=FALSE_SUN)
+                d.rectangle([11, 5, 21, 9], fill=IRON_HI, outline=accent_c)
             elif shape == "geometry":
+                # Floating Witness octahedron with inner eye & corner ticks
                 d.polygon([(16, 3), (27, 16), (16, 28), (5, 16)], fill=VOID, outline=accent_c)
-                d.polygon([(16, 7), (23, 16), (16, 24), (9, 16)], outline=GOLD)
+                d.polygon([(16, 7), (23, 16), (16, 24), (9, 16)], fill=mix(PORPHYRY_DK, VOID, 0.3), outline=GOLD)
                 d.ellipse([12, 12, 20, 20], fill=LUX, outline=IVORY)
+                d.point([(16, 16)], fill=IVORY)
+                d.point([(6, 6), (26, 6), (6, 26), (26, 26)], fill=accent_c)
             elif shape == "serpent":
-                d.arc([6, 8, 25, 26], 10, 290, fill=fill_c, width=4)
-                d.ellipse([18, 6, 25, 13], fill=accent_c, outline=IVORY)
+                # Sinuous coiled serpent with dorsal highlight, fanned head & tongue
+                d.arc([6, 10, 25, 27], 15, 290, fill=fill_c, width=4)
+                d.arc([8, 12, 23, 25], 30, 260, fill=mix(fill_c, IVORY, 0.22), width=1)
+                d.ellipse([17, 6, 25, 13], fill=accent_c, outline=IVORY)
+                d.line([(25, 10), (28, 10)], fill=ALERT)
                 d.point([(22, 8)], fill=ALERT)
             else:
                 d.polygon([(16, 5), (25, 17), (22, 27), (10, 27), (7, 17)], fill=fill_c, outline=accent_c)
                 d.point([(14, 13), (18, 13)], fill=FALSE_SUN)
-        t = shade_volume(t, 0.2)
+        t = shade_volume(t, 0.24)
         t = outline_sprite(t)
         s.commit(key, t)
         rects[key] = s.rects[key]
@@ -957,29 +1105,43 @@ def draw_npcs_full() -> tuple[Sheet, dict[str, list[int]]]:
         s.next_tile(key)
         t = Image.new("RGBA", (32, 32), VOID_T)
         d = ImageDraw.Draw(t)
-        d.ellipse([9, 26, 23, 29], fill=(8, 6, 9, 140))
-        d.polygon([(12, 12), (20, 12), (24, 27), (8, 27)], fill=cloak_c, outline=accent_c)
+        # Boots peeking beneath cloak (no baked grey pedestal)
+        d.rectangle([12, 26, 14, 28], fill=mix(IRON_DK, VOID, 0.25))
+        d.rectangle([18, 26, 20, 28], fill=mix(IRON_DK, VOID, 0.25))
+        # Shouldered cloak with folds, collar & belt
+        d.polygon([(10, 12), (22, 12), (21, 18), (24, 27), (8, 27), (11, 18)], fill=cloak_c, outline=accent_c)
+        d.line([(12, 14), (11, 26)], fill=mix(cloak_c, VOID, 0.4))
+        d.line([(20, 14), (21, 26)], fill=mix(cloak_c, VOID, 0.4))
         d.line([(16, 13), (16, 26)], fill=accent_c)
+        d.line([(11, 19), (21, 19)], fill=mix(accent_c, GOLD, 0.35))
+        d.line([(11, 12), (21, 12)], fill=mix(accent_c, IVORY, 0.25))
         d.ellipse([12, 4, 20, 11], fill=IVORY, outline=accent_c)
         d.point([(14, 7), (18, 7)], fill=VOID)
         # Hat / hood variation
         if idx % 3 == 0:
             d.arc([11, 3, 21, 11], 170, 370, fill=accent_c, width=2)
         elif idx % 3 == 1:
-            d.line([(10, 5), (22, 5)], fill=accent_c, width=2)
+            d.line([(9, 5), (23, 5)], fill=accent_c, width=2)
+            d.rectangle([13, 2, 19, 5], fill=cloak_c, outline=accent_c)
         # Signature prop
         prop = idx % 5
         if prop == 0:
-            d.line([(24, 10), (24, 26)], fill=GOLD, width=2)
+            d.line([(24, 9), (24, 26)], fill=GOLD, width=2)
+            d.point([(24, 8)], fill=FALSE_SUN)
         elif prop == 1:
             d.rectangle([4, 13, 10, 21], fill=RECORD, outline=LUX)
+            d.line([(6, 16), (8, 16)], fill=PORPHYRY_DK)
         elif prop == 2:
+            d.line([(25, 11), (25, 14)], fill=GOLD)
             d.ellipse([22, 14, 28, 20], fill=FALSE_SUN, outline=GOLD)
+            d.point([(25, 17)], fill=IVORY)
         elif prop == 3:
             d.line([(5, 14), (10, 23)], fill=SILVER, width=2)
+            d.line([(7, 20), (11, 18)], fill=GOLD)
         else:
+            d.line([(7, 12), (7, 15)], fill=GOLD)
             d.ellipse([4, 15, 10, 21], outline=GOLD_HI, width=2)
-        t = shade_volume(t, 0.2)
+        t = shade_volume(t, 0.24)
         t = outline_sprite(t)
         s.commit(key, t)
         rects[key] = s.rects[key]

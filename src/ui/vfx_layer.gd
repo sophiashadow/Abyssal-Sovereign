@@ -14,6 +14,7 @@ var flash_intensity: float = 0.6
 
 var actor_offsets: Dictionary = {} ## actor_id -> {from: Vector2i, to: Vector2i, ttl: float, dur: float}
 var lunges: Dictionary = {} ## actor_id -> {dir: Vector2, ttl: float, dur: float}
+var hit_flashes: Dictionary = {} ## Vector2i -> {ttl: float, dur: float, color: Color}
 var slashes: Array[Dictionary] = []
 var projectiles: Array[Dictionary] = []
 var rings: Array[Dictionary] = []
@@ -36,6 +37,7 @@ func _init() -> void:
 func clear() -> void:
 	actor_offsets.clear()
 	lunges.clear()
+	hit_flashes.clear()
 	slashes.clear()
 	projectiles.clear()
 	rings.clear()
@@ -46,7 +48,7 @@ func clear() -> void:
 
 
 func has_active() -> bool:
-	return not actor_offsets.is_empty() or not lunges.is_empty() or not slashes.is_empty() or not projectiles.is_empty() \
+	return not actor_offsets.is_empty() or not lunges.is_empty() or not hit_flashes.is_empty() or not slashes.is_empty() or not projectiles.is_empty() \
 		or not rings.is_empty() or not popups.is_empty() or not particles.is_empty() \
 		or shake_ttl > 0.0 or flash_ttl > 0.0
 
@@ -127,7 +129,11 @@ func _handle_event(ev: Dictionary) -> void:
 		"damage":
 			var amt := int(ev.get("amount", 0))
 			var pos: Vector2i = ev.get("pos", Vector2i.ZERO)
-			var col := _dmg_color(String(ev.get("dmg_type", "physical")), bool(ev.get("is_player", false)))
+			var is_p_dmg := bool(ev.get("is_player", false))
+			var col := _dmg_color(String(ev.get("dmg_type", "physical")), is_p_dmg)
+			if amt > 0 and not reduced_motion:
+				var fdur := _dur(0.11)
+				hit_flashes[pos] = {"ttl": fdur, "dur": fdur, "color": Palette.ALERT if is_p_dmg else Palette.IVORY}
 			if floating_text and amt > 0:
 				_add_popup(pos, "-%d" % amt, col)
 		"heal":
@@ -234,6 +240,12 @@ func step(delta: float) -> bool:
 		if float(l["ttl"]) <= 0.0:
 			lunges.erase(aid)
 		any = true
+	for hp in hit_flashes.keys():
+		var hf: Dictionary = hit_flashes[hp]
+		hf["ttl"] = float(hf["ttl"]) - delta
+		if float(hf["ttl"]) <= 0.0:
+			hit_flashes.erase(hp)
+		any = true
 	for arr in [slashes, projectiles, rings, popups]:
 		for i in range(arr.size() - 1, -1, -1):
 			arr[i]["ttl"] = float(arr[i]["ttl"]) - delta
@@ -278,6 +290,16 @@ func actor_tile_offset(actor_id: int) -> Vector2:
 		var prog := 1.0 - clampf(float(l["ttl"]) / maxf(0.001, float(l["dur"])), 0.0, 1.0)
 		off += Vector2(l["dir"]) * (sin(PI * prog) * 0.30)
 	return off
+
+
+func actor_hit_modulate(pos: Vector2i) -> Color:
+	if reduced_motion or instant_actions or not hit_flashes.has(pos):
+		return Color.WHITE
+	var hf: Dictionary = hit_flashes[pos]
+	var k := clampf(float(hf["ttl"]) / maxf(0.001, float(hf["dur"])), 0.0, 1.0)
+	var fc: Color = hf["color"]
+	# Boost above 1.0 for a crisp ivory/crimson flash tint without whiteout.
+	return Color(1.0 + fc.r * 0.9 * k, 1.0 + fc.g * 0.7 * k, 1.0 + fc.b * 0.7 * k, 1.0)
 
 
 func draw_effects(canvas: CanvasItem, origin: Vector2i, offset: Vector2, px: int, font: Font, fsize: int, canvas_size: Vector2) -> void:

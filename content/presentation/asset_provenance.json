@@ -306,8 +306,8 @@
     {
       "asset_id": "sfx_step_stone",
       "path": "res://assets/audio/sfx/step_stone.ogg",
-      "source": "Kenney — Impact Sounds",
-      "author_or_method": "Kenney — Impact Sounds; tools/import_sfx.py (44.1kHz mono trim/RMS-master/tail-fade OGG Vorbis)",
+      "source": "Kenney \u2014 Impact Sounds",
+      "author_or_method": "Kenney \u2014 Impact Sounds; tools/import_sfx.py (44.1kHz mono trim/RMS-master/tail-fade OGG Vorbis)",
       "license_status": "cc0-kenney",
       "approval_status": "approved",
       "associated_entities": [
@@ -322,8 +322,8 @@
     {
       "asset_id": "sfx_step_water",
       "path": "res://assets/audio/sfx/step_water.ogg",
-      "source": "Epic Stock Media — Elemental Mutation Whooshes and Impacts (Sonniss GDC 2026)",
-      "author_or_method": "Epic Stock Media — Elemental Mutation Whooshes and Impacts (Sonniss GDC 2026); tools/import_sfx.py (44.1kHz mono trim/RMS-master/tail-fade OGG Vorbis)",
+      "source": "Epic Stock Media \u2014 Elemental Mutation Whooshes and Impacts (Sonniss GDC 2026)",
+      "author_or_method": "Epic Stock Media \u2014 Elemental Mutation Whooshes and Impacts (Sonniss GDC 2026); tools/import_sfx.py (44.1kHz mono trim/RMS-master/tail-fade OGG Vorbis)",
       "license_status": "sonniss-royaltyfree-gdc2026",
       "approval_status": "approved",
       "associated_entities": [
@@ -338,8 +338,8 @@
     {
       "asset_id": "sfx_step_grate",
       "path": "res://assets/audio/sfx/step_grate.ogg",
-      "source": "Kenney — Impact Sounds",
-      "author_or_method": "Kenney — Impact Sounds; tools/import_sfx.py (44.1kHz mono trim/RMS-master/tail-fade OGG Vorbis)",
+      "source": "Kenney \u2014 Impact Sounds",
+      "author_or_method": "Kenney \u2014 Impact Sounds; tools/import_sfx.py (44.1kHz mono trim/RMS-master/tail-fade OGG Vorbis)",
       "license_status": "cc0-kenney",
       "approval_status": "approved",
       "associated_entities": [
@@ -354,8 +354,8 @@
     {
       "asset_id": "sfx_melee_hit",
       "path": "res://assets/audio/sfx/melee_hit.ogg",
-      "source": "David Dumais Audio — Melee Weapons Sound Effects Pack 2 (Sonniss GDC 2026)",
-      "author_or_method": "David Dumais Audio — Melee Weapons Sound Effects Pack 2 (Sonniss GDC 2026); tools/import_sfx.py (44.1kHz mono trim/RMS-master/tail-fade OGG Vorbis)",
+      "source": "David Dumais Audio \u2014 Melee Weapons Sound Effects Pack 2 (Sonniss GDC 2026)",
+      "author_or_method": "David Dumais Audio \u2014 Melee Weapons Sound Effects Pack 2 (Sonniss GDC 2026); tools/import_sfx.py (44.1kHz mono trim/RMS-master/tail-fade OGG Vorbis)",
       "license_status": "sonniss-royaltyfree-gdc2026",
       "approval_status": "approved",
       "associated_entities": [
@@ -370,8 +370,8 @@
     {
       "asset_id": "sfx_melee_crit",
       "path": "res://assets/audio/sfx/melee_crit.ogg",
-      "source": "Kenney — Impact Sounds",
-      "author_or_method": "Kenney — Impact Sounds; tools/import_sfx.py (44.1kHz mono trim/RMS-master/tail-fade OGG Vorbis)",
+      "source": "Kenney \u2014 Impact Sounds",
+      "author_or_method": "Kenney \u2014 Impact Sounds; tools/import_sfx.py (44.1kHz mono trim/RMS-master/tail-fade OGG Vorbis)",
       "license_status": "cc0-kenney",
       "approval_status": "approved",
       "associated_entities": [
@@ -386,8 +386,8 @@
     {
       "asset_id": "sfx_melee_miss",
       "path": "res://assets/audio/sfx/melee_miss.ogg",
-      "source": "David Dumais Audio — Melee Weapons Sound Effects Pack 2 (Sonniss GDC 2026)",
-      "author_or_method": "David Dumais Audio — Melee Weapons Sound Effects Pack 2 (Sonniss GDC 2026); tools/import_sfx.py (44.1kHz mono trim/RMS-master/tail-fade OGG Vorbis)",
+      "source": "David Dumais Audio \u2014 Melee Weapons Sound Effects Pack 2 (Sonniss GDC 2026)",
+      "author_or_method": "David Dumais Audio \u2014 Melee Weapons Sound Effects Pack 2 (Sonniss GDC 2026); tools/import_sfx.py (44.1kHz mono trim/RMS-master/tail-fade OGG Vorbis)",
       "license_status": "sonniss-royaltyfree-gdc2026",
       "approval_status": "approved",
       "associated_entities": [
@@ -402,8 +402,8 @@
     {
       "asset_id": "sfx_ranged_fire",
       "path": "res://assets/audio/sfx/ranged_fire.ogg",
-      "source": "Kenney — RPG Audio",
-      "author_or_method": "Kenney — RPG Audio; tools/import_sfx.py (44.1kHz mono trim/RMS-master/tail-fade OGG Vorbis)",
+      "source": "Kenney \u2014 RPG Audio",
+      "author_or_method": "Kenney \u2014 RPG Audio; tools/import_sfx.py (44.1kHz mono trim/RMS-master/tail-fade OGG Vorbis)",
       "license_status": "cc0-kenney",
       "approval_status": "approved",
       "associated_entities": [
@@ -418,8 +418,8 @@
     {
       "asset_id": "sfx_spell_cast",
       "path": "res://assets/audio/sfx/spell_cast.ogg",
-      "source": "Epic Stock Media — Fantasy Game 2 (Sonniss GDC 2026)",
-      "author_or_method": "Epic Stock Media — Fantasy Game 2 (Sonniss GDC 2026); tools/import_sfx.py (44.1kHz mono trim/RMS-master/tail-fade OGG Vorbis)",
+      "source": "Epic Stock Media \u2014 Fantasy Game 2 (Sonniss GDC 2026)",
+      "author_or_method": "Epic Stock Media \u2014 Fantasy Game 2 (Sonniss GDC 2026); tools/import_sfx.py (44.1kHz mono trim/RMS-master/tail-fade OGG Vorbis)",
       "license_status": "sonniss-royaltyfree-gdc2026",
       "approval_status": "approved",
       "associated_entities": [
@@ -434,8 +434,8 @@
     {
       "asset_id": "sfx_heal",
       "path": "res://assets/audio/sfx/heal.ogg",
-      "source": "CB Sounddesign — Organic UI and Building Games SFX (Sonniss GDC 2026)",
-      "author_or_method": "CB Sounddesign — Organic UI and Building Games SFX (Sonniss GDC 2026); tools/import_sfx.py (44.1kHz mono trim/RMS-master/tail-fade OGG Vorbis)",
+      "source": "CB Sounddesign \u2014 Organic UI and Building Games SFX (Sonniss GDC 2026)",
+      "author_or_method": "CB Sounddesign \u2014 Organic UI and Building Games SFX (Sonniss GDC 2026); tools/import_sfx.py (44.1kHz mono trim/RMS-master/tail-fade OGG Vorbis)",
       "license_status": "sonniss-royaltyfree-gdc2026",
       "approval_status": "approved",
       "associated_entities": [
@@ -450,8 +450,8 @@
     {
       "asset_id": "sfx_door_open",
       "path": "res://assets/audio/sfx/door_open.ogg",
-      "source": "Kenney — RPG Audio",
-      "author_or_method": "Kenney — RPG Audio; tools/import_sfx.py (44.1kHz mono trim/RMS-master/tail-fade OGG Vorbis)",
+      "source": "Kenney \u2014 RPG Audio",
+      "author_or_method": "Kenney \u2014 RPG Audio; tools/import_sfx.py (44.1kHz mono trim/RMS-master/tail-fade OGG Vorbis)",
       "license_status": "cc0-kenney",
       "approval_status": "approved",
       "associated_entities": [
@@ -466,8 +466,8 @@
     {
       "asset_id": "sfx_trap_trigger",
       "path": "res://assets/audio/sfx/trap_trigger.ogg",
-      "source": "Epic Stock Media — HD Lock And Mechanism Sound Design Kit (Sonniss GDC 2026)",
-      "author_or_method": "Epic Stock Media — HD Lock And Mechanism Sound Design Kit (Sonniss GDC 2026); tools/import_sfx.py (44.1kHz mono trim/RMS-master/tail-fade OGG Vorbis)",
+      "source": "Epic Stock Media \u2014 HD Lock And Mechanism Sound Design Kit (Sonniss GDC 2026)",
+      "author_or_method": "Epic Stock Media \u2014 HD Lock And Mechanism Sound Design Kit (Sonniss GDC 2026); tools/import_sfx.py (44.1kHz mono trim/RMS-master/tail-fade OGG Vorbis)",
       "license_status": "sonniss-royaltyfree-gdc2026",
       "approval_status": "approved",
       "associated_entities": [
@@ -482,8 +482,8 @@
     {
       "asset_id": "sfx_chain_strike",
       "path": "res://assets/audio/sfx/chain_strike.ogg",
-      "source": "344 Audio — Elemental Palette Designed Vol. 1 (Sonniss GDC 2026)",
-      "author_or_method": "344 Audio — Elemental Palette Designed Vol. 1 (Sonniss GDC 2026); tools/import_sfx.py (44.1kHz mono trim/RMS-master/tail-fade OGG Vorbis)",
+      "source": "344 Audio \u2014 Elemental Palette Designed Vol. 1 (Sonniss GDC 2026)",
+      "author_or_method": "344 Audio \u2014 Elemental Palette Designed Vol. 1 (Sonniss GDC 2026); tools/import_sfx.py (44.1kHz mono trim/RMS-master/tail-fade OGG Vorbis)",
       "license_status": "sonniss-royaltyfree-gdc2026",
       "approval_status": "approved",
       "associated_entities": [
@@ -498,8 +498,8 @@
     {
       "asset_id": "sfx_seal_break",
       "path": "res://assets/audio/sfx/seal_break.ogg",
-      "source": "Alexander Kopeikin — 100 kHz Designed Ice (Sonniss GDC 2026)",
-      "author_or_method": "Alexander Kopeikin — 100 kHz Designed Ice (Sonniss GDC 2026); tools/import_sfx.py (44.1kHz mono trim/RMS-master/tail-fade OGG Vorbis)",
+      "source": "Alexander Kopeikin \u2014 100 kHz Designed Ice (Sonniss GDC 2026)",
+      "author_or_method": "Alexander Kopeikin \u2014 100 kHz Designed Ice (Sonniss GDC 2026); tools/import_sfx.py (44.1kHz mono trim/RMS-master/tail-fade OGG Vorbis)",
       "license_status": "sonniss-royaltyfree-gdc2026",
       "approval_status": "approved",
       "associated_entities": [
@@ -514,8 +514,8 @@
     {
       "asset_id": "sfx_discovery",
       "path": "res://assets/audio/sfx/discovery.ogg",
-      "source": "Cinematic Sound Design — User Interface (Sonniss GDC 2026)",
-      "author_or_method": "Cinematic Sound Design — User Interface (Sonniss GDC 2026); tools/import_sfx.py (44.1kHz mono trim/RMS-master/tail-fade OGG Vorbis)",
+      "source": "Cinematic Sound Design \u2014 User Interface (Sonniss GDC 2026)",
+      "author_or_method": "Cinematic Sound Design \u2014 User Interface (Sonniss GDC 2026); tools/import_sfx.py (44.1kHz mono trim/RMS-master/tail-fade OGG Vorbis)",
       "license_status": "sonniss-royaltyfree-gdc2026",
       "approval_status": "approved",
       "associated_entities": [
@@ -530,8 +530,8 @@
     {
       "asset_id": "sfx_identify",
       "path": "res://assets/audio/sfx/identify.ogg",
-      "source": "Kenney — Interface Sounds",
-      "author_or_method": "Kenney — Interface Sounds; tools/import_sfx.py (44.1kHz mono trim/RMS-master/tail-fade OGG Vorbis)",
+      "source": "Kenney \u2014 Interface Sounds",
+      "author_or_method": "Kenney \u2014 Interface Sounds; tools/import_sfx.py (44.1kHz mono trim/RMS-master/tail-fade OGG Vorbis)",
       "license_status": "cc0-kenney",
       "approval_status": "approved",
       "associated_entities": [
@@ -546,8 +546,8 @@
     {
       "asset_id": "sfx_relic_work",
       "path": "res://assets/audio/sfx/relic_work.ogg",
-      "source": "Epic Stock Media — HD Lock And Mechanism Sound Design Kit (Sonniss GDC 2026)",
-      "author_or_method": "Epic Stock Media — HD Lock And Mechanism Sound Design Kit (Sonniss GDC 2026); tools/import_sfx.py (44.1kHz mono trim/RMS-master/tail-fade OGG Vorbis)",
+      "source": "Epic Stock Media \u2014 HD Lock And Mechanism Sound Design Kit (Sonniss GDC 2026)",
+      "author_or_method": "Epic Stock Media \u2014 HD Lock And Mechanism Sound Design Kit (Sonniss GDC 2026); tools/import_sfx.py (44.1kHz mono trim/RMS-master/tail-fade OGG Vorbis)",
       "license_status": "sonniss-royaltyfree-gdc2026",
       "approval_status": "approved",
       "associated_entities": [
@@ -562,8 +562,8 @@
     {
       "asset_id": "sfx_relic_transmute",
       "path": "res://assets/audio/sfx/relic_transmute.ogg",
-      "source": "Epic Stock Media — Elemental Mutation Whooshes and Impacts (Sonniss GDC 2026)",
-      "author_or_method": "Epic Stock Media — Elemental Mutation Whooshes and Impacts (Sonniss GDC 2026); tools/import_sfx.py (44.1kHz mono trim/RMS-master/tail-fade OGG Vorbis)",
+      "source": "Epic Stock Media \u2014 Elemental Mutation Whooshes and Impacts (Sonniss GDC 2026)",
+      "author_or_method": "Epic Stock Media \u2014 Elemental Mutation Whooshes and Impacts (Sonniss GDC 2026); tools/import_sfx.py (44.1kHz mono trim/RMS-master/tail-fade OGG Vorbis)",
       "license_status": "sonniss-royaltyfree-gdc2026",
       "approval_status": "approved",
       "associated_entities": [
@@ -578,8 +578,8 @@
     {
       "asset_id": "sfx_mask_switch",
       "path": "res://assets/audio/sfx/mask_switch.ogg",
-      "source": "Kenney — RPG Audio",
-      "author_or_method": "Kenney — RPG Audio; tools/import_sfx.py (44.1kHz mono trim/RMS-master/tail-fade OGG Vorbis)",
+      "source": "Kenney \u2014 RPG Audio",
+      "author_or_method": "Kenney \u2014 RPG Audio; tools/import_sfx.py (44.1kHz mono trim/RMS-master/tail-fade OGG Vorbis)",
       "license_status": "cc0-kenney",
       "approval_status": "approved",
       "associated_entities": [
@@ -594,8 +594,8 @@
     {
       "asset_id": "sfx_contract_sign",
       "path": "res://assets/audio/sfx/contract_sign.ogg",
-      "source": "Cinematic Sound Design — Paper Foley (Sonniss GDC 2026)",
-      "author_or_method": "Cinematic Sound Design — Paper Foley (Sonniss GDC 2026); tools/import_sfx.py (44.1kHz mono trim/RMS-master/tail-fade OGG Vorbis)",
+      "source": "Cinematic Sound Design \u2014 Paper Foley (Sonniss GDC 2026)",
+      "author_or_method": "Cinematic Sound Design \u2014 Paper Foley (Sonniss GDC 2026); tools/import_sfx.py (44.1kHz mono trim/RMS-master/tail-fade OGG Vorbis)",
       "license_status": "sonniss-royaltyfree-gdc2026",
       "approval_status": "approved",
       "associated_entities": [
@@ -610,8 +610,8 @@
     {
       "asset_id": "sfx_boss_attack",
       "path": "res://assets/audio/sfx/boss_attack.ogg",
-      "source": "Kenney — Impact Sounds",
-      "author_or_method": "Kenney — Impact Sounds; tools/import_sfx.py (44.1kHz mono trim/RMS-master/tail-fade OGG Vorbis)",
+      "source": "Kenney \u2014 Impact Sounds",
+      "author_or_method": "Kenney \u2014 Impact Sounds; tools/import_sfx.py (44.1kHz mono trim/RMS-master/tail-fade OGG Vorbis)",
       "license_status": "cc0-kenney",
       "approval_status": "approved",
       "associated_entities": [
@@ -626,8 +626,8 @@
     {
       "asset_id": "sfx_ui_click",
       "path": "res://assets/audio/sfx/ui_click.ogg",
-      "source": "Kenney — UI Audio",
-      "author_or_method": "Kenney — UI Audio; tools/import_sfx.py (44.1kHz mono trim/RMS-master/tail-fade OGG Vorbis)",
+      "source": "Kenney \u2014 UI Audio",
+      "author_or_method": "Kenney \u2014 UI Audio; tools/import_sfx.py (44.1kHz mono trim/RMS-master/tail-fade OGG Vorbis)",
       "license_status": "cc0-kenney",
       "approval_status": "approved",
       "associated_entities": [
@@ -642,8 +642,8 @@
     {
       "asset_id": "sfx_ui_confirm",
       "path": "res://assets/audio/sfx/ui_confirm.ogg",
-      "source": "Kenney — Interface Sounds",
-      "author_or_method": "Kenney — Interface Sounds; tools/import_sfx.py (44.1kHz mono trim/RMS-master/tail-fade OGG Vorbis)",
+      "source": "Kenney \u2014 Interface Sounds",
+      "author_or_method": "Kenney \u2014 Interface Sounds; tools/import_sfx.py (44.1kHz mono trim/RMS-master/tail-fade OGG Vorbis)",
       "license_status": "cc0-kenney",
       "approval_status": "approved",
       "associated_entities": [
@@ -658,8 +658,8 @@
     {
       "asset_id": "sfx_death",
       "path": "res://assets/audio/sfx/death.ogg",
-      "source": "Kenney — Impact Sounds",
-      "author_or_method": "Kenney — Impact Sounds; tools/import_sfx.py (44.1kHz mono trim/RMS-master/tail-fade OGG Vorbis)",
+      "source": "Kenney \u2014 Impact Sounds",
+      "author_or_method": "Kenney \u2014 Impact Sounds; tools/import_sfx.py (44.1kHz mono trim/RMS-master/tail-fade OGG Vorbis)",
       "license_status": "cc0-kenney",
       "approval_status": "approved",
       "associated_entities": [
@@ -674,8 +674,8 @@
     {
       "asset_id": "sfx_victory",
       "path": "res://assets/audio/sfx/victory.ogg",
-      "source": "Sonic Bat — Music Boxes (Sonniss GDC 2026)",
-      "author_or_method": "Sonic Bat — Music Boxes (Sonniss GDC 2026); tools/import_sfx.py (44.1kHz mono trim/RMS-master/tail-fade OGG Vorbis)",
+      "source": "Sonic Bat \u2014 Music Boxes (Sonniss GDC 2026)",
+      "author_or_method": "Sonic Bat \u2014 Music Boxes (Sonniss GDC 2026); tools/import_sfx.py (44.1kHz mono trim/RMS-master/tail-fade OGG Vorbis)",
       "license_status": "sonniss-royaltyfree-gdc2026",
       "approval_status": "approved",
       "associated_entities": [
@@ -1046,68 +1046,6 @@
         "Generated M8.8 placeholder liturgical stem: Lament of the Catalogued Dead",
         "Mastered M9.5 (44.1kHz -q:a 3, 12s loop, -19 dBFS RMS, -3 dBFS peak ceiling; awaiting VENEFICA LUX replacement)",
         "Imported Flow track (2026-12-17, 151.8s, -19.0 dBFS RMS, -3.4 dBFS peak)"
-      ]
-    },
-    {
-      "asset_id": "font_cinzel",
-      "path": "res://assets/fonts/Cinzel[wght].ttf",
-      "source": "Google Fonts (OFL / Natanael Gama)",
-      "author_or_method": "Cinzel variable display serif TTF (assets/fonts/OFL_Cinzel.txt)",
-      "license_status": "SIL OFL 1.1",
-      "approval_status": "approved",
-      "associated_entities": [
-        "ui:display_titles",
-        "ui:section_headers",
-        "ui:narrative_banners"
-      ],
-      "modification_history": [
-        "Bundled SIL OFL 1.1 display font (2026-12-17) for occult-medieval headers and titles"
-      ]
-    },
-    {
-      "asset_id": "font_alegreya",
-      "path": "res://assets/fonts/Alegreya[wght].ttf",
-      "source": "Google Fonts (OFL / Huerta Tipografica)",
-      "author_or_method": "Alegreya variable serif TTF (assets/fonts/OFL_Alegreya.txt)",
-      "license_status": "SIL OFL 1.1",
-      "approval_status": "approved",
-      "associated_entities": [
-        "ui:body_text",
-        "ui:tooltips",
-        "ui:buttons"
-      ],
-      "modification_history": [
-        "Bundled SIL OFL 1.1 body serif font (2026-12-17) for crisp ledger prose and tooltips"
-      ]
-    },
-    {
-      "asset_id": "font_alegreya_italic",
-      "path": "res://assets/fonts/Alegreya-Italic[wght].ttf",
-      "source": "Google Fonts (OFL / Huerta Tipografica)",
-      "author_or_method": "Alegreya Italic variable serif TTF (assets/fonts/OFL_Alegreya.txt)",
-      "license_status": "SIL OFL 1.1",
-      "approval_status": "approved",
-      "associated_entities": [
-        "ui:lore_italics"
-      ],
-      "modification_history": [
-        "Bundled SIL OFL 1.1 italic serif font (2026-12-17) for narrative framing"
-      ]
-    },
-    {
-      "asset_id": "font_jetbrains_mono",
-      "path": "res://assets/fonts/JetBrainsMono[wght].ttf",
-      "source": "Google Fonts (OFL / JetBrains)",
-      "author_or_method": "JetBrains Mono variable monospace TTF (assets/fonts/OFL_JetBrainsMono.txt)",
-      "license_status": "SIL OFL 1.1",
-      "approval_status": "approved",
-      "associated_entities": [
-        "ui:keycaps",
-        "ui:stat_numbers",
-        "renderer:glyph"
-      ],
-      "modification_history": [
-        "Bundled SIL OFL 1.1 monospace font (2026-12-17) for tabular stats, keycap badges, and Classic Glyph mode"
       ]
     }
   ]

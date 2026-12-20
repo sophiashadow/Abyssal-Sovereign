@@ -37,6 +37,11 @@ var _hover_tile := Vector2i(-1, -1)
 var _minimap_rect := Rect2()
 var _draw_items: Dictionary = {}
 var _draw_actors: Dictionary = {}
+var _glow_tex: ImageTexture
+var _vignette_tex: ImageTexture
+var _ambient_time: float = 0.0
+var _glow_queue: Array[Dictionary] = []
+var _motes: Array[Dictionary] = []
 
 
 func _ready() -> void:
@@ -47,6 +52,55 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	focus_mode = Control.FOCUS_NONE
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_ensure_light_textures()
+	_init_motes()
+
+
+func _ensure_light_textures() -> void:
+	if _glow_tex == null:
+		const SZ := 128
+		var img := Image.create(SZ, SZ, false, Image.FORMAT_RGBA8)
+		var ctr := float(SZ - 1) * 0.5
+		for y in SZ:
+			for x in SZ:
+				var dx := (float(x) - ctr) / ctr
+				var dy := (float(y) - ctr) / ctr
+				var d := sqrt(dx * dx + dy * dy)
+				var a := 0.0
+				if d < 1.0:
+					var t := 1.0 - d
+					a = t * t * (3.0 - 2.0 * t) * t
+				img.set_pixel(x, y, Color(1.0, 1.0, 1.0, a))
+		_glow_tex = ImageTexture.create_from_image(img)
+	if _vignette_tex == null:
+		const VSZ := 128
+		var vimg := Image.create(VSZ, VSZ, false, Image.FORMAT_RGBA8)
+		var vctr := float(VSZ - 1) * 0.5
+		for y in VSZ:
+			for x in VSZ:
+				var nx := (float(x) - vctr) / vctr
+				var ny := (float(y) - vctr) / vctr
+				var d := sqrt(nx * nx * 0.82 + ny * ny * 0.92)
+				var edge := clampf((d - 0.52) / 0.62, 0.0, 1.0)
+				var a := edge * edge * 0.72
+				vimg.set_pixel(x, y, Color(Palette.VOID.r, Palette.VOID.g, Palette.VOID.b, a))
+		_vignette_tex = ImageTexture.create_from_image(vimg)
+
+
+func _init_motes() -> void:
+	_motes.clear()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 0xAB155A1
+	for _i in 22:
+		_motes.append({
+			"x": rng.randf(),
+			"y": rng.randf(),
+			"vx": rng.randf_range(-0.010, 0.014),
+			"vy": rng.randf_range(-0.018, -0.005),
+			"r": rng.randf_range(1.0, 2.2),
+			"phase": rng.randf_range(0.0, TAU),
+			"alpha": rng.randf_range(0.10, 0.28),
+		})
 
 
 func cancel_press() -> void:
@@ -69,7 +123,13 @@ func _process(delta: float) -> void:
 	if _press_at >= 0.0 and Time.get_ticks_msec() / 1000.0 - _press_at >= LONG_PRESS_SEC:
 		_press_at = -1.0
 		tile_inspected.emit(screen_to_tile(_press_pos))
+	var dirty := false
 	if vfx.has_active() and vfx.step(delta):
+		dirty = true
+	if decorative_lighting and not vfx.reduced_motion and world != null:
+		_ambient_time = fmod(_ambient_time + delta, 1000.0)
+		dirty = true
+	if dirty:
 		queue_redraw()
 
 
@@ -171,6 +231,7 @@ func _draw() -> void:
 	var use_tiles := render_mode == "tiles" and registry != null
 	var sight := maxi(2, world.player.stat("sight"))
 
+	_glow_queue.clear()
 	_draw_items.clear()
 	for it in m.items:
 		var ip: Vector2i = it.pos
@@ -213,10 +274,11 @@ func _draw() -> void:
 				if not treg.is_empty():
 					draw_texture_rect_region(treg["texture"], rect, treg["rect"], shade)
 					if tile_id != Tiles.WALL:
-						var north := p + Vector2i(0, -1)
-						if m.in_bounds(north) and m.get_tile(north) == Tiles.WALL:
-							var sh_h := clampf(float(px) * 0.14, 2.0, 6.0)
-							draw_rect(Rect2(cell, Vector2(px, sh_h)), Color(Palette.VOID, 0.36 if vis else 0.22))
+						_draw_floor_ao(m, p, rect, px, vis)
+						if vis and tile_id == Tiles.WATER_SHALLOW:
+							_draw_water_shimmer(rect, p)
+					elif vis:
+						_draw_wall_bevel(m, p, rect, px)
 					_draw_hazard_pattern(rect, tile_id, vis)
 					var drew_top := false
 					if not feat.is_empty():
@@ -225,6 +287,7 @@ func _draw() -> void:
 							if vis:
 								var nreg := registry.npc_region(String(feat.get("sub", "")))
 								if not nreg.is_empty():
+									_draw_contact_shadow(rect, 0.28, 0.11, 0.34)
 									draw_texture_rect_region(nreg["texture"], rect, nreg["rect"], Color.WHITE)
 									_draw_npc_signifier(rect)
 									drew_top = true
@@ -239,24 +302,36 @@ func _draw() -> void:
 						var ireg := registry.item_region(it, world.db)
 						if not ireg.is_empty():
 							var item_mod := Color.WHITE if vis else shade
+							_draw_contact_shadow(rect, 0.22, 0.08, 0.30 if vis else 0.18)
 							draw_texture_rect_region(ireg["texture"], rect, ireg["rect"], item_mod)
 							_draw_item_frame(rect, it, vis)
 							drew_top = true
 					if vis and _draw_actors.has(p):
 						var a: Actor = _draw_actors[p]
-						var arect := Rect2(rect.position + vfx.actor_tile_offset(a.id) * px, rect.size)
+						var bob_y := 0.0
+						if decorative_lighting and not vfx.reduced_motion:
+							bob_y = sin(_ambient_time * 2.8 + float(a.id) * 1.37) * clampf(float(px) * 0.028, 0.5, 1.4)
+						var arect := Rect2(rect.position + vfx.actor_tile_offset(a.id) * px + Vector2(0.0, bob_y), rect.size)
+						var shadow_rect := Rect2(rect.position + vfx.actor_tile_offset(a.id) * px, rect.size)
+						var hit_mod := vfx.actor_hit_modulate(a.pos)
 						if a.is_player:
 							var layers := registry.player_layers(a)
 							if not layers.is_empty():
+								_draw_contact_shadow(shadow_rect, 0.30, 0.11, 0.38)
 								for lr in layers:
-									draw_texture_rect_region(lr["texture"], arect, lr["rect"], Color.WHITE)
-								_draw_player_ring(arect)
+									draw_texture_rect_region(lr["texture"], arect, lr["rect"], hit_mod)
+								_draw_player_ring(shadow_rect)
 								drew_top = true
 						else:
 							var areg := registry.actor_region(a, world.db)
 							if not areg.is_empty():
-								_draw_actor_underlay(arect, a)
-								draw_texture_rect_region(areg["texture"], arect, areg["rect"], Color.WHITE)
+								_draw_contact_shadow(shadow_rect, 0.30, 0.11, 0.38)
+								if decorative_lighting and (a.tags.has("boss") or a.unique or a.is_elite):
+									var acol := Palette.LUX if a.tags.has("boss") else Palette.FALSE_SUN
+									var apulse := 1.0 + (0.10 * sin(_ambient_time * 3.0 + float(a.id)) if not vfx.reduced_motion else 0.0)
+									_glow_queue.append({"ctr": shadow_rect.get_center(), "r": shadow_rect.size.x * (1.25 if a.tags.has("boss") else 0.85) * apulse, "col": acol, "a": 0.14 if a.tags.has("boss") else 0.08})
+								_draw_actor_underlay(shadow_rect, a)
+								draw_texture_rect_region(areg["texture"], arect, areg["rect"], hit_mod)
 								_draw_actor_overlays(arect, a)
 								drew_top = true
 					if decorative_lighting and vis:
@@ -332,7 +407,10 @@ func _draw() -> void:
 		var mcol := Palette.color_for_mode(Palette.FALSE_SUN, "gold", color_mode, high_contrast)
 		draw_rect(Rect2(mc, Vector2(px, px)), mcol, false, 2.0)
 	if decorative_lighting:
+		_draw_queued_glows()
 		_draw_player_lantern(o, off, px, sight)
+		if not vfx.reduced_motion:
+			_draw_ambient_motes()
 		_draw_vignette()
 	vfx.draw_effects(self, o, off, px, _font, fsize, size)
 	if minimap_enabled and minimap_on_canvas and size.x >= 340.0 and size.y >= 220.0:
@@ -376,17 +454,82 @@ func _draw_npc_signifier(rect: Rect2) -> void:
 func _draw_item_frame(rect: Rect2, it: Item, vis: bool) -> void:
 	if not vis:
 		return
-	if it.rarity == "artifact":
+	var is_art := it.rarity == "artifact"
+	var is_rare_or_blessed := it.rarity == "rare" or (world.is_item_identified(it) and it.buc == "blessed")
+	if is_art:
 		draw_rect(rect.grow(-1.0), Palette.LUX, false, 1.5)
-	elif it.rarity == "rare" or (world.is_item_identified(it) and it.buc == "blessed"):
+	elif is_rare_or_blessed:
 		draw_rect(rect.grow(-2.0), Palette.FALSE_SUN, false, 1.0)
 	elif world.is_item_identified(it) and it.buc == "cursed":
 		draw_rect(rect.grow(-2.0), Palette.color_for_mode(Palette.ALERT, "danger", color_mode, high_contrast), false, 1.0)
+	if (is_art or is_rare_or_blessed) and decorative_lighting and not vfx.reduced_motion:
+		var pulse := sin(_ambient_time * 3.6 + rect.position.x * 0.07 + rect.position.y * 0.11)
+		if pulse > 0.25:
+			var sc := Palette.LUX if is_art else Palette.IVORY
+			var gp := rect.position + Vector2(rect.size.x * 0.72, rect.size.y * 0.26)
+			var arm := clampf(rect.size.x * 0.10 * pulse, 1.5, 4.0)
+			var ga := (pulse - 0.25) / 0.75 * 0.9
+			draw_line(gp - Vector2(arm, 0.0), gp + Vector2(arm, 0.0), Color(sc, ga), 1.0)
+			draw_line(gp - Vector2(0.0, arm), gp + Vector2(0.0, arm), Color(sc, ga), 1.0)
+
+
+func _draw_floor_ao(m: FloorMap, p: Vector2i, rect: Rect2, px: int, vis: bool) -> void:
+	var cell := rect.position
+	var base_a := 0.42 if vis else 0.26
+	var north := p + Vector2i(0, -1)
+	if m.in_bounds(north) and m.get_tile(north) == Tiles.WALL:
+		var band := clampf(float(px) * 0.28, 4.0, 12.0)
+		draw_rect(Rect2(cell, Vector2(px, band * 0.42)), Color(Palette.VOID, base_a))
+		draw_rect(Rect2(cell + Vector2(0, band * 0.42), Vector2(px, band * 0.58)), Color(Palette.VOID, base_a * 0.40))
+	var west := p + Vector2i(-1, 0)
+	if m.in_bounds(west) and m.get_tile(west) == Tiles.WALL:
+		var sw := clampf(float(px) * 0.14, 2.0, 6.0)
+		draw_rect(Rect2(cell, Vector2(sw, px)), Color(Palette.VOID, base_a * 0.50))
+	var east := p + Vector2i(1, 0)
+	if m.in_bounds(east) and m.get_tile(east) == Tiles.WALL:
+		var se := clampf(float(px) * 0.12, 2.0, 5.0)
+		draw_rect(Rect2(cell + Vector2(px - se, 0), Vector2(se, px)), Color(Palette.VOID, base_a * 0.42))
+
+
+func _draw_wall_bevel(m: FloorMap, p: Vector2i, rect: Rect2, px: int) -> void:
+	var cell := rect.position
+	var south := p + Vector2i(0, 1)
+	var north := p + Vector2i(0, -1)
+	if m.in_bounds(south) and m.get_tile(south) != Tiles.WALL:
+		draw_line(cell + Vector2(0, px - 1), cell + Vector2(px, px - 1), Color(Palette.SILVER, 0.14), 1.0)
+	if m.in_bounds(north) and not m.is_explored(north):
+		draw_rect(Rect2(cell, Vector2(px, 2.0)), Color(Palette.VOID, 0.55))
+
+
+func _draw_contact_shadow(rect: Rect2, rx_frac: float, ry_frac: float, alpha: float) -> void:
+	var ctr := Vector2(rect.position.x + rect.size.x * 0.5, rect.position.y + rect.size.y * 0.87)
+	var rx := rect.size.x * rx_frac
+	var ry := rect.size.y * ry_frac
+	var pts := PackedVector2Array()
+	const SEGS := 12
+	for i in SEGS:
+		var ang := float(i) * TAU / float(SEGS)
+		pts.append(ctr + Vector2(cos(ang) * rx, sin(ang) * ry))
+	draw_colored_polygon(pts, Color(Palette.VOID, alpha))
+
+
+func _draw_water_shimmer(rect: Rect2, p: Vector2i) -> void:
+	if vfx.reduced_motion:
+		return
+	var wave := sin(_ambient_time * 1.9 + float(p.x) * 0.9 + float(p.y) * 1.3)
+	if wave <= 0.15:
+		return
+	var y_off := rect.size.y * (0.34 + 0.18 * sin(_ambient_time * 0.8 + float(p.x + p.y)))
+	var x_start := rect.size.x * (0.18 + 0.08 * wave)
+	var seg_len := rect.size.x * 0.34
+	var col := Color(Palette.SILVER, 0.16 * wave)
+	draw_line(rect.position + Vector2(x_start, y_off), rect.position + Vector2(x_start + seg_len, y_off), col, 1.0)
 
 
 func _draw_player_ring(rect: Rect2) -> void:
 	var c := Palette.color_for_mode(Palette.SILVER, "player", color_mode, high_contrast)
-	draw_arc(rect.position + Vector2(rect.size.x * 0.5, rect.size.y - 3), rect.size.x * 0.28, 0.0, TAU, 12, Color(c, 0.55), 1.0)
+	var pulse := 0.50 + 0.18 * sin(_ambient_time * 2.6) if (decorative_lighting and not vfx.reduced_motion) else 0.55
+	draw_arc(rect.position + Vector2(rect.size.x * 0.5, rect.size.y - 3), rect.size.x * 0.28, 0.0, TAU, 16, Color(c, pulse), 1.0)
 
 
 func _draw_actor_underlay(rect: Rect2, a: Actor) -> void:
@@ -431,41 +574,68 @@ func _draw_actor_overlays(rect: Rect2, a: Actor) -> void:
 
 func _queue_or_draw_tile_glow(rect: Rect2, tile_id: int, feat: Dictionary) -> void:
 	var ctr := rect.get_center()
-	var r := rect.size.x * 0.72
-	if tile_id == Tiles.ASH_EMBER or String(feat.get("kind", "")) == "sanctuary_hearth":
-		draw_circle(ctr, r, Color(Color("#ff7a33"), 0.055))
-		draw_circle(ctr, r * 0.55, Color(Palette.FALSE_SUN, 0.055))
+	var r := rect.size.x * 1.15
+	var fkind := String(feat.get("kind", ""))
+	if tile_id == Tiles.ASH_EMBER or fkind == "sanctuary_hearth":
+		var flick := 1.0 + (0.14 * sin(_ambient_time * 4.3 + ctr.x * 0.1) if not vfx.reduced_motion else 0.0)
+		_glow_queue.append({"ctr": ctr, "r": r * flick, "col": Color("#ff7a33"), "a": 0.14})
+		_glow_queue.append({"ctr": ctr, "r": r * 0.52 * flick, "col": Palette.FALSE_SUN, "a": 0.10})
 	elif tile_id == Tiles.SOLAR_GLARE:
-		draw_circle(ctr, r, Color(Palette.FALSE_SUN, 0.06))
-	elif String(feat.get("kind", "")) in ["altar", "shrine", "ritual_circle"] and not bool(feat.get("used", false)):
-		var gcol := Palette.LUX if String(feat.get("kind", "")) == "ritual_circle" else Palette.GOLD
-		draw_circle(ctr, r * 0.75, Color(gcol, 0.05))
+		_glow_queue.append({"ctr": ctr, "r": r * 1.1, "col": Palette.FALSE_SUN, "a": 0.12})
+	elif tile_id == Tiles.DOOR_SEALED:
+		var dpulse := 1.0 + (0.12 * sin(_ambient_time * 2.6) if not vfx.reduced_motion else 0.0)
+		_glow_queue.append({"ctr": ctr, "r": r * 1.2 * dpulse, "col": Palette.ALERT, "a": 0.14})
+		_glow_queue.append({"ctr": ctr, "r": r * 0.6 * dpulse, "col": Palette.LUX, "a": 0.10})
+	elif tile_id == Tiles.STAIRS_DOWN:
+		_glow_queue.append({"ctr": ctr, "r": r * 0.9, "col": Palette.GOLD, "a": 0.10})
+	elif tile_id == Tiles.STAIRS_UP:
+		_glow_queue.append({"ctr": ctr, "r": r * 0.85, "col": Palette.SILVER, "a": 0.09})
+	elif fkind in ["altar", "shrine", "ritual_circle"] and not bool(feat.get("used", false)):
+		var pulse := 1.0 + (0.12 * sin(_ambient_time * 2.2 + ctr.y * 0.05) if not vfx.reduced_motion else 0.0)
+		var gcol := Palette.LUX if fkind == "ritual_circle" else Palette.GOLD
+		_glow_queue.append({"ctr": ctr, "r": r * 0.95 * pulse, "col": gcol, "a": 0.13})
+
+
+func _draw_queued_glows() -> void:
+	if _glow_tex == null or _glow_queue.is_empty():
+		return
+	for g in _glow_queue:
+		var r: float = g["r"]
+		var ctr: Vector2 = g["ctr"]
+		var col: Color = g["col"]
+		var a: float = g["a"]
+		draw_texture_rect(_glow_tex, Rect2(ctr - Vector2(r, r), Vector2(r * 2.0, r * 2.0)), false, Color(col.r, col.g, col.b, a))
 
 
 func _draw_player_lantern(origin: Vector2i, off: Vector2, px: int, sight: int) -> void:
-	if world == null:
+	if world == null or _glow_tex == null:
 		return
 	var pctr := off + (Vector2(world.player.pos - origin) + Vector2(0.5, 0.5)) * px
-	var rad := float(px) * clampf(float(sight) * 0.42, 1.4, 2.8)
-	draw_circle(pctr, rad, Color(Palette.GOLD, 0.032))
-	draw_circle(pctr, rad * 0.62, Color(Palette.FALSE_SUN, 0.042))
-	draw_circle(pctr, rad * 0.30, Color(Palette.IVORY, 0.035))
+	var flicker := 1.0 + (0.045 * sin(_ambient_time * 3.1) + 0.025 * sin(_ambient_time * 7.3) if not vfx.reduced_motion else 0.0)
+	var rad := float(px) * clampf(float(sight) * 0.58, 2.2, 4.4) * flicker
+	draw_texture_rect(_glow_tex, Rect2(pctr - Vector2(rad, rad), Vector2(rad * 2.0, rad * 2.0)), false, Color(Palette.GOLD.r, Palette.GOLD.g, Palette.GOLD.b, 0.12))
+	var inner_r := rad * 0.48
+	draw_texture_rect(_glow_tex, Rect2(pctr - Vector2(inner_r, inner_r), Vector2(inner_r * 2.0, inner_r * 2.0)), false, Color(Palette.FALSE_SUN.r, Palette.FALSE_SUN.g, Palette.FALSE_SUN.b, 0.09))
+
+
+func _draw_ambient_motes() -> void:
+	if world == null or size.x < 80.0 or size.y < 80.0:
+		return
+	var accent: Color = Palette.SPHERE_ACCENTS.get(world.depth, Palette.SILVER)
+	for mt in _motes:
+		var mx := fposmod(float(mt["x"]) + float(mt["vx"]) * _ambient_time, 1.0)
+		var my := fposmod(float(mt["y"]) + float(mt["vy"]) * _ambient_time, 1.0)
+		var twinkle := 0.55 + 0.45 * sin(_ambient_time * 1.8 + float(mt["phase"]))
+		var pos := Vector2(mx * size.x, my * size.y)
+		var a := float(mt["alpha"]) * twinkle
+		draw_circle(pos, float(mt["r"]), Color(accent.r, accent.g, accent.b, a))
 
 
 func _draw_vignette() -> void:
 	if size.x < 120.0 or size.y < 120.0:
 		return
-	var band := clampf(minf(size.x, size.y) * 0.06, 12.0, 32.0)
-	var c1 := Color(Palette.VOID, 0.38)
-	var c2 := Color(Palette.VOID, 0.16)
-	draw_rect(Rect2(0, 0, size.x, band * 0.5), c1)
-	draw_rect(Rect2(0, band * 0.5, size.x, band * 0.5), c2)
-	draw_rect(Rect2(0, size.y - band * 0.5, size.x, band * 0.5), c1)
-	draw_rect(Rect2(0, size.y - band, size.x, band * 0.5), c2)
-	draw_rect(Rect2(0, 0, band * 0.5, size.y), c1)
-	draw_rect(Rect2(band * 0.5, 0, band * 0.5, size.y), c2)
-	draw_rect(Rect2(size.x - band * 0.5, 0, band * 0.5, size.y), c1)
-	draw_rect(Rect2(size.x - band, 0, band * 0.5, size.y), c2)
+	if _vignette_tex != null:
+		draw_texture_rect(_vignette_tex, Rect2(Vector2.ZERO, size), false, Color.WHITE)
 
 
 func _draw_minimap(m: FloorMap) -> void:

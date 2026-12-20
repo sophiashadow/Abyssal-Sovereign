@@ -480,7 +480,7 @@ func _show_title() -> void:
 	var backdrop := TitleBackdrop.new()
 	backdrop.reduced_motion = settings.reduced_motion
 	add_child(backdrop)
-	move_child(backdrop, 1)
+	move_child(backdrop, maxi(0, get_child_count() - 2))
 	var card := PanelContainer.new()
 	var title_bg := Color("#16101a", 0.94) if settings.high_contrast else Color(Palette.PANEL, 0.80)
 	var title_edge := Palette.FALSE_SUN if settings.high_contrast else Color(Palette.GOLD, 0.42)
