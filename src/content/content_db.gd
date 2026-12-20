@@ -385,8 +385,8 @@ func max_depth() -> int:
 func fingerprint() -> String:
 	var parts: PackedStringArray = []
 	for kind in ContentSchema.KINDS:
-		if kind == "difficulty":
-			continue # added in M7.8; kept out so older saves do not report changed content
+		if kind in ["difficulty", "entities", "super_mobs", "divine_factions", "legendary_artifacts"]:
+			continue # added post-M7.7; kept out so older saves do not report changed content
 		for id in ids(kind):
 			parts.append(kind + "/" + id)
 	return str(Rng.derive(parts.size(), ",".join(parts)))

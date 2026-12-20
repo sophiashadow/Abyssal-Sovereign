@@ -10,7 +10,7 @@ extends RefCounted
 ## id 1, so the player wins ties. Player actions return true if they spent
 ## time; the world then runs monsters until it is the player's turn again.
 
-const SAVE_VERSION := 12
+const SAVE_VERSION := 13
 const SUBJUGATION_LIMIT := 6
 ## Eight Chains grammar: monster tag -> status laid on the player and chance per hit.
 ## (chain_fog is delivered by the litany in _monster_turn.)
@@ -74,6 +74,7 @@ var npc_standing: Dictionary = {} # npc_id -> int (-2..+3)
 var faction_flags: Dictionary = {} # faction_id -> active pole id
 var npcs_met: Array[String] = []
 var threads_state: Dictionary = {"pool": [], "active": {}, "completed": [], "refused": [], "failed": [], "pending": []}
+var cosmology_state: Dictionary = {}
 var messages: Array[Dictionary] = []
 ## M7.1 optional local observer. Null in normal play; never saved or read by the sim.
 var telemetry: Telemetry = null
@@ -103,6 +104,7 @@ static func new_run(content: ContentDB, seed_value: int, species_id: String, cla
 	w._init_discovery()
 	w._build_atlas()
 	w.threads_state = Threads.init_state(content, w.atlas, seed_value)
+	w.cosmology_state = Cosmology.init_state(content, seed_value)
 	w._enter_floor(1, true)
 	var fd := w.current_floor_def()
 	w.log_msg("You descend beneath Terra Tenebrae. %s." % fd.get("name", "The dark"), "lore")
@@ -516,7 +518,40 @@ func _build_floor_by_id(fid: String) -> FloorMap:
 			m.items.append(it)
 	m.spawns.clear()
 	_place_floor_npcs(m, fd)
+	_place_floor_cosmology(m, fd)
 	return m
+
+
+func _place_floor_cosmology(m: FloorMap, fd: Dictionary) -> void:
+	if db == null or db.ids("entities").is_empty():
+		return
+	var fid := String(fd.get("id", m.floor_id))
+	var sp := clampi(int(fd.get("depth", 1)), 1, 7)
+	var crng := Rng.new(Rng.derive(run_seed, "cosmo_floor:" + fid))
+	# Place one ancient deity shrine on ~70% of floors (100% on Sphere 1 so discovery is immediate).
+	if sp == 1 or crng.chance_pct(70):
+		var eid := Cosmology.entity_for_sphere(db, sp, crng)
+		var spot := _free_npc_spot(m, crng)
+		if eid != "" and spot.x >= 0:
+			var ed := db.get_def("entities", eid)
+			m.features.append({
+				"x": spot.x, "y": spot.y,
+				"kind": "mythic_shrine", "sub": eid,
+				"cosmo_label": "Shrine of %s" % String(ed["name"]),
+				"revealed": true, "used": false,
+			})
+	# Place rare super-mob evidence / encounter trace (~65% of floors, Sphere 2+; or Sphere 1 trace 40%).
+	if (sp >= 2 and crng.chance_pct(65)) or (sp == 1 and crng.chance_pct(40)):
+		var sid := Cosmology.smob_for_sphere(db, sp, crng)
+		var tspot := _free_npc_spot(m, crng)
+		if sid != "" and tspot.x >= 0:
+			var sd := db.get_def("super_mobs", sid)
+			m.features.append({
+				"x": tspot.x, "y": tspot.y,
+				"kind": "super_mob_trace", "sub": sid,
+				"cosmo_label": "Trace: %s" % String(sd["name"]).split(",")[0],
+				"revealed": true, "used": false,
+			})
 
 
 func _apply_difficulty_scaling(mon: Actor, d: int) -> void:
@@ -641,6 +676,7 @@ func _enter_floor_by_id(target_id: String, arrival_kind: String, from_id: String
 		_tel("floor_first" if first_ever else "floor_revisit", target_id)
 	_thread_event("floor", target_id)
 	_thread_event("visit_floor", target_id)
+	Cosmology.apply_floor_threat(self, target_id)
 	if not first_ever or target_id != db.spine_floor_id(1):
 		_maybe_surface_venefica_naming()
 
@@ -983,7 +1019,7 @@ func _throw_consumable(it: Item, index: int, d: Dictionary, target_pos: Vector2i
 			_remember_player(a)
 			var raw := Dice.roll(String(d["damage"]), rng)
 			if alch_flask:
-				raw = maxi(1, int(roundf(float(raw) * 1.20)))
+				raw = maxi(1, int(roundf(float(raw) * 1.10)))
 			var mit := Combat.mitigate(raw, a, dtype)
 			log_msg("The %s blasts the %s for %d (%s)." % [d["name"], a.name, int(mit["damage"]), dtype], "combat")
 			apply_damage(a, int(mit["damage"]), player.name, dtype)
@@ -2237,6 +2273,7 @@ func _begin_player_turn() -> void:
 	_tick_wards()
 	_update_allegiance()
 	_tick_threads()
+	Cosmology.advance_if_due(self)
 	update_fov()
 
 
@@ -2893,6 +2930,39 @@ func player_interact(pos: Vector2i, choice: String = "") -> bool:
 			return _finish_player_action(COST_ITEM)
 		"npc":
 			return _interact_npc(pos, f, choice)
+		"mythic_shrine":
+			var eid := String(f.get("sub", ""))
+			if choice == "miracle":
+				var mres := Cosmology.invoke_miracle(self, eid)
+				if not bool(mres.get("ok", false)):
+					log_msg(String(mres.get("msg", "The shrine stays silent.")), "info")
+					return false
+				f["used"] = true
+				return _finish_player_action(COST_WAIT)
+			if choice == "investigate":
+				Cosmology.discover_entity(cosmology_state, eid, turns, "shrine")
+				var ed := db.get_def("entities", eid)
+				var fac := String(ed.get("faction", ""))
+				if fac != "":
+					Cosmology.discover_faction(cosmology_state, fac)
+				for aid in ed.get("artifacts", []):
+					Cosmology.discover_artifact(cosmology_state, String(aid), turns, "shrine")
+				log_msg("%s (%s): %s" % [String(ed["name"]), String(ed["tradition"]), String(ed["history"])], "lore")
+				gain_xp(10)
+				return _finish_player_action(COST_WAIT)
+			var offer := choice if choice in ["prayer", "blood", "consumable", "knowledge"] else "prayer"
+			var wres := Cosmology.worship(self, eid, offer)
+			if not bool(wres.get("ok", false)):
+				log_msg(String(wres.get("msg", "The offering is rejected.")), "info")
+				return false
+			f["used"] = true
+			return _finish_player_action(COST_WAIT)
+		"super_mob_trace":
+			var smid := String(f.get("sub", ""))
+			var mode := choice if choice in ["negotiate", "worship", "bargain", "investigate", "ritual", "retreat", "challenge"] else "investigate"
+			if not Cosmology.encounter_super_mob(self, smid, mode, pos, f):
+				return false
+			return _finish_player_action(COST_WAIT)
 	return false
 
 
@@ -3402,7 +3472,7 @@ func apply_status(a: Actor, sid: String) -> void:
 			if a.talent_rank("alchemical_restraint") > 0:
 				dur = maxi(8, dur - 8 * a.talent_rank("alchemical_restraint"))
 			if a.has_trait("alchemical_potency"):
-				dur = maxi(8, dur - 6)
+				dur = maxi(8, dur - 4)
 	for s in a.statuses:
 		if s["id"] == sid:
 			s["turns"] = maxi(int(s["turns"]), dur)
@@ -3468,15 +3538,12 @@ func _monster_turn(mon: Actor) -> int:
 		_remember_player(mon)
 	# Boss phase 2 (difficulty pass): depth >= 3 only, so the D2 Vault
 	# Enumerator spike (see balance/CHANGES.md) is not amplified.
+	# Each boss triggers a distinct mechanical shift rather than a flat buff.
 	if mon.unique and depth >= 3 and mon.hp * 2 <= mon.stat("max_hp") and not mon.flags.has("phase2"):
-		mon.flags["phase2"] = 1
-		mon.flags["spec_cd"] = 0
-		for clr in ["sundered", "bleeding", "chilled"]:
-			_remove_status(mon, clr)
-		mon.base["speed"] = int(mon.base.get("speed", 100)) + 10
-		mon.base["bonus_damage"] = int(mon.base.get("bonus_damage", 0)) + 1
-		_emit_event("boss_phase2", {"pos": mon.pos, "actor_name": mon.name})
-		log_msg("The %s drops all restraint and surges into a desperate fury!" % mon.name, "danger")
+		var had_telegraph := mon.flags.has("telegraph_x")
+		_trigger_boss_phase2(m, mon, sees)
+		if not had_telegraph and mon.flags.has("telegraph_x"):
+			return COST_WAIT
 	if mon.flags.has("telegraph_x") and mon.flags.has("telegraph_y"):
 		var tpos := Vector2i(int(mon.flags["telegraph_x"]), int(mon.flags["telegraph_y"]))
 		mon.flags.erase("telegraph_x")
@@ -3822,20 +3889,107 @@ func _attack(attacker: Actor, defender: Actor) -> void:
 			apply_status(defender, "bleeding")
 
 
+func _trigger_boss_phase2(m: FloorMap, mon: Actor, sees: bool) -> void:
+	mon.flags["phase2"] = 1
+	mon.flags["spec_cd"] = 0
+	for clr in ["sundered", "bleeding", "chilled"]:
+		_remove_status(mon, clr)
+	mon.base["speed"] = int(mon.base.get("speed", 100)) + 10
+	mon.base["bonus_damage"] = int(mon.base.get("bonus_damage", 0)) + 1
+	_emit_event("boss_phase2", {"pos": mon.pos, "actor_name": mon.name})
+	var bid := mon.template_id
+	match bid:
+		"choir_cantor_prime", "cantor_helios_prime":
+			# Blinding Choir: floods adjacent tiles with solar glare & narrows sight if exposed.
+			for d in Grid.DIRS_8:
+				var q := mon.pos + d
+				if m.in_bounds(q) and m.get_tile(q) == Tiles.FLOOR:
+					m.set_tile(q, Tiles.SOLAR_GLARE)
+			if sees:
+				apply_status(player, "exposure")
+				_chain_hit("perception_fog")
+				update_fov()
+			log_msg("The %s unleashes a Blinding Choir — step out of the glare!" % mon.name, "danger")
+		"master_smelter_prosay", "forge_warden_cyrus":
+			# Slag Breach: ignites floor around the boss and immediately telegraphs a crushing slam.
+			for d in Grid.DIRS_8:
+				var q := mon.pos + d
+				if m.in_bounds(q) and m.get_tile(q) == Tiles.FLOOR:
+					m.set_tile(q, Tiles.ASH_EMBER)
+			if sees:
+				mon.flags["telegraph_x"] = player.pos.x
+				mon.flags["telegraph_y"] = player.pos.y
+				_emit_event("telegraph", {"pos": player.pos, "target": player.pos, "actor_name": mon.name})
+			log_msg("The %s ruptures the floor in molten slag and winds up a crushing blow!" % mon.name, "danger")
+		"iron_auditor", "commander_voss", "marshal_krell":
+			# Audit Lockdown: shackles the player's footing and rallies defensive posture.
+			if sees:
+				apply_status(player, "pinned")
+				apply_status(player, "sundered")
+			apply_status(mon, "braced")
+			log_msg("The %s declares Audit Lockdown — your footing is pinned and your guard sundered!" % mon.name, "danger")
+		"binder_malakor", "chapel_penitent_warden":
+			# Unwritten Seam: spreads miasma and siphons class resource.
+			for d in Grid.DIRS_8:
+				var q := mon.pos + d
+				if m.in_bounds(q) and m.get_tile(q) == Tiles.FLOOR:
+					m.set_tile(q, Tiles.MIASMA)
+			if sees and player.resource > 0:
+				player.resource = maxi(0, player.resource - 3)
+			log_msg("The %s tears open an Unwritten Seam — miasma floods the room and drains your focus!" % mon.name, "danger")
+		"decreer_octavius":
+			# False Decree: surges Subjugation and wards the boss behind golden decree.
+			subjugation = mini(chain_limit(), subjugation + 2)
+			apply_status(mon, "iron_skin")
+			_emit_event("subjugation", {"pos": player.pos, "value": subjugation, "limit": chain_limit()})
+			log_msg("The %s stamps a False Decree — Subjugation surges and iron skin locks into place!" % mon.name, "danger")
+		"preliator_sentinel":
+			# The Final Audit: glare cross, narrowing fog, and an immediate telegraphed blow.
+			for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(2, 0), Vector2i(-2, 0), Vector2i(0, 2), Vector2i(0, -2)]:
+				var q: Vector2i = mon.pos + d
+				if m.in_bounds(q) and m.get_tile(q) == Tiles.FLOOR:
+					m.set_tile(q, Tiles.SOLAR_GLARE)
+			if sees:
+				_chain_hit("perception_fog")
+				update_fov()
+				mon.flags["telegraph_x"] = player.pos.x
+				mon.flags["telegraph_y"] = player.pos.y
+				_emit_event("telegraph", {"pos": player.pos, "target": player.pos, "actor_name": mon.name})
+			log_msg("The Preliator Sentinel opens THE FINAL AUDIT — evade the marked strike!", "danger")
+		"jailer_of_the_seventh":
+			# Rime Lockdown: freezes nearby floor into brittle ice and chills you.
+			for d in Grid.DIRS_8:
+				var q := mon.pos + d
+				if m.in_bounds(q) and m.get_tile(q) == Tiles.FLOOR:
+					m.set_tile(q, Tiles.RIME_ICE)
+			if sees:
+				apply_status(player, "chilled")
+			log_msg("The %s frosts the floor in bitter rime — watch your step!" % mon.name, "danger")
+		_:
+			log_msg("The %s drops all restraint and surges into a desperate fury!" % mon.name, "danger")
+
+
 func _apply_damage_combos(target: Actor, amount: int, dmg_type: String) -> int:
+	var m := current_floor()
+	var tile := m.get_tile(target.pos) if m != null and m.in_bounds(target.pos) else Tiles.FLOOR
+	var combo_tag := ""
+	# Status + Element combos
 	if dmg_type == "fire" and target.has_status("chilled"):
 		_remove_status(target, "chilled")
 		amount += 4
 		apply_status(target, "sundered")
+		combo_tag = "thermal_shock"
 		log_msg("Thermal shock shatters the frost on %s!" % ("you" if target.is_player else "the " + target.name), "combat")
 	elif dmg_type == "cold" and target.has_status("burning"):
 		_remove_status(target, "burning")
 		amount += 3
 		apply_status(target, "perception_fog")
+		combo_tag = "steam_burst"
 		log_msg("Scalding steam erupts around %s!" % ("you" if target.is_player else "the " + target.name), "combat")
 	elif dmg_type == "fire" and target.has_status("bleeding"):
 		_remove_status(target, "bleeding")
 		amount += 2
+		combo_tag = "cauterize"
 		log_msg("Fire cauterizes %s wounds!" % ("your" if target.is_player else "the " + target.name + "'s"), "combat")
 	elif dmg_type == "void" and target.has_status("false_light"):
 		amount += 3
@@ -3846,7 +4000,40 @@ func _apply_damage_combos(target: Actor, amount: int, dmg_type: String) -> int:
 					_remove_status(target, "false_light")
 					apply_status(target, "reckoning")
 				break
+		combo_tag = "fracture_light"
 		log_msg("Void fractures the False Light!", "danger" if target.is_player else "combat")
+	elif dmg_type == "radiant" and target.has_status("hexed"):
+		_remove_status(target, "hexed")
+		amount += 4
+		combo_tag = "seal_break"
+		log_msg("Counterfeit light shatters the hex on %s!" % ("you" if target.is_player else "the " + target.name), "combat")
+	elif dmg_type == "void" and target.has_status("exposure"):
+		amount += 4
+		combo_tag = "void_eclipse"
+		log_msg("Void bites deep into exposed flesh!", "danger" if target.is_player else "combat")
+	# Tile + Element reactions (NetHack / DCSS systemic discovery)
+	if m != null and m.in_bounds(target.pos):
+		if dmg_type == "fire" and tile == Tiles.MIASMA:
+			m.set_tile(target.pos, Tiles.ASH_EMBER)
+			amount += 5
+			combo_tag = "miasma_ignition"
+			log_msg("Fire ignites the miasma cloud in a roaring flash!", "danger" if target.is_player else "combat")
+		elif dmg_type == "cold" and tile == Tiles.ASH_EMBER:
+			m.set_tile(target.pos, Tiles.FLOOR)
+			apply_status(target, "perception_fog")
+			combo_tag = "quench_steam"
+			log_msg("Cold quenches the embers in blinding steam!", "combat")
+		elif dmg_type == "physical" and tile == Tiles.RIME_ICE and amount > 1:
+			m.set_tile(target.pos, Tiles.WATER_SHALLOW)
+			amount += 3
+			combo_tag = "ice_shatter"
+			log_msg("The blow shatters the brittle ice beneath %s!" % ("you" if target.is_player else "the " + target.name), "combat")
+		elif dmg_type == "radiant" and tile == Tiles.WATER_SHALLOW:
+			apply_status(target, "exposure")
+			combo_tag = "water_glare"
+			log_msg("Radiant glare bounces sharply off the cistern water!", "combat")
+	if combo_tag != "":
+		_emit_event("combo", {"pos": target.pos, "combo": combo_tag, "dmg_type": dmg_type})
 	return amount
 
 
@@ -3885,7 +4072,9 @@ func apply_damage(target: Actor, amount: int, source: String, dmg_type: String =
 				var adaptations := int(target.flags.get("ward_adaptations", 0))
 				if cur_r < 75 and adaptations < 2:
 					target.flags["ward_adaptations"] = adaptations + 1
+					target.flags["adapted_type"] = dmg_type
 					target.resists[dmg_type] = mini(75, cur_r + 25)
+					_emit_event("combo", {"pos": target.pos, "combo": "ward_adapt", "dmg_type": dmg_type})
 					log_msg("The %s adapts its ward against %s!" % [target.name, dmg_type], "danger")
 			else:
 				target.flags["same_dmg_streak"] = streak
@@ -3925,6 +4114,10 @@ func _kill_monster(mon: Actor) -> void:
 	gain_xp(int(roundf(mon.xp_value * float(sp.get("xp_mult", 1.0)))))
 	_thread_event("boss", mon.template_id)
 	_thread_event("kill_monster", mon.template_id)
+	if mon.flags.has("super_mob_artifact"):
+		var sart := String(mon.flags["super_mob_artifact"])
+		if Cosmology.claim_artifact(self, sart, "aspect_defeated"):
+			log_msg("The defeated aspect drops a relic tied to its legend!", "lore")
 	if player.has_trait("soul_siphon") and not player.has_status("isolation"):
 		var heal := 1 + maxi(0, player.stat("will") / 2) + player.talent_rank("alchemical_restraint")
 		player.hp = mini(player.stat("max_hp"), player.hp + heal)
@@ -4023,7 +4216,7 @@ func _consume(a: Actor, it: Item, index: int) -> void:
 	match String(d["effect"]):
 		"heal":
 			var sp := db.get_def("species", a.species_id) if a.is_player else {}
-			var alch_mult := 1.20 if (a.is_player and a.has_trait("alchemical_potency")) else 1.0
+			var alch_mult := 1.10 if (a.is_player and a.has_trait("alchemical_potency")) else 1.0
 			var amount := maxi(1, int(roundf(Dice.roll(String(d["heal"]), rng) * float(sp.get("heal_mult", 1.0)) * alch_mult)))
 			var before := a.hp
 			a.hp = mini(a.stat("max_hp"), a.hp + amount)
@@ -4199,6 +4392,7 @@ func to_dict() -> Dictionary:
 		"faction_flags": faction_flags.duplicate(true),
 		"npcs_met": npcs_met.duplicate(),
 		"threads_state": threads_state.duplicate(true),
+		"cosmology_state": cosmology_state.duplicate(true) if not cosmology_state.is_empty() else Cosmology.empty_state(run_seed),
 		"rng": rng.get_state_string(),
 		"player": player.to_dict(),
 		"floors": fl,
@@ -4355,6 +4549,11 @@ static func _migrate(d: Dictionary) -> Dictionary:
 	if ver == 11:
 		out["save_version"] = 12
 		out["difficulty"] = String(out.get("difficulty", "exile"))
+		ver = 12
+	if ver == 12:
+		out["save_version"] = 13
+		if not out.has("cosmology_state") or not Cosmology.is_valid_state(out.get("cosmology_state")):
+			out["cosmology_state"] = Cosmology.empty_state(String(out.get("seed", "0")).to_int())
 	return out
 
 
@@ -4447,6 +4646,7 @@ static func from_dict(content: ContentDB, d: Dictionary, errors: PackedStringArr
 	for mid in d.get("npcs_met", []):
 		w.npcs_met.append(String(mid))
 	w.threads_state = Actor._ints(d.get("threads_state", {"pool": [], "active": {}, "completed": [], "refused": [], "failed": [], "pending": []}))
+	w.cosmology_state = Actor._ints(d.get("cosmology_state", Cosmology.empty_state(w.run_seed)))
 	w.rng = Rng.new(0)
 	w.rng.set_state_string(String(d["rng"]))
 	w.player = Actor.from_dict(d["player"], content)

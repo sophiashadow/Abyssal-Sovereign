@@ -220,6 +220,19 @@ func test_v10_save_migrates_to_v11() -> void:
 		ok(w2.threads_state.has("active") and w2.threads_state.has("completed"), "threads_state backfilled")
 
 
+func test_v12_save_migrates_to_v13() -> void:
+	var w := World.new_run(db(), 4242, "human", "fallen_knight", "Mig12")
+	var d := _through_json(w)
+	d["save_version"] = 12
+	d.erase("cosmology_state")
+	var errors: PackedStringArray = []
+	var w2 := World.from_dict(db(), d, errors)
+	eq(errors.size(), 0, "v12 save migrates cleanly: %s" % ", ".join(errors))
+	ok(w2 != null, "migrated v12 world loaded")
+	if w2 != null:
+		ok(Cosmology.is_valid_state(w2.cosmology_state), "cosmology_state backfilled validly")
+
+
 func test_round_trip_is_exact() -> void:
 	var w := World.new_run(db(), 4242, "cambion", "occultist", "Rt")
 	w.player_spend_stat("will")

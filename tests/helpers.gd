@@ -21,6 +21,7 @@ static func ascii_world(rows: Array, monsters: Dictionary = {}, species: String 
 	w.run_seed = seed_value
 	w.rng = Rng.new(seed_value)
 	w.player = w._make_player(species, klass, "Tester")
+	w.cosmology_state = Cosmology.init_state(w.db, seed_value)
 	var m := FloorMap.new()
 	m.setup(String(rows[0]).length(), rows.size())
 	m.depth = 1

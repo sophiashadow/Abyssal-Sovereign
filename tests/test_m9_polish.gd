@@ -46,7 +46,7 @@ func test_vfx_melee_lunge_and_accessibility_flags() -> void:
 
 
 func test_world_save_version_and_determinism_preserved() -> void:
-	eq(World.SAVE_VERSION, 12, "SAVE_VERSION remains 12")
+	eq(World.SAVE_VERSION, 13, "SAVE_VERSION is 13")
 	var a := World.new_run(db(), 9393, "human", "fallen_knight", "PolA")
 	var b := World.new_run(db(), 9393, "human", "fallen_knight", "PolB")
 	AutoPlayer.new(a).play(60)

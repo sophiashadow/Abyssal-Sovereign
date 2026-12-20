@@ -13,6 +13,11 @@ var npcs: Dictionary = {} # npc_id -> {"best_standing": int}
 var factions: Dictionary = {} # faction_id -> Array[String] (observed poles)
 var threads: Dictionary = {} # thread_id -> String (status)
 var contracts: Dictionary = {} # contract_id -> String (outcome)
+var entities: Dictionary = {} # entity_id -> {"via": String, "favor": int}
+var super_mobs: Dictionary = {} # smob_id -> {"via": String}
+var divine_factions: Dictionary = {} # dfac_id -> true
+var legendary_artifacts: Dictionary = {} # art_id -> {"status": String}
+var world_events: Array[Dictionary] = [] # witnessed world chronicle
 var runs: Array[Dictionary] = []
 var _recorded_runs: Dictionary = {} # internal dedup key -> true
 
@@ -72,6 +77,31 @@ func record_from_world(w: World) -> void:
 		contracts[w.contract] = "signed"
 	for cid in w.contract_log:
 		contracts[String(cid)] = String(w.contract_log[cid])
+	if not w.cosmology_state.is_empty():
+		var cs := w.cosmology_state
+		for eid in cs.get("discovered_entities", {}):
+			var sid := String(eid)
+			var fav := Cosmology.favor_of(cs, sid)
+			var prev_fav := int(entities.get(sid, {}).get("favor", fav))
+			entities[sid] = {"via": String(cs["discovered_entities"][eid].get("via", "omen")), "favor": maxi(prev_fav, fav)}
+		for smid in cs.get("discovered_smobs", {}):
+			super_mobs[String(smid)] = {"via": String(cs["discovered_smobs"][smid].get("via", "trace"))}
+		for dfid in cs.get("discovered_factions", {}):
+			divine_factions[String(dfid)] = true
+		for aid in cs.get("discovered_artifacts", {}):
+			var st := String((cs.get("artifacts", {}) as Dictionary).get(aid, {}).get("status", "rumored"))
+			legendary_artifacts[String(aid)] = {"status": st}
+		for ev in Cosmology.discovered_history(cs, 24):
+			var key := "%d:%s:%s" % [int(ev.get("turn", 0)), String(ev.get("kind", "")), String(ev.get("actor_id", ""))]
+			var seen := false
+			for wev in world_events:
+				if "%d:%s:%s" % [int(wev.get("turn", 0)), String(wev.get("kind", "")), String(wev.get("actor_id", ""))] == key:
+					seen = true
+					break
+			if not seen:
+				world_events.push_front(ev.duplicate(true))
+		while world_events.size() > 40:
+			world_events.pop_back()
 
 
 func record_run_end(w: World) -> void:
@@ -115,6 +145,11 @@ func to_dict() -> Dictionary:
 		"factions": factions.duplicate(true),
 		"threads": threads.duplicate(true),
 		"contracts": contracts.duplicate(true),
+		"entities": entities.duplicate(true),
+		"super_mobs": super_mobs.duplicate(true),
+		"divine_factions": divine_factions.duplicate(true),
+		"legendary_artifacts": legendary_artifacts.duplicate(true),
+		"world_events": world_events.duplicate(true),
 		"runs": runs.duplicate(true),
 	}
 
@@ -137,6 +172,18 @@ static func from_dict(d: Variant) -> Codex:
 		c.threads = d["threads"].duplicate(true)
 	if typeof(d.get("contracts")) == TYPE_DICTIONARY:
 		c.contracts = d["contracts"].duplicate(true)
+	if typeof(d.get("entities")) == TYPE_DICTIONARY:
+		c.entities = d["entities"].duplicate(true)
+	if typeof(d.get("super_mobs")) == TYPE_DICTIONARY:
+		c.super_mobs = d["super_mobs"].duplicate(true)
+	if typeof(d.get("divine_factions")) == TYPE_DICTIONARY:
+		c.divine_factions = d["divine_factions"].duplicate(true)
+	if typeof(d.get("legendary_artifacts")) == TYPE_DICTIONARY:
+		c.legendary_artifacts = d["legendary_artifacts"].duplicate(true)
+	if typeof(d.get("world_events")) == TYPE_ARRAY:
+		for wev in d["world_events"]:
+			if typeof(wev) == TYPE_DICTIONARY:
+				c.world_events.append(wev.duplicate(true))
 	if typeof(d.get("runs")) == TYPE_ARRAY:
 		for r in d["runs"]:
 			if typeof(r) == TYPE_DICTIONARY:

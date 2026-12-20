@@ -150,6 +150,44 @@ func _handle_event(ev: Dictionary) -> void:
 			var pos: Vector2i = ev.get("pos", Vector2i.ZERO)
 			var dur := _dur(0.24)
 			rings.append({"pos": pos, "color": Palette.FALSE_SUN, "radius": 0.9, "ttl": dur, "dur": dur})
+		"combo":
+			var pos: Vector2i = ev.get("pos", Vector2i.ZERO)
+			var tag := String(ev.get("combo", ""))
+			var col := _dmg_color(String(ev.get("dmg_type", "physical")), false)
+			var dur := _dur(0.32)
+			rings.append({"pos": pos, "color": col, "radius": 1.25, "ttl": dur, "dur": dur})
+			if not reduced_motion:
+				_spawn_burst(pos, col, 6)
+				if tag in ["miasma_ignition", "thermal_shock", "ice_shatter", "boss_phase2"] and screen_shake:
+					_trigger_shake(3.5)
+			if floating_text:
+				var labels := {
+					"thermal_shock": "SHOCK!",
+					"steam_burst": "STEAM!",
+					"cauterize": "CAUTERIZE",
+					"fracture_light": "FRACTURE!",
+					"seal_break": "UNSEALED!",
+					"void_eclipse": "ECLIPSE!",
+					"miasma_ignition": "IGNITE!",
+					"quench_steam": "QUENCH!",
+					"ice_shatter": "SHATTER!",
+					"water_glare": "GLARE!",
+					"ward_adapt": "WARDED",
+				}
+				_add_popup(pos, String(labels.get(tag, tag.to_upper())), col)
+		"boss_phase2":
+			var pos: Vector2i = ev.get("pos", Vector2i.ZERO)
+			rings.append({"pos": pos, "color": Palette.LUX, "radius": 1.5, "ttl": _dur(0.4), "dur": _dur(0.4)})
+			_trigger_flash(Palette.LUX, 0.30)
+			if not reduced_motion and screen_shake:
+				_trigger_shake(5.0)
+			if floating_text:
+				_add_popup(pos, "PHASE II", Palette.LUX)
+		"world_event":
+			var pos: Vector2i = ev.get("pos", Vector2i.ZERO)
+			rings.append({"pos": pos, "color": Palette.FALSE_SUN, "radius": 1.4, "ttl": _dur(0.45), "dur": _dur(0.45)})
+			if floating_text:
+				_add_popup(pos, "OMEN", Palette.FALSE_SUN)
 		"trap_trigger":
 			var pos: Vector2i = ev.get("pos", Vector2i.ZERO)
 			rings.append({"pos": pos, "color": Palette.ALERT, "radius": 0.85, "ttl": _dur(0.2), "dur": _dur(0.2)})

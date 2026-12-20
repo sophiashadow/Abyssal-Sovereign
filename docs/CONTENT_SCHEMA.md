@@ -248,6 +248,85 @@ Monster `tags` that drive the Eight Chains grammar: `chain_isolation`, `chain_fo
 | `guardian` | ref:monsters | if sealed_door | killing it opens the door; stepping through wins |
 | `boss` | ref:monsters | no | optional Sphere/regional boss spawned near exit |
 
+## entities
+
+| Field | Type | Req | Notes |
+|---|---|---|---|
+| `id`, `name` | | yes | unique lowercase snake_case id and display name |
+| `titles` | list:string | yes | epithets and historical titles |
+| `tradition` | string | yes | documented public-domain tradition or original game tradition |
+| `category` | enum: primordial, god, archon, demigod, titan, legendary, civilization | yes | cosmological classification (not a strict combat rank) |
+| `domain` | string | yes | primary sphere of influence |
+| `alignment_note` | text | no | nuanced disposition/tension note |
+| `personality` | string | yes | demeanor and interaction register |
+| `intelligence` | enum: alien, ancient, cunning, calculating, serene, wrathful, collective | yes | reasoning style |
+| `powers` | list:string | yes | thematic and mechanical abilities |
+| `resists` | resists | no | elemental/metaphysical resistances |
+| `relationships` | list:string | no | structured `kind:entity_id` links (`rival:...`, `ally:...`, `kin:...`, `bound_by:...`) |
+| `goals` | list:string | yes | autonomous agendas |
+| `history` | text | yes | lore and origin record |
+| `status` | enum: active, dormant, sealed, imprisoned, wandering, mythic, slain, ascended | yes | starting cosmological state |
+| `location` | string | yes | cosmological or regional location |
+| `faction` | string | no | linked divine faction id |
+| `artifacts` | list:string | no | linked legendary artifact ids |
+| `encounter_mode` | enum: direct, manifestation, mythic, vision | yes | how players may encounter this entity |
+| `spheres` | list:int | no | Spheres where signs/manifestations appear |
+| `boon_status` | ref:statuses | no | status granted by high favor/blessing |
+| `curse_status` | ref:statuses | no | status inflicted by disfavor/taboo violation |
+| `provenance` | enum: public_domain_myth, canon, canon_derived, interpretation, proposed | yes | source classification |
+| `source_note` | text | yes | attribution distinguishing historical tradition from game interpretation |
+
+## super_mobs
+
+| Field | Type | Req | Notes |
+|---|---|---|---|
+| `id`, `name`, `title`, `description` | | yes | unique world-entity identity |
+| `glyph`, `color` | | yes | ASCII/tile presentation marker |
+| `category` | enum: dragon, civilization, fungal_intelligence, giant, lich_sovereign, machine, elemental_mountain, serpent, leviathan, hydra | yes | ecological archetype |
+| `omen_text` | text | yes | indirect evidence shown before meeting the entity |
+| `spheres` | list:int | yes | Spheres where territory/migration occurs |
+| `initial_state` | enum: dormant, roaming, hunting, building, assimilating, feuding, sealed | yes | starting autonomous behavioral state |
+| `goal` | string | yes | long-term drive |
+| `rival_id` | string | no | competing super-mob or entity id |
+| `offspring_monster` | ref:monsters | no | monster spawned as retinue/descendants |
+| `aura_hazard` | enum: none, ash_ember, rime_ice, miasma, solar_glare | no | regional terrain evidence |
+| `powers` | list:string | yes | notable world-level abilities |
+| `artifact_id` | string | no | associated legendary artifact id |
+| `encounter_modes` | list:string | yes | supported interaction modes (`negotiate`, `bargain`, `investigate`, `ritual`, `retreat`, `challenge`, `worship`) |
+| `avatar_monster` | ref:monsters | no | combat manifestation template if challenged |
+| `provenance` | enum: public_domain_myth, canon, canon_derived, interpretation, proposed | yes | source classification |
+
+## divine_factions
+
+| Field | Type | Req | Notes |
+|---|---|---|---|
+| `id`, `name`, `description` | | yes | supernatural order, cult, or archonic court |
+| `deity_ids` | list:string | yes | patron or central entity ids |
+| `rival_factions` | list:string | no | opposing divine faction ids |
+| `domains` | list:string | yes | theological/cosmic focus |
+| `tenets` | list:string | yes | core beliefs or practices |
+| `temple_spheres` | list:int | yes | Spheres hosting temples/shrines |
+| `interpretation_note` | text | yes | how this cult interprets (or diverges around) its patron |
+| `provenance` | enum: public_domain_myth, canon, canon_derived, interpretation, proposed | yes | source classification |
+
+## legendary_artifacts
+
+| Field | Type | Req | Notes |
+|---|---|---|---|
+| `id`, `name`, `description`, `history` | | yes | unique relic identity and historical record |
+| `glyph`, `color` | | yes | ASCII/tile presentation marker |
+| `entity_id` | string | no | associated entity or civilization id |
+| `item_template` | ref:items | no | playable item template granted when acquired |
+| `unique_in_world` | bool | yes | whether only one exists per world |
+| `domain_effect` | string | yes | special systemic/regional effect tag |
+| `cost_desc` | text | yes | price, curse, or obligation of holding it |
+| `mods` | mods | no | bonus stat modifiers when awakened/claimed |
+| `favor_delta` | int | no | favor shift with the associated entity |
+| `faction_shift` | string | no | faction influence shift tag |
+| `initial_status` | enum: lost, held_entity, sealed, rumored | yes | starting world possession status |
+| `spheres` | list:int | yes | Spheres linked to recovery/rumors |
+| `provenance` | enum: public_domain_myth, canon, canon_derived, interpretation, proposed | yes | source classification |
+
 ## Traits
 
 Traits are behaviour implemented in code. Content may only name these:
@@ -267,5 +346,5 @@ Traits are behaviour implemented in code. Content may only name these:
 - `bulwark_stance`: reduces ranged/special damage by 25% while Braced or waiting and adds +1 defense while Braced.
 - `steady_aim`: ranged weapons and thrown projectiles gain +2 accuracy, +1 range, and pierce 1 defense.
 - `ritual_cadence`: scrolls and dungeon rites restore +4 Resonance and grant Braced.
-- `alchemical_potency`: healing items and thrown flasks gain +35% potency and Reckoning fades 10 turns sooner.
+- `alchemical_potency`: healing items and thrown flasks gain +10% potency and Reckoning fades 4 turns sooner.
 - `chain_binder`: debuffing active talents reduce Subjugation by 1.

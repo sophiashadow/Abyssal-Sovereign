@@ -109,6 +109,10 @@ static func glyph(feat: Dictionary) -> String:
 			return "^"
 		"echo_cache":
 			return "~"
+		"mythic_shrine":
+			return "&"
+		"super_mob_trace":
+			return "~"
 	return "?"
 
 
@@ -144,6 +148,10 @@ static func color(feat: Dictionary) -> String:
 			return "#78bea7"
 		"echo_cache":
 			return "#d3bea0"
+		"mythic_shrine":
+			return "#f2c35c"
+		"super_mob_trace":
+			return "#c77dff"
 	return "#eee5d3"
 
 
@@ -180,6 +188,10 @@ static func label(feat: Dictionary) -> String:
 			return "Shuttered Sanctuary Hearth" + (" (cold)" if bool(feat.get("used", false)) else "")
 		"echo_cache":
 			return "Wall-Hollow Echo" + (" (empty)" if bool(feat.get("used", false)) else "")
+		"mythic_shrine":
+			return String(feat.get("cosmo_label", "Ancient Way-Shrine")) + (" (silent)" if bool(feat.get("used", false)) else "")
+		"super_mob_trace":
+			return String(feat.get("cosmo_label", "Colossal Trace")) + (" (investigated)" if bool(feat.get("used", false)) else "")
 	return "feature"
 
 
@@ -215,6 +227,10 @@ static func description(feat: Dictionary) -> String:
 			return "A cold stone basin with buried embers where unrecorded runners catch breath below sight."
 		"echo_cache":
 			return "Loose masonry hiding survey scraps and salvaged stock forgotten behind false walls."
+		"mythic_shrine":
+			return "An ancient devotional stone older than the Inquisition's ledger. Offer devotion, blood, or knowledge—or invoke a miracle at high favor."
+		"super_mob_trace":
+			return "Unmistakable evidence left by an extraordinary world entity roaming this Sphere."
 	return ""
 
 

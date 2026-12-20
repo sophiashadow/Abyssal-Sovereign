@@ -119,6 +119,23 @@ This sign-off records these elements as `Canon` for Abyssal Sovereign by owner d
 - **Sphere Ecology Profiles & Hazards** (`Canon-derived` motifs framing `Proposed` terrain & traps): embers, ossuary rime, abyssal miasma, and false-sun glare tailored per Sphere (Moon–Saturn), plus ledger-spike, cinder-wire, rime-seal, and shackle-snare traps.
 - **Interactive Sites & Brokers** (`Proposed` roguelike sites using canon metaphysics): *Altars of Unbinding*, *Shrines of the Unblinking Eye*, *Geometric Ritual Circles*, *Locked Audit Vaults* (synergizing with the `Ophite Key`), *Wandering Debt-Brokers*, and *Trial Bell Monoliths*.
 
+## Cosmology, Divine Entities & Living Mythology Expansion
+
+Added in `content/core/entities.json`, `content/core/super_mobs.json`, `content/core/divine_factions.json`, and `content/core/legendary_artifacts.json` (`SAVE_VERSION := 13`):
+
+- **Public-domain mythological figures (43 entries, tagged `public_domain_myth` with per-entry `source_note`)**:
+  - *Mesopotamian*: Tiamat, Enki, Marduk, Ereshkigal, Pazuzu, Anzu (*Enûma Eliš*, *Descent of Inanna/Ishtar*, *Epic of Anzu*, apotropaic inscriptions).
+  - *Egyptian*: Apep, Anubis, Osiris, Set, Thoth, Sekhmet (*Pyramid Texts*, *Coffin Texts*, *Book of the Dead*, *Book of the Heavenly Cow*, *Contendings of Horus and Set*).
+  - *Greek*: Hecate, Nyx (distinct from the occultist Mask stance), Erebus, Thanatos, Typhon, Hades, The Furies/Erinyes (*Theogony*, *Homeric Hymns*, *Oresteia*, *Bibliotheca*).
+  - *Norse*: Níðhöggr, Jörmungandr, Fenrir, Hel, Surtr, Ymir (*Poetic Edda*, *Prose Edda*).
+  - *Celtic*: The Morrígan, Cernunnos (historical sparsity preserved), Balor, The Dagda (*Táin Bó Cúailnge*, *Cath Maige Tuired*, Gaulish iconography).
+  - *Hindu*: Kali, Shiva, Yama, Varuna, Narasimha (*Rigveda*, *Katha Upanishad*, *Devi Mahatmya*, Puranic traditions — respectfully treated as cosmic principles rather than combat fodder).
+  - *Other traditions*: Ahura Mazda, Angra Mainyu (*Avesta*); Simurgh (*Yasht 14*, *Shahnameh*); Metatron, Sammael (*3 Enoch* / Hekhalot & apocalyptic traditions); Yaldabaoth, Sophia (*Nag Hammadi*, kept distinct from FALSE LIGHT's Rex Mundi); Mot (*Ugaritic Baal Cycle*); Sedna (respectfully adapted from public-domain ethnographic records of Inuit oral tradition).
+- **Original Abyssal Sovereign additions (tagged `proposed` / `interpretation`)**:
+  - 3 original cosmological entries (`archons_of_the_iron_quill`, `chitin_undercourt_civilization`, `pale_scribe_demigod`).
+  - 12 persistent super-mobs, 8 divine factions (explicitly framed as syncretic underground interpretations rather than collapsing distinct historical traditions), and 18 unique legendary artifacts.
+- Historical traditions are explicitly distinguished from original game interpretations; no modern copyrighted designs are used; unresolved ambiguities remain open.
+
 ## M5.5 Metaphysical Depth Provenance
 
 - **Eight Chains Ability Grammar & Subjugation Clock** (`Canon-derived` coercion categories from Rulebook §14; numerical clock/interactions `Proposed` in game): completes all eight coercion chains across Dominion and grave foes (`chain_isolation`, `chain_fog`, `chain_debility`, `chain_threat`, `chain_indulgence`, `chain_omnipotence`, `chain_degradation`, `chain_trivial`), with `demanded` halting passive recovery and `subjugation` culminating in `entangled`.

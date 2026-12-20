@@ -1,0 +1,2234 @@
+{
+  "schema": "entities",
+  "version": 1,
+  "entries": [
+    {
+      "id": "tiamat",
+      "name": "Tiamat",
+      "titles": [
+        "Mother of Salt Waters",
+        "The Primordial Chaos-Sea"
+      ],
+      "tradition": "Mesopotamian (Babylonian)",
+      "category": "primordial",
+      "domain": "salt chaos & unformed creation",
+      "alignment_note": "Neither villain nor savior; the unmeasured ocean that precedes decreed borders.",
+      "personality": "tidal, ancient, wrathful when bound",
+      "intelligence": "alien",
+      "powers": [
+        "unmaking_tide",
+        "brood_of_monsters",
+        "seal_erosion"
+      ],
+      "resists": {
+        "cold": 80,
+        "void": 75,
+        "physical": 40,
+        "radiant": -20
+      },
+      "relationships": [
+        "rival:marduk",
+        "kin:enki",
+        "ally:jormungandr"
+      ],
+      "goals": [
+        "dissolve rigid cosmic decrees",
+        "awaken submerged broods beneath the Spheres"
+      ],
+      "history": "In the Babylonian Enûma Eliš, Tiamat embodies the primordial salt waters whose union with Abzu precedes the younger gods and whose body was divided to form heaven and earth. Beneath Terra Tenebrae her echo is remembered wherever cisterns flood the ledger vaults.",
+      "status": "dormant",
+      "location": "Sub-abyssal Salt Basin beneath Sphere 7",
+      "faction": "order_of_the_salt_mother",
+      "artifacts": [
+        "tablet_of_unmeasured_salt"
+      ],
+      "encounter_mode": "manifestation",
+      "spheres": [
+        2,
+        6,
+        7
+      ],
+      "boon_status": "bitter_ward",
+      "curse_status": "dread",
+      "provenance": "public_domain_myth",
+      "source_note": "Public-domain Babylonian epic Enûma Eliš; Abyssal Sovereign maps her echo beneath Terra Tenebrae as an Interpretation."
+    },
+    {
+      "id": "enki",
+      "name": "Enki",
+      "titles": [
+        "Lord of the Abzu",
+        "Keeper of the Me"
+      ],
+      "tradition": "Mesopotamian (Sumerian/Akkadian)",
+      "category": "god",
+      "domain": "fresh water, craft, wisdom & incantation",
+      "alignment_note": "Pragmatic preserver who circumvents rigid decrees through cleverness rather than open war.",
+      "personality": "measured, curious, slyly merciful",
+      "intelligence": "ancient",
+      "powers": [
+        "craft_ward",
+        "reveal_secrets",
+        "water_cleansing"
+      ],
+      "resists": {
+        "cold": 60,
+        "void": 50,
+        "radiant": 20
+      },
+      "relationships": [
+        "ally:marduk",
+        "kin:tiamat",
+        "rival:ereshkigal",
+        "ally:thoth"
+      ],
+      "goals": [
+        "preserve forbidden knowledge outside Dominion vaults",
+        "counterbalance excessive decree"
+      ],
+      "history": "Sumerian deity of the subterranean sweet-water Abzu, arts, crafts, and protective incantations (also known as Ea in Akkadian). Within the game's myth-layer, circles of subterranean scribes preserve his water-craft alongside their own cipher books.",
+      "status": "active",
+      "location": "Deep Cisterns of the Abzu",
+      "faction": "abzu_scribes_conclave",
+      "artifacts": [
+        "vessel_of_sweet_abzu"
+      ],
+      "encounter_mode": "manifestation",
+      "spheres": [
+        1,
+        2,
+        5
+      ],
+      "boon_status": "clarity_draught",
+      "curse_status": "perception_fog",
+      "provenance": "public_domain_myth",
+      "source_note": "Public-domain Sumerian/Akkadian mythology (Enki and Ninhursag, Enki and the World Order); dungeon cult linkage is Interpretation."
+    },
+    {
+      "id": "marduk",
+      "name": "Marduk",
+      "titles": [
+        "He Who Judges",
+        "Bearer of the Four Winds"
+      ],
+      "tradition": "Mesopotamian (Babylonian)",
+      "category": "god",
+      "domain": "sovereign order, storms & decree",
+      "alignment_note": "Imposes navigable order at the cost of crushing primordial freedom.",
+      "personality": "imperious, legalistic, relentless",
+      "intelligence": "calculating",
+      "powers": [
+        "storm_decree",
+        "chain_binding",
+        "radiant_verdict"
+      ],
+      "resists": {
+        "radiant": 70,
+        "fire": 40,
+        "physical": 40,
+        "void": -15
+      },
+      "relationships": [
+        "rival:tiamat",
+        "rival:anzu",
+        "kin:enki",
+        "ally:ahura_mazda"
+      ],
+      "goals": [
+        "bind unruly primordials",
+        "enforce legible hierarchy across every Sphere"
+      ],
+      "history": "Patron deity of Babylon who slew Tiamat and ordered the cosmos in the Enûma Eliš, becoming king of the gods. In Abyssal Sovereign, Dominion archivists sometimes borrow his name when arguing that rigid decrees protect mortals from chaos.",
+      "status": "active",
+      "location": "Upper Firmament / Chamber of Decrees",
+      "faction": "wardens_of_first_decree",
+      "artifacts": [
+        "net_of_four_winds"
+      ],
+      "encounter_mode": "manifestation",
+      "spheres": [
+        3,
+        4,
+        6
+      ],
+      "boon_status": "crown_decree",
+      "curse_status": "demanded",
+      "provenance": "public_domain_myth",
+      "source_note": "Public-domain Babylonian Enûma Eliš; theological echo inside the Dominion is Interpretation."
+    },
+    {
+      "id": "ereshkigal",
+      "name": "Ereshkigal",
+      "titles": [
+        "Queen of the Great Below",
+        "Mistress of Irkalla"
+      ],
+      "tradition": "Mesopotamian (Sumerian/Akkadian)",
+      "category": "god",
+      "domain": "underworld law, memory & irrevocable gates",
+      "alignment_note": "Impartial jailer of the dead; cruel only when the living try to cheat the seven gates.",
+      "personality": "austere, unyielding, sorrowful",
+      "intelligence": "ancient",
+      "powers": [
+        "gate_lock",
+        "strip_boons",
+        "death_verdict"
+      ],
+      "resists": {
+        "void": 75,
+        "cold": 60,
+        "physical": 40
+      },
+      "relationships": [
+        "rival:enki",
+        "ally:hel",
+        "ally:hades",
+        "ally:yama"
+      ],
+      "goals": [
+        "keep the seven gates sealed against unrecorded returns",
+        "collect what crosses below"
+      ],
+      "history": "Ruler of Kur/Irkalla in Sumerian and Akkadian tradition, whose seven gates strip every traveler of crown, mantle, and weapon. Her echoes resonate strongly with Abyssal Sovereign's seven planetary Spheres.",
+      "status": "active",
+      "location": "Irkalla / Beyond the Seventh Gate",
+      "faction": "keepers_of_seven_gates",
+      "artifacts": [
+        "dust_seal_of_irkalla"
+      ],
+      "encounter_mode": "mythic",
+      "spheres": [
+        2,
+        6,
+        7
+      ],
+      "boon_status": "quiet_shroud",
+      "curse_status": "isolation",
+      "provenance": "public_domain_myth",
+      "source_note": "Public-domain Descent of Inanna / Ishtar; connection to the seven Spheres is Interpretation."
+    },
+    {
+      "id": "pazuzu",
+      "name": "Pazuzu",
+      "titles": [
+        "King of the Wind Demons",
+        "Warder of the Southwest Gale"
+      ],
+      "tradition": "Mesopotamian (Assyrian/Babylonian)",
+      "category": "archon",
+      "domain": "pestilential winds & apotropaic warding",
+      "alignment_note": "Terrible storm-spirit famously invoked to drive off worse plagues and threats.",
+      "personality": "fierce, volatile, transactional",
+      "intelligence": "cunning",
+      "powers": [
+        "gale_surge",
+        "fever_breath",
+        "ward_plague"
+      ],
+      "resists": {
+        "fire": 50,
+        "void": 40,
+        "cold": -20
+      },
+      "relationships": [
+        "rival:anzu",
+        "rival:typhon",
+        "ally:set"
+      ],
+      "goals": [
+        "claim tribute at wind-chutes and thresholds",
+        "repel rival pestilences from his corridors"
+      ],
+      "history": "In first-millennium BCE Mesopotamia, Pazuzu was both feared as bearer of hot winds and worn in amulet form to protect households against Lamashtu and sickness. In the dungeon, travelers bargain with his shrines at high risk.",
+      "status": "wandering",
+      "location": "Draught-Shafts of Spheres 3–5",
+      "faction": "dusk_threshold_bargainers",
+      "artifacts": [
+        "bronze_head_of_southwest_wind"
+      ],
+      "encounter_mode": "direct",
+      "spheres": [
+        1,
+        3,
+        5
+      ],
+      "boon_status": "haste_litany",
+      "curse_status": "debility",
+      "provenance": "public_domain_myth",
+      "source_note": "Public-domain Assyrian/Babylonian apotropaic inscriptions; direct shrine bargaining is Interpretation."
+    },
+    {
+      "id": "anzu",
+      "name": "Anzu",
+      "titles": [
+        "Thief of the Tablet of Destinies",
+        "Thunderbird of the Peaks"
+      ],
+      "tradition": "Mesopotamian (Akkadian)",
+      "category": "legendary",
+      "domain": "stolen authority, storm clouds & hubris",
+      "alignment_note": "Seeks cosmic legitimacy by seizing the instruments that define fate.",
+      "personality": "proud, daring, possessive",
+      "intelligence": "cunning",
+      "powers": [
+        "steal_decree",
+        "wing_gale",
+        "thunder_cry"
+      ],
+      "resists": {
+        "radiant": 40,
+        "physical": 30,
+        "cold": 30
+      },
+      "relationships": [
+        "rival:marduk",
+        "rival:pazuzu"
+      ],
+      "goals": [
+        "reclaim the stolen Tablet of Destinies",
+        "nest atop unreachable spires"
+      ],
+      "history": "In the Akkadian Epic of Anzu, the lion-headed storm bird stole the Tablet of Destinies from Enlil, halting the functioning of the gods until defeated by Ninurta. Underground cults view Anzu as patron of pilfered stamps and stolen seals.",
+      "status": "imprisoned",
+      "location": "High Belfry Vaults (Sphere 4)",
+      "faction": "wardens_of_first_decree",
+      "artifacts": [
+        "feather_of_stolen_destiny"
+      ],
+      "encounter_mode": "manifestation",
+      "spheres": [
+        4,
+        5
+      ],
+      "boon_status": "apostate_focus",
+      "curse_status": "sundered",
+      "provenance": "public_domain_myth",
+      "source_note": "Public-domain Akkadian Epic of Anzu; dungeon cult metaphor is Interpretation."
+    },
+    {
+      "id": "apep",
+      "name": "Apep",
+      "titles": [
+        "Lord of Chaos",
+        "The Uncoiled Darkness"
+      ],
+      "tradition": "Egyptian",
+      "category": "primordial",
+      "domain": "eclipse, entropy & non-existence (Isfet)",
+      "alignment_note": "Embodies cosmic unmaking opposed to Ma'at; cannot truly be slain permanently.",
+      "personality": "cold, ceaseless, hypnotic",
+      "intelligence": "alien",
+      "powers": [
+        "swallow_light",
+        "serpent_hypnosis",
+        "entropy_coil"
+      ],
+      "resists": {
+        "void": 90,
+        "cold": 50,
+        "physical": 35,
+        "radiant": -25
+      },
+      "relationships": [
+        "rival:set",
+        "rival:marduk",
+        "ally:jormungandr",
+        "ally:angra_mainyu"
+      ],
+      "goals": [
+        "devour counterfeit and true suns alike",
+        "unravel Ma'at into unrecorded silence"
+      ],
+      "history": "In ancient Egyptian cosmology, Apep (Apophis) is the colossal serpent of Isfet nightly resisted by Ra's solar barque and speared by Set. Abyssal Sovereign treats Apep's mythos as an ancient lens on eclipses and the False Sun's terror.",
+      "status": "sealed",
+      "location": "Night-Horizon below Sphere 6",
+      "faction": "order_of_the_salt_mother",
+      "artifacts": [
+        "black_scale_of_isfet"
+      ],
+      "encounter_mode": "mythic",
+      "spheres": [
+        4,
+        6,
+        7
+      ],
+      "boon_status": "veiled",
+      "curse_status": "perception_fog",
+      "provenance": "public_domain_myth",
+      "source_note": "Public-domain Egyptian Book of Overthrowing Apep / Coffin Texts; Sphere placement is Interpretation."
+    },
+    {
+      "id": "anubis",
+      "name": "Anubis",
+      "titles": [
+        "Opener of the Ways",
+        "Embalmer & Weigher of Hearts"
+      ],
+      "tradition": "Egyptian",
+      "category": "god",
+      "domain": "funerary rites, thresholds & just weighing",
+      "alignment_note": "Disciplined guardian of passage who honors honest weights and reviles grave-cheats.",
+      "personality": "vigilant, exact, solemn",
+      "intelligence": "calculating",
+      "powers": [
+        "weigh_heart",
+        "sanctify_remains",
+        "guide_dead"
+      ],
+      "resists": {
+        "void": 70,
+        "cold": 50,
+        "radiant": 30
+      },
+      "relationships": [
+        "ally:osiris",
+        "ally:thoth",
+        "rival:set",
+        "ally:thanatos"
+      ],
+      "goals": [
+        "weigh every soul cleanly against the feather",
+        "prevent false resurrections"
+      ],
+      "history": "Jackal-headed Egyptian deity (Anpu) overseeing embalming, necropolises, and the Weighing of the Heart ceremony in the Duat. Respects revenants only when they keep true measure.",
+      "status": "active",
+      "location": "Ossuary Thresholds & Scales",
+      "faction": "keepers_of_seven_gates",
+      "artifacts": [
+        "plummet_of_true_measure"
+      ],
+      "encounter_mode": "manifestation",
+      "spheres": [
+        1,
+        2,
+        7
+      ],
+      "boon_status": "confessors_clarity",
+      "curse_status": "degradation",
+      "provenance": "public_domain_myth",
+      "source_note": "Public-domain Egyptian Book of the Dead (Spell 125); game shrine mechanics are Interpretation."
+    },
+    {
+      "id": "osiris",
+      "name": "Osiris",
+      "titles": [
+        "Lord of Silence",
+        "First of the Westerners"
+      ],
+      "tradition": "Egyptian",
+      "category": "god",
+      "domain": "death, renewal & righteous kingship",
+      "alignment_note": "Sovereign of regeneration born out of dismemberment and faithful reconstitution.",
+      "personality": "patient, regal, forgiving yet firm",
+      "intelligence": "ancient",
+      "powers": [
+        "renew_vessel",
+        "judge_oath",
+        "grain_blessing"
+      ],
+      "resists": {
+        "void": 60,
+        "radiant": 40,
+        "physical": 30
+      },
+      "relationships": [
+        "ally:anubis",
+        "ally:thoth",
+        "rival:set"
+      ],
+      "goals": [
+        "mend what tyrants tore apart",
+        "grant quiet rest or lawful return"
+      ],
+      "history": "Egyptian ruler of the underworld and symbol of seasonal rebirth, murdered and scattered by Set before being restored through Isis's rites. Remembered in sanctuaries where broken oaths are weighed.",
+      "status": "active",
+      "location": "Field of Reeds / Subterranean Sanctuaries",
+      "faction": "keepers_of_seven_gates",
+      "artifacts": [],
+      "encounter_mode": "vision",
+      "spheres": [
+        2,
+        3,
+        7
+      ],
+      "boon_status": "almoners_grace",
+      "curse_status": "debility",
+      "provenance": "public_domain_myth",
+      "source_note": "Public-domain Pyramid Texts and Plutarch's De Iside et Osiride; sanctuary role is Interpretation."
+    },
+    {
+      "id": "set",
+      "name": "Set",
+      "titles": [
+        "Red Lord of the Waste",
+        "Spearer of the Serpent"
+      ],
+      "tradition": "Egyptian",
+      "category": "god",
+      "domain": "storms, deserts, disruption & necessary violence",
+      "alignment_note": "Disruptive usurper in earthly myth, yet indispensable defender of the solar barque against Apep.",
+      "personality": "abrasive, fierce, fiercely independent",
+      "intelligence": "cunning",
+      "powers": [
+        "red_storm",
+        "shatter_order",
+        "spear_chaos"
+      ],
+      "resists": {
+        "fire": 70,
+        "physical": 40,
+        "void": 30
+      },
+      "relationships": [
+        "rival:osiris",
+        "rival:anubis",
+        "rival:apep",
+        "ally:pazuzu"
+      ],
+      "goals": [
+        "break stagnant thrones",
+        "hold back absolute non-existence with raw force"
+      ],
+      "history": "Complex Egyptian deity of storms, foreign lands, and desert upheaval—adversary of Osiris and Horus, yet champion standing at the prow against Apep. No simple good/evil tag fits him.",
+      "status": "wandering",
+      "location": "Red Ash Wastes (Spheres 3–5)",
+      "faction": "dusk_threshold_bargainers",
+      "artifacts": [],
+      "encounter_mode": "direct",
+      "spheres": [
+        3,
+        4,
+        5
+      ],
+      "boon_status": "blood_fervor",
+      "curse_status": "sundered",
+      "provenance": "public_domain_myth",
+      "source_note": "Public-domain Egyptian Pyramid Texts, Contendings of Horus and Set, and New Kingdom hymns."
+    },
+    {
+      "id": "thoth",
+      "name": "Thoth",
+      "titles": [
+        "Scribe of the Ennead",
+        "Lord of Exact Measure"
+      ],
+      "tradition": "Egyptian",
+      "category": "god",
+      "domain": "writing, geometry, astronomy & secret archives",
+      "alignment_note": "Devoted to accurate recording; despises both falsified ledgers and willful ignorance.",
+      "personality": "detached, lucid, inexhaustibly observant",
+      "intelligence": "calculating",
+      "powers": [
+        "true_record",
+        "geometry_ward",
+        "reveal_glyph"
+      ],
+      "resists": {
+        "radiant": 50,
+        "void": 50,
+        "cold": 30
+      },
+      "relationships": [
+        "ally:enki",
+        "ally:anubis",
+        "ally:osiris",
+        "ally:sophia"
+      ],
+      "goals": [
+        "record what is true rather than what is convenient",
+        "preserve cosmic geometry"
+      ],
+      "history": "Ibis-headed Egyptian deity of writing, medicine, mathematics, timekeeping, and arbitration, standing at the scales during judgment. Deeply respected by hidden scriptoria beneath Terra Tenebrae.",
+      "status": "active",
+      "location": "Scriptorium of Measured Stars",
+      "faction": "abzu_scribes_conclave",
+      "artifacts": [
+        "ibis_reed_of_unbiased_ink"
+      ],
+      "encounter_mode": "vision",
+      "spheres": [
+        1,
+        5,
+        6
+      ],
+      "boon_status": "ophite_insight",
+      "curse_status": "perception_fog",
+      "provenance": "public_domain_myth",
+      "source_note": "Public-domain Egyptian Book of the Dead and Hermopolis traditions; scriptorium link is Interpretation."
+    },
+    {
+      "id": "sekhmet",
+      "name": "Sekhmet",
+      "titles": [
+        "The Powerful One",
+        "Eye of Ra"
+      ],
+      "tradition": "Egyptian",
+      "category": "god",
+      "domain": "solar fire, plague, war & fierce healing",
+      "alignment_note": "Absolute wrath and absolute remedy held in the same lioness aspect.",
+      "personality": "blazing, terrifying, appeasable by red beer & humility",
+      "intelligence": "wrathful",
+      "powers": [
+        "solar_pyre",
+        "plague_breath",
+        "scorch_clean"
+      ],
+      "resists": {
+        "fire": 90,
+        "radiant": 75,
+        "cold": -20
+      },
+      "relationships": [
+        "rival:apep",
+        "ally:kali",
+        "ally:surtr"
+      ],
+      "goals": [
+        "burn corruption out of sanctuaries",
+        "demand sober restraint from those who wield fire"
+      ],
+      "history": "Egyptian lioness goddess of war, plague, pestilence, and healing (the Eye of Ra sent to punish rebellious mortals in the Book of the Heavenly Cow). Also patroness of physicians who know fire's cost.",
+      "status": "active",
+      "location": "Kiln Sanctuaries of Sphere 4",
+      "faction": "court_of_ember_and_pyre",
+      "artifacts": [],
+      "encounter_mode": "manifestation",
+      "spheres": [
+        3,
+        4,
+        5
+      ],
+      "boon_status": "blood_fervor",
+      "curse_status": "burning",
+      "provenance": "public_domain_myth",
+      "source_note": "Public-domain Egyptian Book of the Heavenly Cow and medical papyri (Ebers/Smith)."
+    },
+    {
+      "id": "hecate",
+      "name": "Hecate",
+      "titles": [
+        "Lady of the Crossroads",
+        "Bearer of Two Torches"
+      ],
+      "tradition": "Greek",
+      "category": "titan",
+      "domain": "crossroads, liminal magic, keys & night spirits",
+      "alignment_note": "Guardian of transitions between worlds; favors travelers who honor every turn.",
+      "personality": "enigmatic, watchful, exacting",
+      "intelligence": "ancient",
+      "powers": [
+        "crossroad_step",
+        "key_unlock",
+        "ward_specter"
+      ],
+      "resists": {
+        "void": 75,
+        "cold": 40,
+        "fire": 40
+      },
+      "relationships": [
+        "ally:nyx",
+        "ally:hades",
+        "ally:the_morrigan"
+      ],
+      "goals": [
+        "keep thresholds navigable between Spheres",
+        "claim offerings at three-way junctions"
+      ],
+      "history": "Greek Titaness of crossroads, entrances, magic, and torches (honored in Hesiod's Theogony as retaining her share across earth, sea, and sky). Revered at branch portals underground.",
+      "status": "active",
+      "location": "Three-Way Branch Junctions",
+      "faction": "dusk_threshold_bargainers",
+      "artifacts": [
+        "triple_key_of_crossroads"
+      ],
+      "encounter_mode": "manifestation",
+      "spheres": [
+        1,
+        2,
+        5,
+        6
+      ],
+      "boon_status": "veiled",
+      "curse_status": "hexed",
+      "provenance": "public_domain_myth",
+      "source_note": "Public-domain Hesiod's Theogony and Homeric Hymn to Demeter."
+    },
+    {
+      "id": "nyx",
+      "name": "Nyx",
+      "titles": [
+        "Primordial Night",
+        "Whom Even Kings Fear"
+      ],
+      "tradition": "Greek",
+      "category": "primordial",
+      "domain": "unpierced night, concealment & sanctuary",
+      "alignment_note": "Older than Olympian thrones; her veil shelters what light would catalogue.",
+      "personality": "hushed, fathomless, immovable",
+      "intelligence": "ancient",
+      "powers": [
+        "veil_from_sight",
+        "silence_aura",
+        "snuff_false_sun"
+      ],
+      "resists": {
+        "void": 90,
+        "cold": 60,
+        "radiant": -10
+      },
+      "relationships": [
+        "kin:erebus",
+        "kin:thanatos",
+        "ally:hecate"
+      ],
+      "goals": [
+        "preserve regions beyond the reach of false-sun glare",
+        "shelter sleepers and exiles"
+      ],
+      "history": "In Hesiod's Theogony and Orphic cosmogony, Nyx is the primordial personification of Night so formidable that Zeus refrains from angering her. Note: distinct from the occultist Mask stance named after her in game mechanics.",
+      "status": "dormant",
+      "location": "Edges of Terra Tenebrae",
+      "faction": "veil_of_unwritten_night",
+      "artifacts": [],
+      "encounter_mode": "vision",
+      "spheres": [
+        1,
+        6,
+        7
+      ],
+      "boon_status": "quiet_shroud",
+      "curse_status": "isolation",
+      "provenance": "public_domain_myth",
+      "source_note": "Public-domain Hesiod's Theogony & Iliad Book 14; kept distinct from Abyssal Sovereign's Mask stance."
+    },
+    {
+      "id": "erebus",
+      "name": "Erebus",
+      "titles": [
+        "Deep Shadow",
+        "The Primordial Mist"
+      ],
+      "tradition": "Greek",
+      "category": "primordial",
+      "domain": "subterranean gloom & hidden depths",
+      "alignment_note": "Passive vastness that swallows careless torches and muffles footsteps.",
+      "personality": "silent, heavy, indifferent",
+      "intelligence": "alien",
+      "powers": [
+        "extinguish_light",
+        "shadow_step",
+        "mute_sound"
+      ],
+      "resists": {
+        "void": 85,
+        "cold": 65,
+        "physical": 30
+      },
+      "relationships": [
+        "kin:nyx",
+        "kin:thanatos",
+        "ally:hades"
+      ],
+      "goals": [
+        "fill every unlit hollow beneath the earth"
+      ],
+      "history": "Born of Chaos alongside Nyx in Hesiod's Theogony, Erebus represents the deep gloom lining the passage to Hades. In the dungeon, his name marks pockets of natural unmagical darkness.",
+      "status": "dormant",
+      "location": "Unmapped Trenches beneath Sphere 5",
+      "faction": "veil_of_unwritten_night",
+      "artifacts": [],
+      "encounter_mode": "mythic",
+      "spheres": [
+        5,
+        6,
+        7
+      ],
+      "boon_status": "veiled",
+      "curse_status": "perception_fog",
+      "provenance": "public_domain_myth",
+      "source_note": "Public-domain Hesiod's Theogony."
+    },
+    {
+      "id": "thanatos",
+      "name": "Thanatos",
+      "titles": [
+        "Gentle-Winged End",
+        "Son of Night"
+      ],
+      "tradition": "Greek",
+      "category": "god",
+      "domain": "non-violent death & appointed hour",
+      "alignment_note": "Neither cruel nor merciful; arrives cleanly at the appointed moment.",
+      "personality": "calm, courteous, inescapable",
+      "intelligence": "serene",
+      "powers": [
+        "appointed_blow",
+        "still_frenzy",
+        "sever_breath"
+      ],
+      "resists": {
+        "void": 75,
+        "cold": 60,
+        "physical": 40
+      },
+      "relationships": [
+        "kin:nyx",
+        "kin:erebus",
+        "ally:hades",
+        "ally:anubis"
+      ],
+      "goals": [
+        "ensure deaths occur cleanly without endless bureaucratic torture"
+      ],
+      "history": "Greek daimon of peaceful death, twin to Hypnos and son of Nyx. In mythology Sisyphus famously bound him briefly, throwing mortality into chaos—reminding mortals why death's office exists.",
+      "status": "wandering",
+      "location": "Quiet Alcoves of Spheres 2 & 7",
+      "faction": "keepers_of_seven_gates",
+      "artifacts": [],
+      "encounter_mode": "vision",
+      "spheres": [
+        2,
+        7
+      ],
+      "boon_status": "quiet_shroud",
+      "curse_status": "reckoning",
+      "provenance": "public_domain_myth",
+      "source_note": "Public-domain Hesiod's Theogony and Euripides' Alcestis."
+    },
+    {
+      "id": "typhon",
+      "name": "Typhon",
+      "titles": [
+        "Father of All Monsters",
+        "Storm Beneath Etna"
+      ],
+      "tradition": "Greek",
+      "category": "titan",
+      "domain": "volcanic cataclysm, monstrous winds & upheaval",
+      "alignment_note": "Colossal challenger of divine sovereignty, pinned beneath mountains but never extinguished.",
+      "personality": "volcanic, bellowing, proud",
+      "intelligence": "wrathful",
+      "powers": [
+        "quake_tremor",
+        "cinder_gale",
+        "unmake_walls"
+      ],
+      "resists": {
+        "fire": 90,
+        "physical": 55,
+        "cold": -25
+      },
+      "relationships": [
+        "rival:marduk",
+        "rival:pazuzu",
+        "ally:surtr"
+      ],
+      "goals": [
+        "heave off the mountain that pins him",
+        "shatter fortified halls"
+      ],
+      "history": "In Hesiod's Theogony and Apollodorus, Typhon is the storm-breathing giant defeated after terrible struggle by Zeus and imprisoned beneath Mount Etna, causing eruptions whenever he stirs.",
+      "status": "imprisoned",
+      "location": "Deep Fault beneath Sphere 5",
+      "faction": "court_of_ember_and_pyre",
+      "artifacts": [
+        "ash_sinew_of_etna"
+      ],
+      "encounter_mode": "mythic",
+      "spheres": [
+        4,
+        5
+      ],
+      "boon_status": "iron_skin",
+      "curse_status": "burning",
+      "provenance": "public_domain_myth",
+      "source_note": "Public-domain Hesiod's Theogony & Pseudo-Apollodorus Bibliotheca."
+    },
+    {
+      "id": "hades",
+      "name": "Hades",
+      "titles": [
+        "Host of Many",
+        "Lord of Subterranean Wealth"
+      ],
+      "tradition": "Greek",
+      "category": "god",
+      "domain": "underworld sovereignty, mineral wealth & binding oaths",
+      "alignment_note": "Strict sovereign of contracts and subterranean ore; rarely breaks his word.",
+      "personality": "stern, literal, hospitable to honest petitioners",
+      "intelligence": "calculating",
+      "powers": [
+        "seal_oath",
+        "claim_mineral",
+        "helm_of_darkness"
+      ],
+      "resists": {
+        "void": 70,
+        "physical": 50,
+        "cold": 50
+      },
+      "relationships": [
+        "ally:ereshkigal",
+        "ally:thanatos",
+        "ally:hecate"
+      ],
+      "goals": [
+        "keep underworld borders solvent and respected",
+        "collect violated oaths"
+      ],
+      "history": "Greek sovereign of the dead and wealth hidden in the earth (Plouton). Rarely depicted as deceitful in ancient sources; instead, coldly legalistic about bargains and boundaries.",
+      "status": "active",
+      "location": "Ore-Hall beneath Sphere 6",
+      "faction": "keepers_of_seven_gates",
+      "artifacts": [],
+      "encounter_mode": "manifestation",
+      "spheres": [
+        2,
+        6,
+        7
+      ],
+      "boon_status": "iron_skin",
+      "curse_status": "entangled",
+      "provenance": "public_domain_myth",
+      "source_note": "Public-domain Homeric Hymn to Demeter & Iliad."
+    },
+    {
+      "id": "the_furies",
+      "name": "The Furies (Erinyes)",
+      "titles": [
+        "The Kindly Ones",
+        "Alecto, Megaera & Tisiphone"
+      ],
+      "tradition": "Greek",
+      "category": "archon",
+      "domain": "blood-oath vengeance, perjury & inescapable pursuit",
+      "alignment_note": "Merciless enforcers of violated oaths and kinslaying; can be transformed into Eumenides through just settlement.",
+      "personality": "relentless, piercing, unbribable",
+      "intelligence": "calculating",
+      "powers": [
+        "hunt_oathbreaker",
+        "dread_scourge",
+        "reveal_guilt"
+      ],
+      "resists": {
+        "fire": 40,
+        "void": 50,
+        "physical": 35
+      },
+      "relationships": [
+        "ally:hades",
+        "ally:nyx",
+        "rival:set"
+      ],
+      "goals": [
+        "pursue sworn oaths broken for convenience",
+        "exact payment from perjurers"
+      ],
+      "history": "Ancient Greek chthonic avengers (Erinyes) who haunt oathbreakers and kinslayers until recompense or civic justice is rendered, as dramatized in Aeschylus's Oresteia.",
+      "status": "active",
+      "location": "Wandering wherever contracts are broken",
+      "faction": "keepers_of_seven_gates",
+      "artifacts": [],
+      "encounter_mode": "direct",
+      "spheres": [
+        3,
+        5,
+        6
+      ],
+      "boon_status": "braced",
+      "curse_status": "dread",
+      "provenance": "public_domain_myth",
+      "source_note": "Public-domain Aeschylus Oresteia & Hesiod's Theogony."
+    },
+    {
+      "id": "nidhoggr",
+      "name": "Níðhöggr",
+      "titles": [
+        "Malice Striker",
+        "Gnawer of the Deep Root"
+      ],
+      "tradition": "Norse",
+      "category": "legendary",
+      "domain": "decay, deep roots & slanderous ruin",
+      "alignment_note": "Relentlessly chews the structural foundations of the cosmos from underneath.",
+      "personality": "spiteful, patient, subterranean",
+      "intelligence": "cunning",
+      "powers": [
+        "gnaw_foundations",
+        "venom_flood",
+        "corrupt_root"
+      ],
+      "resists": {
+        "void": 70,
+        "cold": 50,
+        "physical": 40
+      },
+      "relationships": [
+        "ally:jormungandr",
+        "ally:hel",
+        "rival:dagda"
+      ],
+      "goals": [
+        "sever the deepest roots upholding the Spheres",
+        "feed upon oathbreakers in Náströnd"
+      ],
+      "history": "In the Poetic and Prose Edda, the dragon Níðhöggr gnaws endlessly at a root of the world-tree Yggdrasil and haunts the corpse-shore Náströnd.",
+      "status": "active",
+      "location": "Root-Vaults beneath Sphere 7",
+      "faction": "order_of_the_salt_mother",
+      "artifacts": [],
+      "encounter_mode": "manifestation",
+      "spheres": [
+        2,
+        6,
+        7
+      ],
+      "boon_status": "bitter_ward",
+      "curse_status": "degradation",
+      "provenance": "public_domain_myth",
+      "source_note": "Public-domain Poetic Edda (Völuspá, Grímnismál) & Prose Edda."
+    },
+    {
+      "id": "jormungandr",
+      "name": "Jörmungandr",
+      "titles": [
+        "Midgard Serpent",
+        "Encircler of the World"
+      ],
+      "tradition": "Norse",
+      "category": "titan",
+      "domain": "world-encircling seas, venom & cyclic tension",
+      "alignment_note": "Holds the world together even as its uncoiling threatens to drown everything.",
+      "personality": "vast, patient, ominous",
+      "intelligence": "ancient",
+      "powers": [
+        "coil_quake",
+        "sea_venom",
+        "tidal_crush"
+      ],
+      "resists": {
+        "cold": 80,
+        "physical": 55,
+        "void": 45
+      },
+      "relationships": [
+        "kin:fenrir",
+        "kin:hel",
+        "ally:tiamat",
+        "ally:apep"
+      ],
+      "goals": [
+        "keep its tail locked until the final tide",
+        "test the weight of mortal borders"
+      ],
+      "history": "Offspring of Loki cast into the encircling ocean in Norse tradition; its eventual release marks the onset of Ragnarök. In Abyssal Sovereign it mirrors the ancient serpent motif without collapsing distinct traditions.",
+      "status": "dormant",
+      "location": "Encircling Deep beneath the Atlas",
+      "faction": "order_of_the_salt_mother",
+      "artifacts": [
+        "venom_ring_of_the_encircler"
+      ],
+      "encounter_mode": "mythic",
+      "spheres": [
+        2,
+        7
+      ],
+      "boon_status": "bitter_ward",
+      "curse_status": "chilled",
+      "provenance": "public_domain_myth",
+      "source_note": "Public-domain Prose Edda (Gylfaginning) & Völuspá."
+    },
+    {
+      "id": "fenrir",
+      "name": "Fenrir",
+      "titles": [
+        "The Bound Wolf",
+        "Breaker of Fetters"
+      ],
+      "tradition": "Norse",
+      "category": "titan",
+      "domain": "broken chains, betrayal & unbridled hunger",
+      "alignment_note": "Bound not for crime committed but for fear of prophecy; his fury is rooted in deceit.",
+      "personality": "bitter, proud, explosive",
+      "intelligence": "cunning",
+      "powers": [
+        "snap_fetters",
+        "rending_jaw",
+        "terror_howl"
+      ],
+      "resists": {
+        "cold": 75,
+        "physical": 50,
+        "void": 30
+      },
+      "relationships": [
+        "kin:jormungandr",
+        "kin:hel",
+        "rival:marduk"
+      ],
+      "goals": [
+        "sever the ribbon-chain Gleipnir",
+        "confront those who bind before crime"
+      ],
+      "history": "In Norse mythology, the wolf Fenrir grew so mighty the Æsir bound him with the deceptive dwarven ribbon Gleipnir at the cost of Týr's hand.",
+      "status": "imprisoned",
+      "location": "Chain-Anchor Chamber (Sphere 6)",
+      "faction": "dusk_threshold_bargainers",
+      "artifacts": [],
+      "encounter_mode": "manifestation",
+      "spheres": [
+        5,
+        6,
+        7
+      ],
+      "boon_status": "blood_fervor",
+      "curse_status": "pinned",
+      "provenance": "public_domain_myth",
+      "source_note": "Public-domain Prose Edda (Gylfaginning) & Lokasenna."
+    },
+    {
+      "id": "hel",
+      "name": "Hel",
+      "titles": [
+        "Ruler of Helheim",
+        "Mistress of the Nine Cold Worlds"
+      ],
+      "tradition": "Norse",
+      "category": "god",
+      "domain": "cold death, hospitality to the ordinary dead & frost",
+      "alignment_note": "Sovereign of those who died of sickness or age; grim, plainspoken, and fiercely territorial.",
+      "personality": "stark, unpretentious, unyielding",
+      "intelligence": "calculating",
+      "powers": [
+        "frost_hall",
+        "claim_faded",
+        "bar_return"
+      ],
+      "resists": {
+        "cold": 90,
+        "void": 60,
+        "fire": -20
+      },
+      "relationships": [
+        "kin:fenrir",
+        "kin:jormungandr",
+        "ally:ereshkigal",
+        "ally:nidhoggr"
+      ],
+      "goals": [
+        "tend the silent hall of ordinary dead",
+        "keep intruders out of her frost-court"
+      ],
+      "history": "Daughter of Loki appointed over the cold underworld realm of Helheim in the Prose Edda, depicted half pale-living and half dark-corpse.",
+      "status": "active",
+      "location": "Rime-Hall of Sphere 2",
+      "faction": "keepers_of_seven_gates",
+      "artifacts": [],
+      "encounter_mode": "vision",
+      "spheres": [
+        2,
+        3,
+        7
+      ],
+      "boon_status": "bitter_ward",
+      "curse_status": "chilled",
+      "provenance": "public_domain_myth",
+      "source_note": "Public-domain Prose Edda (Gylfaginning) & Baldrs draumar."
+    },
+    {
+      "id": "surtr",
+      "name": "Surtr",
+      "titles": [
+        "The Blackened One",
+        "Lord of Muspelheim"
+      ],
+      "tradition": "Norse",
+      "category": "titan",
+      "domain": "primordial fire, crucible judgment & world-ending ash",
+      "alignment_note": "Holds the blazing edge outside civilization, patiently waiting for the boundary to fail.",
+      "personality": "patient, incandescent, fatalistic",
+      "intelligence": "ancient",
+      "powers": [
+        "flame_brand",
+        "slag_wave",
+        "scorch_sphere"
+      ],
+      "resists": {
+        "fire": 95,
+        "radiant": 50,
+        "cold": -30
+      },
+      "relationships": [
+        "ally:sekhmet",
+        "ally:typhon",
+        "rival:ymir"
+      ],
+      "goals": [
+        "guard the southern ember border",
+        "reduce brittle empires to clean ash"
+      ],
+      "history": "Fire-jötunn guarding Muspelheim in the Poetic and Prose Edda, wielding a flaming sword brighter than the sun at Ragnarök.",
+      "status": "dormant",
+      "location": "Basalt Furnace below Sphere 5",
+      "faction": "court_of_ember_and_pyre",
+      "artifacts": [
+        "ember_brand_of_muspel"
+      ],
+      "encounter_mode": "manifestation",
+      "spheres": [
+        4,
+        5
+      ],
+      "boon_status": "iron_skin",
+      "curse_status": "burning",
+      "provenance": "public_domain_myth",
+      "source_note": "Public-domain Völuspá & Gylfaginning."
+    },
+    {
+      "id": "ymir",
+      "name": "Ymir",
+      "titles": [
+        "First Frost-Giant",
+        "Body of the World"
+      ],
+      "tradition": "Norse",
+      "category": "primordial",
+      "domain": "primal frost, raw matter & dismembered cosmos",
+      "alignment_note": "The ancestor out of whose bones mountains and vaults were hewn.",
+      "personality": "slumbering, cavernous, elemental",
+      "intelligence": "alien",
+      "powers": [
+        "glacier_rise",
+        "stone_pulse",
+        "primal_thaw"
+      ],
+      "resists": {
+        "cold": 85,
+        "physical": 60,
+        "fire": -20
+      },
+      "relationships": [
+        "rival:surtr",
+        "ally:sedna"
+      ],
+      "goals": [
+        "stir beneath the stone that remembers being flesh"
+      ],
+      "history": "In Norse creation myth, Ymir (Aurgelmir) is the primordial frost-jötunn born where fire and ice met in Ginnungagap; the world was fashioned from his body.",
+      "status": "slain",
+      "location": "Stone-Marrow across every Sphere",
+      "faction": "order_of_the_salt_mother",
+      "artifacts": [],
+      "encounter_mode": "mythic",
+      "spheres": [
+        1,
+        2,
+        3
+      ],
+      "boon_status": "iron_skin",
+      "curse_status": "chilled",
+      "provenance": "public_domain_myth",
+      "source_note": "Public-domain Vafþrúðnismál & Gylfaginning."
+    },
+    {
+      "id": "the_morrigan",
+      "name": "The Morrígan",
+      "titles": [
+        "Phantom Queen",
+        "Sovereignty of the Battlefield"
+      ],
+      "tradition": "Celtic (Irish)",
+      "category": "god",
+      "domain": "fate in battle, prophecy, ravens & sovereignty",
+      "alignment_note": "Tests rulers and warriors relentlessly; grants sovereignty only to those who keep courage and honor.",
+      "personality": "sharp, mocking, prophetic",
+      "intelligence": "cunning",
+      "powers": [
+        "battle_omen",
+        "raven_sight",
+        "shatter_nerve"
+      ],
+      "resists": {
+        "void": 50,
+        "physical": 40,
+        "radiant": 20
+      },
+      "relationships": [
+        "ally:hecate",
+        "ally:dagda",
+        "rival:balor"
+      ],
+      "goals": [
+        "foretell the fall of arrogant lords",
+        "test those who seek crowns underground"
+      ],
+      "history": "Irish goddess associated with battle, prophecy, shapeshifting (often appearing as a raven or crow), and sovereignty—prominent in the Ulster Cycle (Táin Bó Cúailnge) and Cath Maige Tuired.",
+      "status": "wandering",
+      "location": "Thresholds of Sphere 3 & 5",
+      "faction": "dusk_threshold_bargainers",
+      "artifacts": [],
+      "encounter_mode": "manifestation",
+      "spheres": [
+        1,
+        3,
+        5
+      ],
+      "boon_status": "apostate_focus",
+      "curse_status": "dread",
+      "provenance": "public_domain_myth",
+      "source_note": "Public-domain Irish cycles (Táin Bó Cúailnge, Cath Maige Tuired)."
+    },
+    {
+      "id": "cernunnos",
+      "name": "Cernunnos",
+      "titles": [
+        "The Horned One",
+        "Lord of Wild Places & Plenty"
+      ],
+      "tradition": "Celtic (Gaulish)",
+      "category": "god",
+      "domain": "wild growth, liminal beasts, wealth & passage",
+      "alignment_note": "Quiet mediator between wild ecosystems and mortal exchange; attested largely through ancient iconography.",
+      "personality": "quiet, watchful, generous to careful guests",
+      "intelligence": "ancient",
+      "powers": [
+        "calm_beasts",
+        "wild_blessing",
+        "fertile_spores"
+      ],
+      "resists": {
+        "cold": 45,
+        "physical": 40,
+        "fire": -15
+      },
+      "relationships": [
+        "ally:dagda",
+        "ally:sedna"
+      ],
+      "goals": [
+        "preserve living sanctuaries beneath stone",
+        "keep exchanges balanced between wild and city"
+      ],
+      "history": "Attested across Gaul and the famous Gundestrup Cauldron as a seated horned figure wearing torcs and surrounded by animals. Historical details remain intentionally sparse and respected as ambiguous.",
+      "status": "active",
+      "location": "Fungal Groves & Deep Sanctuaries",
+      "faction": "veil_of_unwritten_night",
+      "artifacts": [
+        "torc_of_the_quiet_stag"
+      ],
+      "encounter_mode": "vision",
+      "spheres": [
+        1,
+        2,
+        3
+      ],
+      "boon_status": "sanctuary_ward",
+      "curse_status": "entangled",
+      "provenance": "public_domain_myth",
+      "source_note": "Public-domain Gaulish archaeological attestations (Pillar of the Boatmen, Gundestrup Cauldron); game dialogue notes historical ambiguity."
+    },
+    {
+      "id": "balor",
+      "name": "Balor",
+      "titles": [
+        "Balor of the Evil Eye",
+        "Chieftain of the Fomorians"
+      ],
+      "tradition": "Celtic (Irish)",
+      "category": "titan",
+      "domain": "ruinous gaze, tyranny & oppressive tribute",
+      "alignment_note": "Rules through a single devastating gaze held open by servants; vulnerable to precision and guile.",
+      "personality": "heavy, cruel, suspicious",
+      "intelligence": "wrathful",
+      "powers": [
+        "blighting_gaze",
+        "heavy_tribute",
+        "iron_hold"
+      ],
+      "resists": {
+        "radiant": 50,
+        "physical": 55,
+        "void": -20
+      },
+      "relationships": [
+        "rival:the_morrigan",
+        "rival:dagda"
+      ],
+      "goals": [
+        "extract crippling tribute from subterranean halls",
+        "suppress prophecy of his overthrow"
+      ],
+      "history": "In Irish mythology (Cath Maige Tuired), king of the Fomorians whose single lethal eye scorched armies until struck down by his grandson Lugh.",
+      "status": "dormant",
+      "location": "Iron Watchtower Vaults (Sphere 4–6)",
+      "faction": "wardens_of_first_decree",
+      "artifacts": [],
+      "encounter_mode": "manifestation",
+      "spheres": [
+        4,
+        6
+      ],
+      "boon_status": "exposure",
+      "curse_status": "exposure",
+      "provenance": "public_domain_myth",
+      "source_note": "Public-domain Cath Maige Tuired (Second Battle of Mag Tuired)."
+    },
+    {
+      "id": "dagda",
+      "name": "The Dagda",
+      "titles": [
+        "The Good God",
+        "All-Father of the Cauldron"
+      ],
+      "tradition": "Celtic (Irish)",
+      "category": "god",
+      "domain": "abundance, music, life-and-death club & hospitality",
+      "alignment_note": "Not 'morally perfect'—'good' meaning skilled at everything, earthy, mighty, and generous to kin.",
+      "personality": "boisterous, earthy, protective",
+      "intelligence": "ancient",
+      "powers": [
+        "cauldron_feast",
+        "harp_of_seasons",
+        "club_of_two_ends"
+      ],
+      "resists": {
+        "physical": 50,
+        "cold": 40,
+        "radiant": 30
+      },
+      "relationships": [
+        "ally:the_morrigan",
+        "ally:cernunnos",
+        "rival:balor",
+        "rival:nidhoggr"
+      ],
+      "goals": [
+        "feed those who endure dark times",
+        "preserve songs that keep the seasons turning"
+      ],
+      "history": "Prominent leader of the Tuatha Dé Danann in Irish tradition, bearer of an inexhaustible cauldron, a harp that orders the seasons, and a great club said to slay with one end and revive with the other.",
+      "status": "active",
+      "location": "Hearth-Vaults beneath Spheres 1–3",
+      "faction": "abzu_scribes_conclave",
+      "artifacts": [],
+      "encounter_mode": "vision",
+      "spheres": [
+        1,
+        2,
+        3
+      ],
+      "boon_status": "almoners_grace",
+      "curse_status": "demanded",
+      "provenance": "public_domain_myth",
+      "source_note": "Public-domain Irish mythological cycle (Cath Maige Tuired)."
+    },
+    {
+      "id": "kali",
+      "name": "Kali",
+      "titles": [
+        "The Dark One",
+        "Sovereign of Time & Dissolution"
+      ],
+      "tradition": "Hindu",
+      "category": "god",
+      "domain": "time, fierce protection & destruction of ego",
+      "alignment_note": "Respectfully depicted as cosmic time and fierce liberator—terrible to arrogance, sheltering to devotees.",
+      "personality": "unflinching, transcendent, fiercely protective",
+      "intelligence": "ancient",
+      "powers": [
+        "sever_illusion",
+        "time_edge",
+        "shatter_ego"
+      ],
+      "resists": {
+        "void": 80,
+        "fire": 65,
+        "physical": 45
+      },
+      "relationships": [
+        "ally:shiva",
+        "ally:sekhmet"
+      ],
+      "goals": [
+        "cut away illusory sovereignty and vanity",
+        "protect seekers from oppressive bondage"
+      ],
+      "history": "Major Hindu goddess (Mahavidya / Shakti) embodying time (Kāla), transformation, and the fierce dissolution of ignorance and demonic tyranny, revered widely across classical Sanskrit and Bengali devotional traditions.",
+      "status": "active",
+      "location": "Crossroads of Time (Spheres 5–7)",
+      "faction": "court_of_ember_and_pyre",
+      "artifacts": [],
+      "encounter_mode": "vision",
+      "spheres": [
+        5,
+        6,
+        7
+      ],
+      "boon_status": "apostate_focus",
+      "curse_status": "reckoning",
+      "provenance": "public_domain_myth",
+      "source_note": "Public-domain Devi Mahatmya (Markandeya Purana); respectfully represented as liberation from illusion rather than villainy."
+    },
+    {
+      "id": "shiva",
+      "name": "Shiva",
+      "titles": [
+        "The Auspicious One",
+        "Nataraja, Lord of the Dance"
+      ],
+      "tradition": "Hindu",
+      "category": "god",
+      "domain": "cosmic rhythm, stillness, asceticism & renewal",
+      "alignment_note": "Maintains the cycle of dissolution and renewal; unimpressed by hollow pomp.",
+      "personality": "serene, austere, devastating when stirred",
+      "intelligence": "serene",
+      "powers": [
+        "ash_stillness",
+        "cosmic_dance",
+        "third_eye_unmake"
+      ],
+      "resists": {
+        "fire": 70,
+        "cold": 70,
+        "void": 60,
+        "radiant": 50
+      },
+      "relationships": [
+        "ally:kali",
+        "ally:varuna"
+      ],
+      "goals": [
+        "preserve balance between creation and stillness",
+        "unmake corrupt cycles cleanly"
+      ],
+      "history": "One of the principal deities of Hinduism (Trimurti / Shaivism), ascetic yogi and cosmic dancer whose third eye burns away illusion so renewed creation may begin.",
+      "status": "active",
+      "location": "Ash-Spire Sanctuaries (Spheres 5–7)",
+      "faction": "veil_of_unwritten_night",
+      "artifacts": [],
+      "encounter_mode": "vision",
+      "spheres": [
+        4,
+        6,
+        7
+      ],
+      "boon_status": "sanctuary_ward",
+      "curse_status": "exposure",
+      "provenance": "public_domain_myth",
+      "source_note": "Public-domain Puranic and Shaiva traditions; reverently treated as a cosmic principle rather than a combat mob."
+    },
+    {
+      "id": "yama",
+      "name": "Yama",
+      "titles": [
+        "Dharmaraja",
+        "Lord of the Southern Quarter"
+      ],
+      "tradition": "Hindu",
+      "category": "god",
+      "domain": "dharma, death & impartial reckoning",
+      "alignment_note": "First mortal to cross death's path in Vedic tradition; enforces cosmic law without favor.",
+      "personality": "grave, precise, deeply lawful",
+      "intelligence": "calculating",
+      "powers": [
+        "noose_of_time",
+        "ledger_of_acts",
+        "calm_verdict"
+      ],
+      "resists": {
+        "void": 70,
+        "physical": 45,
+        "radiant": 40
+      },
+      "relationships": [
+        "ally:ereshkigal",
+        "ally:anubis",
+        "ally:varuna"
+      ],
+      "goals": [
+        "keep deeds honestly weighed without bribery",
+        "guide departed mortals justly"
+      ],
+      "history": "In the Rigveda and Katha Upanishad, Yama is the lord of death and dharma who teaches the seeker Nachiketa the secret of immortality and impartial reckoning.",
+      "status": "active",
+      "location": "Court of the Southern Gate",
+      "faction": "keepers_of_seven_gates",
+      "artifacts": [],
+      "encounter_mode": "vision",
+      "spheres": [
+        2,
+        6,
+        7
+      ],
+      "boon_status": "confessors_clarity",
+      "curse_status": "reckoning",
+      "provenance": "public_domain_myth",
+      "source_note": "Public-domain Rigveda & Katha Upanishad."
+    },
+    {
+      "id": "varuna",
+      "name": "Varuna",
+      "titles": [
+        "Keeper of Rta",
+        "Lord of Cosmic Waters & Oaths"
+      ],
+      "tradition": "Hindu",
+      "category": "god",
+      "domain": "cosmic order (Rta), deep waters & unbreakable vows",
+      "alignment_note": "Watches vows across sky and sea alike; loosens nooses when repentance is sincere.",
+      "personality": "vast, vigilant, fair",
+      "intelligence": "ancient",
+      "powers": [
+        "water_noose",
+        "witness_vow",
+        "calm_tempest"
+      ],
+      "resists": {
+        "cold": 80,
+        "radiant": 45,
+        "void": 45
+      },
+      "relationships": [
+        "ally:shiva",
+        "ally:yama",
+        "ally:ahura_mazda"
+      ],
+      "goals": [
+        "uphold Rta beneath every stone arch",
+        "hold sworn mortals to truth"
+      ],
+      "history": "Ancient Vedic deity of the celestial ocean, night sky, waters, and cosmic truth (Rta), closely linked in comparative philology to Indo-Iranian oath traditions.",
+      "status": "active",
+      "location": "Deep Cistern-Domes (Spheres 2–4)",
+      "faction": "abzu_scribes_conclave",
+      "artifacts": [],
+      "encounter_mode": "vision",
+      "spheres": [
+        2,
+        3
+      ],
+      "boon_status": "ophite_insight",
+      "curse_status": "entangled",
+      "provenance": "public_domain_myth",
+      "source_note": "Public-domain Rigveda & Atharvaveda."
+    },
+    {
+      "id": "narasimha",
+      "name": "Narasimha",
+      "titles": [
+        "Man-Lion",
+        "Protector of the Devoted"
+      ],
+      "tradition": "Hindu",
+      "category": "demigod",
+      "domain": "liminal thresholds, broken boons & fearless protection",
+      "alignment_note": "Famous for slipping through every impossible loophole—neither day nor night, inside nor outside.",
+      "personality": "roaring, resolute, protective of the oppressed",
+      "intelligence": "wrathful",
+      "powers": [
+        "liminal_rend",
+        "break_loophole",
+        "fearless_roar"
+      ],
+      "resists": {
+        "physical": 65,
+        "fire": 50,
+        "radiant": 50
+      },
+      "relationships": [
+        "ally:varuna",
+        "rival:yaldabaoth"
+      ],
+      "goals": [
+        "shatter tyrannical protections built on legal loopholes",
+        "shield vulnerable petitioners"
+      ],
+      "history": "In Vaishnava Puranas, the fierce man-lion avatar of Vishnu who appeared at twilight on a threshold to overcome Hiranyakashipu's seemingly unbreakable boon.",
+      "status": "mythic",
+      "location": "Threshold Pillars of Sphere 4",
+      "faction": "wardens_of_first_decree",
+      "artifacts": [],
+      "encounter_mode": "manifestation",
+      "spheres": [
+        4,
+        5
+      ],
+      "boon_status": "braced",
+      "curse_status": "dread",
+      "provenance": "public_domain_myth",
+      "source_note": "Public-domain Bhagavata Purana & Vishnu Purana; respected as sacred narrative rather than standard foe."
+    },
+    {
+      "id": "ahura_mazda",
+      "name": "Ahura Mazda",
+      "titles": [
+        "Wise Lord",
+        "Architect of Asha"
+      ],
+      "tradition": "Zoroastrian (Ancient Persian)",
+      "category": "god",
+      "domain": "truth (Asha), uncreated light & lucid choice",
+      "alignment_note": "Represents ethical clarity and freely chosen truth, distinct from Abyssal Sovereign's False Sun.",
+      "personality": "luminous, calm, insistent on moral agency",
+      "intelligence": "serene",
+      "powers": [
+        "dispel_deceit",
+        "clear_light",
+        "fortify_will"
+      ],
+      "resists": {
+        "radiant": 85,
+        "void": 60,
+        "fire": 60
+      },
+      "relationships": [
+        "rival:angra_mainyu",
+        "ally:marduk",
+        "ally:varuna"
+      ],
+      "goals": [
+        "expose counterfeit light",
+        "preserve human agency to choose Asha over Druj"
+      ],
+      "history": "Supreme deity of Zoroastrianism, praised in the Gathas as creator of Asha (truth/order) and source of sacred fire—contrasted sharply in game lore against the Dominion's coercive False Sun.",
+      "status": "mythic",
+      "location": "Beyond the Closed Firmament",
+      "faction": "court_of_ember_and_pyre",
+      "artifacts": [
+        "lamp_of_unforged_asha"
+      ],
+      "encounter_mode": "vision",
+      "spheres": [
+        3,
+        4,
+        7
+      ],
+      "boon_status": "halo_aegis",
+      "curse_status": "exposure",
+      "provenance": "public_domain_myth",
+      "source_note": "Public-domain Avesta (Gathas); explicitly distinguished from Abyssal Sovereign's Rex Mundi / False Sun."
+    },
+    {
+      "id": "angra_mainyu",
+      "name": "Angra Mainyu",
+      "titles": [
+        "Hostile Spirit",
+        "Source of Druj"
+      ],
+      "tradition": "Zoroastrian (Ancient Persian)",
+      "category": "primordial",
+      "domain": "deceit (Druj), blight & adversary negation",
+      "alignment_note": "Not an equal creator in the Gathas, but the destructive mentality choosing ruin and falsehood.",
+      "personality": "corrosive, whispering, relentless",
+      "intelligence": "calculating",
+      "powers": [
+        "blight_ground",
+        "whisper_deceit",
+        "corrupt_vow"
+      ],
+      "resists": {
+        "void": 80,
+        "fire": 30,
+        "radiant": -25
+      },
+      "relationships": [
+        "rival:ahura_mazda",
+        "ally:apep",
+        "ally:mot"
+      ],
+      "goals": [
+        "poison sanctuaries with mutual suspicion",
+        "turn truths into bureaucratic lies"
+      ],
+      "history": "In Zoroastrian tradition, the adversarial spirit (later Ahriman in Middle Persian) aligned with Druj (falsehood/chaos) in perpetual tension with Asha.",
+      "status": "sealed",
+      "location": "Cracks of the Sealed Stair",
+      "faction": "order_of_the_salt_mother",
+      "artifacts": [],
+      "encounter_mode": "mythic",
+      "spheres": [
+        5,
+        6,
+        7
+      ],
+      "boon_status": "hexed",
+      "curse_status": "dissolution",
+      "provenance": "public_domain_myth",
+      "source_note": "Public-domain Avesta & Bundahishn."
+    },
+    {
+      "id": "simurgh",
+      "name": "Simurgh",
+      "titles": [
+        "Benevolent Wing of Alborz",
+        "Keeper of Ancient Remedies"
+      ],
+      "tradition": "Ancient Persian Folklore",
+      "category": "legendary",
+      "domain": "healing, memory, refuge & lofty insight",
+      "alignment_note": "Witnessed the world's destruction three times and remembers every remedy.",
+      "personality": "wise, gentle, distant",
+      "intelligence": "ancient",
+      "powers": [
+        "feather_mend",
+        "purify_toxin",
+        "remember_past"
+      ],
+      "resists": {
+        "fire": 60,
+        "radiant": 50,
+        "void": 40
+      },
+      "relationships": [
+        "ally:sophia",
+        "ally:thoth"
+      ],
+      "goals": [
+        "shelter worthy fugitives",
+        "heal scars left by ancient wars"
+      ],
+      "history": "Mythical great bird of Iranian tradition (Saēna in Avestan, Simurgh in Ferdowsi's Shahnameh), famed for longevity, healing feathers, and deep wisdom.",
+      "status": "wandering",
+      "location": "Upper Air-Vents (Spheres 1–3)",
+      "faction": "veil_of_unwritten_night",
+      "artifacts": [],
+      "encounter_mode": "vision",
+      "spheres": [
+        1,
+        3
+      ],
+      "boon_status": "lamp_vigil",
+      "curse_status": "perception_fog",
+      "provenance": "public_domain_myth",
+      "source_note": "Public-domain Avesta (Yasht 14) & Ferdowsi's Shahnameh."
+    },
+    {
+      "id": "metatron",
+      "name": "Metatron",
+      "titles": [
+        "Scribe of the Celestial Court",
+        "Lesser Countenance"
+      ],
+      "tradition": "Jewish Apocalyptic / Angelological",
+      "category": "archon",
+      "domain": "heavenly ledgers, transformation & boundary mediation",
+      "alignment_note": "Appears across Enochic and Merkavah literature as celestial scribe; neither hostile nor casual.",
+      "personality": "incandescent, exact, overwhelming",
+      "intelligence": "calculating",
+      "powers": [
+        "seal_scroll",
+        "pillar_of_fire",
+        "witness_name"
+      ],
+      "resists": {
+        "radiant": 85,
+        "fire": 60,
+        "void": 50
+      },
+      "relationships": [
+        "ally:thoth",
+        "rival:sammael",
+        "ally:sophia"
+      ],
+      "goals": [
+        "keep celestial witness accurate",
+        "guard the threshold between mortal and infinite"
+      ],
+      "history": "Prominent figure in 3 Enoch and late-antique Jewish Hekhalot/Merkavah mysticism, linked to the ascended patriarch Enoch and the role of heavenly scribe. Distinct from the Dominion's corrupt auditors.",
+      "status": "active",
+      "location": "High Archive beyond Sphere 5",
+      "faction": "abzu_scribes_conclave",
+      "artifacts": [],
+      "encounter_mode": "vision",
+      "spheres": [
+        4,
+        5,
+        6
+      ],
+      "boon_status": "confessors_clarity",
+      "curse_status": "exposure",
+      "provenance": "public_domain_myth",
+      "source_note": "Public-domain 3 Enoch / Hekhalot textual traditions; strictly distinguished from Abyssal Sovereign's Inquisition."
+    },
+    {
+      "id": "sammael",
+      "name": "Sammael",
+      "titles": [
+        "Accuser & Venom of the Court",
+        "Severe Archon"
+      ],
+      "tradition": "Jewish Apocalyptic / Angelological",
+      "category": "archon",
+      "domain": "prosecution, severe judgment & temptation to pride",
+      "alignment_note": "Functions as harsh prosecutor/accuser in classical rabbinic and apocalyptic texts—not a cartoonish monster.",
+      "personality": "sharp, prosecutorial, coldly logical",
+      "intelligence": "calculating",
+      "powers": [
+        "indictment",
+        "venom_blade",
+        "test_resolve"
+      ],
+      "resists": {
+        "void": 65,
+        "fire": 50,
+        "radiant": 30
+      },
+      "relationships": [
+        "rival:metatron",
+        "ally:the_furies"
+      ],
+      "goals": [
+        "expose hypocrisy in sworn vows",
+        "test whether mortals truly earn freedom"
+      ],
+      "history": "Named in 1 Enoch, Ascension of Isaiah, and Talmudic traditions as a severe angel, accuser, and adversary.",
+      "status": "wandering",
+      "location": "Tribunal Halls (Spheres 5–6)",
+      "faction": "keepers_of_seven_gates",
+      "artifacts": [],
+      "encounter_mode": "manifestation",
+      "spheres": [
+        5,
+        6
+      ],
+      "boon_status": "apostate_focus",
+      "curse_status": "reckoning",
+      "provenance": "public_domain_myth",
+      "source_note": "Public-domain Jewish apocalyptic & rabbinic textual traditions."
+    },
+    {
+      "id": "yaldabaoth",
+      "name": "Yaldabaoth",
+      "titles": [
+        "Blind Demiurge",
+        "Architect of the Closed Sphere"
+      ],
+      "tradition": "Gnostic (Nag Hammadi)",
+      "category": "archon",
+      "domain": "ignorant limitation, counterfeit suns & archonic seals",
+      "alignment_note": "Echoes (but is kept historically distinct from) Abyssal Sovereign's own Rex Mundi.",
+      "personality": "boastful, insecure, obsessed with authority",
+      "intelligence": "calculating",
+      "powers": [
+        "close_sphere",
+        "stamp_decree",
+        "demand_worship"
+      ],
+      "resists": {
+        "radiant": 70,
+        "physical": 45,
+        "void": -20
+      },
+      "relationships": [
+        "rival:sophia",
+        "rival:narasimha",
+        "ally:marduk"
+      ],
+      "goals": [
+        "proclaim no reality exists beyond his ceiling",
+        "catalog every spark inside his walls"
+      ],
+      "history": "In classical Gnostic texts such as the Apocryphon of John (Nag Hammadi library), the lion-headed Demiurge crafted the material cosmos in ignorance of the Pleroma above him.",
+      "status": "active",
+      "location": "Upper Archonic Dome",
+      "faction": "wardens_of_first_decree",
+      "artifacts": [],
+      "encounter_mode": "mythic",
+      "spheres": [
+        4,
+        6,
+        7
+      ],
+      "boon_status": "crown_decree",
+      "curse_status": "demanded",
+      "provenance": "public_domain_myth",
+      "source_note": "Public-domain Apocryphon of John (Nag Hammadi); historical Gnostic source explicitly kept distinct from FALSE LIGHT's Rex Mundi."
+    },
+    {
+      "id": "sophia",
+      "name": "Sophia",
+      "titles": [
+        "Wisdom in Exile",
+        "Spark Beneath the Record"
+      ],
+      "tradition": "Gnostic (Nag Hammadi)",
+      "category": "primordial",
+      "domain": "wisdom, hidden sparks & awakening from illusion",
+      "alignment_note": "Grieves the closed world she unwittingly sparked; teaches discernment rather than conquest.",
+      "personality": "sorrowful, lucid, quiet",
+      "intelligence": "serene",
+      "powers": [
+        "ignite_insight",
+        "unseal_memory",
+        "soften_chains"
+      ],
+      "resists": {
+        "void": 65,
+        "radiant": 65,
+        "cold": 40
+      },
+      "relationships": [
+        "rival:yaldabaoth",
+        "ally:thoth",
+        "ally:simurgh",
+        "ally:metatron"
+      ],
+      "goals": [
+        "remind trapped sparks of what lies outside the walls",
+        "heal the rift of ignorance"
+      ],
+      "history": "Central figure of Valentinian and Sethian Gnostic literature, representing divine Wisdom whose descent into error inadvertently sparks the imprisoned world and its yearning for awakening.",
+      "status": "mythic",
+      "location": "Margins of every Sphere",
+      "faction": "abzu_scribes_conclave",
+      "artifacts": [
+        "lens_of_remembered_spark"
+      ],
+      "encounter_mode": "vision",
+      "spheres": [
+        1,
+        5,
+        7
+      ],
+      "boon_status": "ophite_insight",
+      "curse_status": "isolation",
+      "provenance": "public_domain_myth",
+      "source_note": "Public-domain Nag Hammadi library (Apocryphon of John, Pistis Sophia); resonates with Abyssal Sovereign's Wisdom motifs."
+    },
+    {
+      "id": "mot",
+      "name": "Mot",
+      "titles": [
+        "Beloved of El",
+        "Throat of Drought"
+      ],
+      "tradition": "Ancient Near Eastern (Ugaritic/Canaanite)",
+      "category": "god",
+      "domain": "barren drought, underworld hunger & seasonal death",
+      "alignment_note": "Insatiable subterranean maw opposed to rain and fertility; essential to the mythic cycle.",
+      "personality": "parched, patient, voracious",
+      "intelligence": "ancient",
+      "powers": [
+        "drain_vigor",
+        "parch_stone",
+        "swallow_light"
+      ],
+      "resists": {
+        "fire": 75,
+        "void": 65,
+        "cold": -20
+      },
+      "relationships": [
+        "ally:angra_mainyu",
+        "ally:ereshkigal"
+      ],
+      "goals": [
+        "swallow green and living sanctuaries into dust"
+      ],
+      "history": "In the Ugaritic Baal Cycle (Ras Shamra tablets), Mot personifies Death and summer drought, dwelling in the miry pit until seasonal renewal overcomes him.",
+      "status": "dormant",
+      "location": "Dry Cisterns of Sphere 3 & 5",
+      "faction": "order_of_the_salt_mother",
+      "artifacts": [],
+      "encounter_mode": "manifestation",
+      "spheres": [
+        3,
+        5
+      ],
+      "boon_status": "bitter_ward",
+      "curse_status": "debility",
+      "provenance": "public_domain_myth",
+      "source_note": "Public-domain Ugaritic Baal Cycle (CAT 1.4–1.6)."
+    },
+    {
+      "id": "sedna",
+      "name": "Sedna",
+      "titles": [
+        "Mother of Sea Beasts",
+        "Keeper of the Deep Trench"
+      ],
+      "tradition": "Inuit Folklore (Public Domain)",
+      "category": "god",
+      "domain": "arctic ocean, sea mammals, taboo & reconciliation",
+      "alignment_note": "Presented respectfully from attested Inuit oral traditions: withholds bounty when taboos are broken until someone combs her tangled hair.",
+      "personality": "aggrieved, dignified, placable through humility",
+      "intelligence": "ancient",
+      "powers": [
+        "lock_bounty",
+        "ice_swell",
+        "calm_current"
+      ],
+      "resists": {
+        "cold": 95,
+        "physical": 40,
+        "fire": -20
+      },
+      "relationships": [
+        "ally:ymir",
+        "ally:cernunnos"
+      ],
+      "goals": [
+        "demand respectful stewardship of living waters",
+        "receive honest amends rather than force"
+      ],
+      "history": "Central figure across traditional Inuit narratives (often named Sedna, Nuliajuk, or Taleelayuk depending on region), dwelling on the sea floor and releasing sea animals only when humans restore harmony through respect.",
+      "status": "active",
+      "location": "Frozen Cistern Depths (Sphere 2)",
+      "faction": "veil_of_unwritten_night",
+      "artifacts": [],
+      "encounter_mode": "vision",
+      "spheres": [
+        2,
+        3
+      ],
+      "boon_status": "sanctuary_ward",
+      "curse_status": "chilled",
+      "provenance": "public_domain_myth",
+      "source_note": "Respectfully adapted from public-domain ethnographic records of Inuit oral tradition (Boas, Rasmussen); regional variations acknowledged."
+    },
+    {
+      "id": "archons_of_the_iron_quill",
+      "name": "The Iron-Quill Conclave",
+      "titles": [
+        "Extinct Auditors of the Sub-City"
+      ],
+      "tradition": "Abyssal Sovereign (Original)",
+      "category": "civilization",
+      "domain": "dead bureaucracy, brass automata & eternal census",
+      "alignment_note": "An extinct underground civilization whose machines kept running millennia after the last scribe died.",
+      "personality": "tireless, hollow, procedural",
+      "intelligence": "collective",
+      "powers": [
+        "summon_automata",
+        "stamp_archive",
+        "audit_floor"
+      ],
+      "resists": {
+        "physical": 45,
+        "void": 40,
+        "cold": 40
+      },
+      "relationships": [
+        "rival:chitin_undercourt_civilization",
+        "ally:yaldabaoth"
+      ],
+      "goals": [
+        "complete an infinite census nobody remains to read"
+      ],
+      "history": "Original Abyssal Sovereign civilization: builders of the buried scriptoria and clockwork auditors that still patrol Spheres 3–5 following instructions from dead masters.",
+      "status": "active",
+      "location": "Buried Clockwork Halls (Spheres 3–5)",
+      "faction": "abzu_scribes_conclave",
+      "artifacts": [
+        "brass_punch_of_zero_census"
+      ],
+      "encounter_mode": "manifestation",
+      "spheres": [
+        3,
+        4,
+        5
+      ],
+      "boon_status": "iron_skin",
+      "curse_status": "demanded",
+      "provenance": "proposed",
+      "source_note": "Original Abyssal Sovereign worldbuilding proposed for the Living Mythology expansion."
+    },
+    {
+      "id": "chitin_undercourt_civilization",
+      "name": "The Chitin Undercourt",
+      "titles": [
+        "The Salt-Burrowed Immortals"
+      ],
+      "tradition": "Abyssal Sovereign (Original)",
+      "category": "civilization",
+      "domain": "immortal subterranean hives, amber memory & treaty-craft",
+      "alignment_note": "Neither beasts nor undead; an ancient insectile-scholar culture that survived three Sphere collapses.",
+      "personality": "clicking, diplomatic, fiercely territorial",
+      "intelligence": "collective",
+      "powers": [
+        "amber_preserve",
+        "tunnel_network",
+        "swarm_defense"
+      ],
+      "resists": {
+        "cold": 30,
+        "void": 40,
+        "fire": -20
+      },
+      "relationships": [
+        "rival:archons_of_the_iron_quill",
+        "ally:cernunnos"
+      ],
+      "goals": [
+        "protect their amber memory-galleries from Dominion purges",
+        "trade safe routes for silence"
+      ],
+      "history": "Original Abyssal Sovereign subterranean civilization preserving centuries of history in resin tablets deep behind unmapped walls.",
+      "status": "active",
+      "location": "Deep Galleries (Spheres 2–5)",
+      "faction": "veil_of_unwritten_night",
+      "artifacts": [
+        "amber_signet_of_undercourt"
+      ],
+      "encounter_mode": "direct",
+      "spheres": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "boon_status": "sanctuary_ward",
+      "curse_status": "pinned",
+      "provenance": "proposed",
+      "source_note": "Original Abyssal Sovereign worldbuilding proposed for the Living Mythology expansion."
+    },
+    {
+      "id": "pale_scribe_demigod",
+      "name": "Iseron the Unbound Witness",
+      "titles": [
+        "Half-Unwritten Scion",
+        "Witness Beneath the Door"
+      ],
+      "tradition": "Abyssal Sovereign (Original)",
+      "category": "demigod",
+      "domain": "forbidden margin-notes & broken seals",
+      "alignment_note": "A mortal archivist who walked halfway through a broken seal and became part-echo, part-deity.",
+      "personality": "wry, exhausted, perceptive",
+      "intelligence": "calculating",
+      "powers": [
+        "erase_record",
+        "margin_step",
+        "lend_key"
+      ],
+      "resists": {
+        "void": 60,
+        "radiant": 40
+      },
+      "relationships": [
+        "ally:sophia",
+        "rival:the_furies"
+      ],
+      "goals": [
+        "find one mortal brave enough to carry notes past the Unwritten Door"
+      ],
+      "history": "Original Abyssal Sovereign demigod: born when an ancient witness refused to be either catalogued or erased.",
+      "status": "wandering",
+      "location": "Side Alcoves of Spheres 1–6",
+      "faction": "abzu_scribes_conclave",
+      "artifacts": [],
+      "encounter_mode": "direct",
+      "spheres": [
+        1,
+        3,
+        5,
+        6
+      ],
+      "boon_status": "ophite_insight",
+      "curse_status": "dissolution",
+      "provenance": "proposed",
+      "source_note": "Original Abyssal Sovereign character proposed for the Living Mythology expansion."
+    }
+  ]
+}

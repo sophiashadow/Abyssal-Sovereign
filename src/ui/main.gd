@@ -3075,6 +3075,48 @@ func _show_feature(feat: Dictionary, note: String = "") -> void:
 				_close_overlay()
 				world.player_interact(pos, "salvage")
 				_after_action()))
+		"mythic_shrine":
+			var eid := String(feat.get("sub", ""))
+			if db.has("entities", eid):
+				var ed := db.get_def("entities", eid)
+				var fav := Cosmology.favor_of(world.cosmology_state, eid)
+				var dis := Cosmology.disfavor_of(world.cosmology_state, eid)
+				col.add_child(_label("%s • %s" % [String(ed["category"]).capitalize(), String(ed["tradition"])], Palette.GOLD, 0.84))
+				col.add_child(_label("Domain: %s  (Favor %d / Disfavor %d)" % [String(ed["domain"]), fav, dis], Palette.TEXT_DIM, 0.82))
+				col.add_child(_label("Note: %s" % String(ed.get("source_note", "")), Palette.TEXT_DIM, 0.74))
+				for opt in [["investigate", "Study inscriptions (+10 XP, record lore)"], ["prayer", "Offer silent prayer (+1 favor)"], ["blood", "Offer blood (-4 HP, +2 favor)"], ["consumable", "Offer consumable (+2 favor)"], ["knowledge", "Offer focus (-2 resource, +2 favor)"]]:
+					var cid: String = opt[0]
+					col.add_child(_btn(String(opt[1]), func() -> void:
+						_close_overlay()
+						world.player_interact(pos, cid)
+						_after_action()))
+				var mbtn := _btn("Invoke Miracle (requires 3 favor)", func() -> void:
+					_close_overlay()
+					world.player_interact(pos, "miracle")
+					_after_action())
+				mbtn.disabled = fav < 3
+				col.add_child(mbtn)
+		"super_mob_trace":
+			var smid := String(feat.get("sub", ""))
+			if db.has("super_mobs", smid):
+				var sd := db.get_def("super_mobs", smid)
+				col.add_child(_label(String(sd["title"]), Palette.LUX, 0.86))
+				col.add_child(_label(String(sd["omen_text"]), Palette.TEXT, 0.84))
+				var mode_labels := {
+					"investigate": "Investigate traces (+20 XP, +resource, zero combat)",
+					"negotiate": "Negotiate safe passage (Will check, truce)",
+					"worship": "Honor its territory (calm regional threat)",
+					"bargain": "Bargain (-5 HP, claim artifact or +1 stat pt)",
+					"ritual": "Perform binding ritual (pacify territory, +30 XP)",
+					"retreat": "Withdraw quietly (Veiled status)",
+					"challenge": "Challenge directly (manifests dangerous aspect!)",
+				}
+				for mode in sd.get("encounter_modes", ["investigate"]):
+					var mid := String(mode)
+					col.add_child(_btn(String(mode_labels.get(mid, mid.capitalize())), func() -> void:
+						_close_overlay()
+						world.player_interact(pos, mid)
+						_after_action()))
 		"npc":
 			var nid := String(feat.get("sub", ""))
 			if db.has("npcs", nid):
@@ -3564,7 +3606,7 @@ func _show_codex(back: Callable = Callable()) -> void:
 	var tabs := HFlowContainer.new()
 	tabs.add_theme_constant_override("h_separation", 6)
 	tabs.add_theme_constant_override("v_separation", 6)
-	for tspec in [["overview", "Overview"], ["foes", "Foes"], ["places", "Places"], ["armory", "Armory"], ["runs", "Runs"]]:
+	for tspec in [["overview", "Overview"], ["foes", "Foes"], ["places", "Places"], ["armory", "Armory"], ["pantheon", "Pantheon"], ["world", "World"], ["artifacts", "Artifacts"], ["runs", "Runs"]]:
 		var tid: String = tspec[0]
 		var tb := _btn(String(tspec[1]), func() -> void:
 			_codex_tab = tid
@@ -3588,6 +3630,12 @@ func _show_codex(back: Callable = Callable()) -> void:
 			codex.factions.size(), db.ids("factions").size(),
 			codex.threads.size(), db.ids("threads").size(),
 		], Palette.GOLD, 0.88))
+		col.add_child(_label("Pantheon: %d / %d   Super-Mobs: %d / %d   Divine Orders: %d / %d   Legendary: %d / %d" % [
+			codex.entities.size(), db.ids("entities").size(),
+			codex.super_mobs.size(), db.ids("super_mobs").size(),
+			codex.divine_factions.size(), db.ids("divine_factions").size(),
+			codex.legendary_artifacts.size(), db.ids("legendary_artifacts").size(),
+		], Palette.LUX, 0.84))
 		if not codex.creatures.is_empty():
 			var cnames: PackedStringArray = []
 			var ckeys := codex.creatures.keys()
@@ -3683,6 +3731,78 @@ func _show_codex(back: Callable = Callable()) -> void:
 				lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				row.add_child(lbl)
 				col.add_child(row)
+	elif _codex_tab == "pantheon":
+		col.add_child(UiTheme.make_section_header("Discovered Pantheon (%d / %d)" % [codex.entities.size(), db.ids("entities").size()], Palette.LUX, _fs(0.95)))
+		if codex.entities.is_empty():
+			col.add_child(_label("No mythological entities encountered or recorded yet. Visit shrines and study inscriptions below.", Palette.TEXT_DIM, 0.84))
+		else:
+			var ekeys := codex.entities.keys()
+			ekeys.sort()
+			for eid in ekeys:
+				var sid := String(eid)
+				if not db.has("entities", sid):
+					continue
+				var ed := db.get_def("entities", sid)
+				var fav := Cosmology.favor_of(world.cosmology_state, sid) if world != null and not world.cosmology_state.is_empty() else int(codex.entities[sid].get("favor", 0))
+				var dis := Cosmology.disfavor_of(world.cosmology_state, sid) if world != null and not world.cosmology_state.is_empty() else 0
+				var est := String((world.cosmology_state.get("entities", {}) as Dictionary).get(sid, {}).get("status", ed.get("status", ""))) if world != null else String(ed.get("status", ""))
+				col.add_child(_label("%s [%s • %s] — %s  (Favor %d / Disfavor %d, %s)" % [
+					String(ed["name"]), String(ed["category"]).capitalize(), String(ed["tradition"]), String(ed["domain"]), fav, dis, est
+				], Palette.GOLD, 0.84))
+				col.add_child(_label("  %s  (%s)" % [String(ed["history"]), String(ed["source_note"])], Palette.TEXT_DIM, 0.76))
+	elif _codex_tab == "world":
+		col.add_child(UiTheme.make_section_header("Living World & Chronicle", Palette.GOLD, _fs(0.95)))
+		if world != null and not world.cosmology_state.is_empty():
+			var th: Dictionary = world.cosmology_state.get("active_threats", {})
+			if th.has(world.floor_id):
+				var cur_th: Dictionary = th[world.floor_id]
+				col.add_child(_label("Active Regional Threat Here: %s (hazard: %s)" % [String(cur_th.get("kind", "")).replace("_", " "), String(cur_th.get("hazard", "none"))], Palette.ALERT, 0.84))
+		col.add_child(_label("Super-Mobs Encountered (%d / %d):" % [codex.super_mobs.size(), db.ids("super_mobs").size()], Palette.FALSE_SUN, 0.88))
+		if codex.super_mobs.is_empty():
+			col.add_child(_label("  None traced yet.", Palette.TEXT_DIM, 0.8))
+		else:
+			var smkeys := codex.super_mobs.keys()
+			smkeys.sort()
+			for smid in smkeys:
+				if db.has("super_mobs", String(smid)):
+					var sd := db.get_def("super_mobs", String(smid))
+					col.add_child(_label("  %s (%s) — %s" % [String(sd["name"]), String(sd["category"]).replace("_", " "), String(sd["description"])], Palette.TEXT, 0.8))
+		col.add_child(_label("Divine Orders (%d / %d):" % [codex.divine_factions.size(), db.ids("divine_factions").size()], Palette.FALSE_SUN, 0.88))
+		if codex.divine_factions.is_empty():
+			col.add_child(_label("  No divine orders uncovered yet.", Palette.TEXT_DIM, 0.8))
+		else:
+			var dfkeys := codex.divine_factions.keys()
+			dfkeys.sort()
+			for dfid in dfkeys:
+				if db.has("divine_factions", String(dfid)):
+					var fd := db.get_def("divine_factions", String(dfid))
+					var fst: Dictionary = (world.cosmology_state.get("factions", {}) as Dictionary).get(String(dfid), {}) if world != null else {}
+					var war := String(fst.get("active_war_with", ""))
+					col.add_child(_label("  %s (Influence %d%s) — %s" % [
+						String(fd["name"]), int(fst.get("influence", 50)), (" • WAR vs " + war.replace("_", " ")) if war != "" else "", String(fd["interpretation_note"])
+					], Palette.TEXT, 0.78))
+		col.add_child(_label("Witnessed World Chronicle (%d):" % codex.world_events.size(), Palette.FALSE_SUN, 0.88))
+		if codex.world_events.is_empty():
+			col.add_child(_label("  No witnessed events yet.", Palette.TEXT_DIM, 0.8))
+		else:
+			for ev in codex.world_events.slice(0, 12):
+				col.add_child(_label("  [Epoch %d] %s" % [int(ev.get("epoch", 0)), String(ev.get("summary", ""))], Palette.TEXT_DIM, 0.78))
+	elif _codex_tab == "artifacts":
+		col.add_child(UiTheme.make_section_header("Legendary Artifacts (%d / %d)" % [codex.legendary_artifacts.size(), db.ids("legendary_artifacts").size()], Palette.GOLD, _fs(0.95)))
+		if codex.legendary_artifacts.is_empty():
+			col.add_child(_label("No legendary artifacts uncovered or rumored yet.", Palette.TEXT_DIM, 0.84))
+		else:
+			var akeys := codex.legendary_artifacts.keys()
+			akeys.sort()
+			for aid in akeys:
+				var sid := String(aid)
+				if not db.has("legendary_artifacts", sid):
+					continue
+				var ad := db.get_def("legendary_artifacts", sid)
+				var ast: Dictionary = (world.cosmology_state.get("artifacts", {}) as Dictionary).get(sid, {}) if world != null else {}
+				var st_lbl := String(ast.get("status", codex.legendary_artifacts[sid].get("status", "rumored")))
+				col.add_child(_label("%s [%s] — %s" % [String(ad["name"]), st_lbl, String(ad["description"])], Color(String(ad.get("color", "#f2c35c"))).lerp(Palette.TEXT, 0.3), 0.84))
+				col.add_child(_label("  Cost: %s  |  %s" % [String(ad["cost_desc"]), String(ad["history"])], Palette.TEXT_DIM, 0.76))
 	elif _codex_tab == "runs":
 		col.add_child(UiTheme.make_section_header("Run History (%d recorded)" % codex.runs.size(), Palette.FALSE_SUN, _fs(0.95)))
 		if codex.runs.is_empty():
@@ -3717,6 +3837,9 @@ func _show_pause() -> void:
 		["Atlas", _show_atlas, Explain.action("atlas", settings)],
 		["People & Institutions", _show_people, Explain.action("people", settings)],
 		["Threads", _show_threads, Explain.action("threads", settings)],
+		["World Chronicle%s" % (" (%d)" % (world.cosmology_state.get("active_threats", {}) as Dictionary).size() if not (world.cosmology_state.get("active_threats", {}) as Dictionary).is_empty() else ""), func() -> void:
+			_codex_tab = "world"
+			_show_codex(), Explain.make("Living World Chronicle", "Inspect discovered super-mobs, divine orders, active regional threats, and witnessed world events.", "", "0 turns", Palette.LUX)],
 		["Codex", _show_codex, Explain.action("codex", settings)],
 		["Controls & Legend", _show_help, Explain.action("help", settings)],
 		["Settings", func() -> void: _show_settings(_build_game_screen), Explain.make("Settings", "Display, accessibility, motion, audio, and keyboard/touch controls.")],

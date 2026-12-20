@@ -140,7 +140,7 @@ static func action(id: String, settings: GameSettings, world: World = null) -> D
 		"rest", "Rest":
 			return make(
 				"Rest Until Recovered",
-				"Waits safely until your Health is full (1 HP every 6 turns, 12 for Revenants) or stops immediately if a hostile, dangerous status, or unexpected wound appears.",
+				"Waits safely until your Health is full (1 HP every 10 turns, 20 for Revenants) or stops immediately if a hostile, dangerous status, or unexpected wound appears.",
 				_k(settings, "rest") + " / Shift+5",
 				"Halted while wearing Eris or afflicted by Isolation.",
 				Palette.GOOD
@@ -258,7 +258,7 @@ static func vital(kind: String, world: World) -> Dictionary:
 	match kind:
 		"hp":
 			var mx := p.stat("max_hp")
-			var regen_rate := 12 if p.has_trait("deathless") else 6
+			var regen_rate := 20 if p.has_trait("deathless") else 10
 			var blocked := p.mask == "eris" or p.has_status("isolation")
 			var regen_note := "Regeneration paused (Eris / Isolation)." if blocked else "Passive regen: +1 HP every %d turns while safe." % regen_rate
 			return make(
@@ -327,7 +327,7 @@ static func stat(kind: String, world: World) -> Dictionary:
 			var acc := p.stat("accuracy")
 			return make(
 				"Accuracy (%+d)" % acc,
-				"Base melee hit chance is 70% + 5% × (Your Accuracy − Target Evasion), clamped between 5% and 95%.",
+				"Base melee hit chance is 70% + 5% × (Your Accuracy − Target Evasion), clamped between 15% and 95%.",
 				"",
 				"Increased by Agility, weapon affixes, and odd character levels.",
 				Palette.FALSE_SUN
@@ -402,7 +402,7 @@ static func stat(kind: String, world: World) -> Dictionary:
 				"Damage Resistances",
 				" · ".join(parts),
 				"",
-				"Combos: Fire+Chilled = Thermal Shock (+4 & Sundered); Cold+Burning = Scalding Steam (+3 & Fog).",
+				"Combos: Fire+Chilled=Shock, Cold+Burning=Steam, Radiant+Hexed=Seal Break, Void+Exposure=Eclipse, Fire+Miasma=Ignite, Cold+Ember=Quench, Phys+Ice=Shatter, Radiant+Water=Glare.",
 				Palette.SILVER
 			)
 		"way":
@@ -452,18 +452,22 @@ static func tile(w: World, db: ContentDB, p: Vector2i, settings: GameSettings = 
 				)
 			var md := db.get_def("monsters", a.template_id) if db.has("monsters", a.template_id) else {}
 			var rank_tag := " [Boss]" if a.tags.has("boss") else (" [Elite]" if a.is_elite else "")
+			if a.flags.has("phase2"):
+				rank_tag += " [Phase II]"
 			var r_notes: PackedStringArray = []
 			for dt in ContentSchema.DAMAGE_TYPES:
 				var rv := a.resist(dt)
 				if rv != 0:
 					r_notes.append("%s %+d%%" % [dt.capitalize(), rv])
 			var r_str := (" · Resists: " + ", ".join(r_notes)) if not r_notes.is_empty() else ""
+			var ward_str := (" · Ward: Adapted vs %s" % String(a.flags["adapted_type"]).capitalize()) if a.flags.has("adapted_type") else ""
+			var tele_str := " · WINDING UP SLAM (evade marked zone!)" if a.flags.has("telegraph_x") else ""
 			var aware_str := "" if a.awake else " · Unaware (Sneak Attack eligible)"
 			return make(
 				"%s%s (%d/%d HP)" % [a.name.capitalize(), rank_tag, a.hp, a.stat("max_hp")],
 				String(md.get("description", "")) + " " + Assist.inspect_actor(w, a),
 				"",
-				"Melee %+d%% hit / %+d%% hits you%s%s" % [Combat.hit_chance(w.player, a), Combat.hit_chance(a, w.player), r_str, aware_str],
+				"Melee %+d%% hit / %+d%% hits you%s%s%s%s" % [Combat.hit_chance(w.player, a), Combat.hit_chance(a, w.player), r_str, ward_str, tele_str, aware_str],
 				Palette.LUX if a.tags.has("boss") else Palette.ALERT
 			)
 	var feat := m.revealed_feature_at(p)
@@ -486,6 +490,32 @@ static func tile(w: World, db: ContentDB, p: Vector2i, settings: GameSettings = 
 					_k(settings, "interact") if settings != null else "",
 					"Walk beside, tap, or press Use (%s) to speak and trade." % _k(settings, "interact") if settings != null else "Walk beside or tap to speak and trade.",
 					Palette.GOOD
+				)
+		if fkind == "mythic_shrine":
+			var eid := String(feat.get("sub", ""))
+			if db.has("entities", eid):
+				var ed := db.get_def("entities", eid)
+				var fav := Cosmology.favor_of(w.cosmology_state, eid)
+				var dis := Cosmology.disfavor_of(w.cosmology_state, eid)
+				var uk := _k(settings, "interact") if settings != null else "Use"
+				return make(
+					Ecology.label(feat),
+					"%s (%s) — Domain: %s. %s" % [String(ed["name"]), String(ed["tradition"]), String(ed["domain"]), String(ed.get("source_note", ""))],
+					uk,
+					"Favor %d / Disfavor %d · Press Use (%s) to study, offer, or invoke miracle." % [fav, dis, uk],
+					Palette.GOLD
+				)
+		if fkind == "super_mob_trace":
+			var smid := String(feat.get("sub", ""))
+			if db.has("super_mobs", smid):
+				var sd := db.get_def("super_mobs", smid)
+				var uk := _k(settings, "interact") if settings != null else "Use"
+				return make(
+					Ecology.label(feat),
+					"%s — %s" % [String(sd["title"]), String(sd["omen_text"])],
+					uk,
+					"Press Use (%s) to investigate, negotiate, bargain, retreat, or challenge." % uk,
+					Palette.LUX
 				)
 		var used := bool(feat.get("used", false))
 		var feat_key := ""
@@ -548,26 +578,26 @@ static func tile(w: World, db: ContentDB, p: Vector2i, settings: GameSettings = 
 			tbody = "The Unwritten Door stands open. Stepping through ends your descent in victory."
 			tcol = Palette.FALSE_SUN
 		Tiles.ASH_EMBER:
-			tbody = "Burning floor grate: deals fire damage and inflicts Burning on entry (triggers Thermal Shock on Chilled targets)."
+			tbody = "Burning floor grate: deals fire damage and inflicts Burning on entry (Thermal Shock vs Chilled; Cold quenches it into steam fog)."
 			tmeta = "Avoided automatically by Auto-Explore and Auto-Fight."
 			tcol = Palette.ALERT
 		Tiles.RIME_ICE:
-			tbody = "Crystalline ossuary frost: deals cold damage and inflicts Chilled on entry (triggers Scalding Steam on Burning targets)."
+			tbody = "Crystalline ossuary frost: deals cold damage and inflicts Chilled on entry (Steam vs Burning; heavy Physical hits shatter it into water)."
 			tmeta = "Avoided automatically by Auto-Explore and Auto-Fight."
 			tcol = Palette.SILVER
 		Tiles.MIASMA:
-			tbody = "Corrupting abyssal fog: deals void damage and inflicts Hexed on entry."
+			tbody = "Corrupting abyssal fog: deals void damage and inflicts Hexed on entry (Fire ignites it into molten ash for bonus damage)."
 			tmeta = "Avoided automatically by Auto-Explore and Auto-Fight."
 			tcol = Palette.LUX
 		Tiles.SOLAR_GLARE:
-			tbody = "Harsh counterfeit light: deals radiant damage and inflicts Exposure on entry."
+			tbody = "Harsh counterfeit light: deals radiant damage and inflicts Exposure on entry (Void triggers Eclipse for bonus damage)."
 			tmeta = "Avoided automatically by Auto-Explore and Auto-Fight."
 			tcol = Palette.FALSE_SUN
 		Tiles.SANCTUARY_FLOOR:
 			tbody = "Consecrated flagstones where quiet sanctuaries hold back the deeper roar."
 			tcol = Palette.GOOD
 		Tiles.WATER_SHALLOW:
-			tbody = "Shallow cistern water — walkable, cold underfoot."
+			tbody = "Shallow cistern water — walkable, cold underfoot. Radiant strikes reflect off it to inflict Exposure."
 			tcol = Palette.SILVER
 		Tiles.IRON_GRATE:
 			tbody = "Heavy iron grating spanning the pit below."

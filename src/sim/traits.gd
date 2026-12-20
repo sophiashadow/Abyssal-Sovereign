@@ -21,7 +21,7 @@ const KNOWN := {
 	"bulwark_stance": "Waiting or braced reduces incoming ranged and special damage by 25% and grants +1 defense while Braced.",
 	"steady_aim": "Ranged weapons and thrown projectiles gain +2 accuracy, +1 range, and ignore 2 defense.",
 	"ritual_cadence": "Reading any scroll or using an altar, shrine, or ritual circle restores +4 Resonance and grants Braced.",
-	"alchemical_potency": "Healing items and thrown flasks are +20% stronger, and Reckoning lasts 6 fewer turns.",
+	"alchemical_potency": "Healing items and thrown flasks are +10% stronger, and Reckoning lasts 4 fewer turns.",
 	"chain_binder": "Active talents that apply debuffs also reduce Subjugation by 1.",
 }
 

@@ -299,3 +299,18 @@ Following initial human smoke testing on `v1.0.0-rc.1`, RC2 addressed player-fac
 - **DCSS & Modern WASD Ergonomics (`Assist`, `GameSettings`):** Added switchable `DCSS / Vi` and `Modern WASD` control presets alongside `Tab` cautious Auto-Fight (`<35%` HP and impairment guardrails), `Shift+Dir` corridor running, `Q` Quick-Use healing, `D` Quick-Drop, `Shift+O` Atlas (`O` Explore), `?` Controls & Legend Help, `Ctrl+L` log filter cycling, `Look` target cycling/travel, `a`–`p` overlay list hotkeys, and live keycap badges on tactical and modal buttons.
 - **Universal "Explain Everything" Policy (`Explain`, `TooltipLayer`):** Every interactive widget, vital bar, stat/resistance chip, Visible Threats row, explored map tile, creation choice, Setting, Pack item, and Talent surfaces concrete mechanical descriptions and bound keycaps via hover tooltip or keyboard-focus bar.
 - **Docked Desktop Hierarchy & Sanctuary Soundtrack:** Docked the click-to-travel minimap in the desktop right sidebar alongside a live Visible Threats roster and log filter pills while preserving RC2's mobile touch docks; integrated all `16` owner-generated Google Flow Music (Lyria 4) liturgical context stems (`approved_flow_lyria`) with Sanctuary region music transitions (`231/231` tests, `5149` checks).
+
+## Cosmology Expansion & Alchemist/Assassin Tuning (`SAVE_VERSION := 13`, 2026-12-20)
+
+- **Living Mythology Expansion:** Added data-driven `entities` (46), `super_mobs` (12), `divine_factions` (8), and `legendary_artifacts` (18) in `content/core/`, deterministic epoch simulation in `src/sim/cosmology.gd`, divine favor/disfavor/rivals/miracles, active floor threat mutations, boss-tagged super-mob aspects dropping linked artifacts, and zero-spoiler `Codex` tabs (`Pantheon`, `World`, `Artifacts`).
+- **Balance Adjustments (`classes.json`, `world.gd`, `traits.gd`):**
+  - `false_light_alchemist`: `hp 13 → 11`, removed 1 starting `cinder_flask`, `alchemical_potency` `+20% / -6 Reckoning → +10% / -4 Reckoning`.
+  - `assassin`: `hp 12 → 14`, `accuracy 1 → 2`, `evasion 1 → 2`, added starting `scroll_of_phase_step`.
+- **Held-out Tactical Soak (`heldout_cosmo_v1`, 128 runs, `baseline+tactical`, 2 seeds × 64 pairs):**
+
+| Run set | Overall wins | `false_light_alchemist` | `assassin` | `ophite_binder` | `occultist` | `rite_weaver` | `fallen_knight` | `preliator_warden` | `tithe_marksman` |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Prior `lethality_v1` (post-`0ad24e0`) | 39/128 (30%) | 12/16 (75%) | 0/16 (0%) | 6/16 (38%) | 6/16 (38%) | 5/16 (31%) | 4/16 (25%) | 4/16 (25%) | 2/16 (12%) |
+| `heldout_cosmo_v1` (this pass) | 31/128 (24%, CI 18–32%) | 7/16 (44%) | 0/16 (0%) | 9/16 (56%) | 5/16 (31%) | 4/16 (25%) | 2/16 (12%) | 2/16 (12%) | 2/16 (12%) |
+
+- **Follow-up note:** `false_light_alchemist` settled into a healthy band (`75% → 44%`). `assassin` stayed `0/16` primarily due to `AutoPlayer.tactical` casting only `12` total talents across 16 runs (leaving `flurry`, `shadow_step`, `fade_to_ash`, and `crippling_shot` unused) and `void` damage bypassing armor (`40,089` dealt vs `25,653` physical). Recommended follow-up: teach `AutoPlayer.tactical` to use melee/assassin active talents before making further Assassin stat changes.

@@ -378,6 +378,8 @@ func _draw() -> void:
 					draw_rect(rect, Palette.color_for_mode(Palette.FALSE_SUN, "gold", color_mode, high_contrast), false, 1.5)
 			_glyph(cell, glyph, col, fsize, px)
 
+	# Draw live 3x3 danger zones for any visible boss/elite telegraphing a slam.
+	_draw_telegraph_zones(m, o, off, px)
 	if not aim_path.is_empty():
 		var aim_col := Palette.color_for_mode(Palette.FALSE_SUN, "gold", color_mode, high_contrast)
 		for ap in aim_path:
@@ -417,6 +419,32 @@ func _draw() -> void:
 		_draw_minimap(m)
 	else:
 		_minimap_rect = Rect2()
+
+
+func _draw_telegraph_zones(m: FloorMap, origin: Vector2i, off: Vector2, px: int) -> void:
+	var pulse := 0.24 + (0.14 * sin(_ambient_time * 7.5) if not vfx.reduced_motion else 0.0)
+	var danger := Palette.color_for_mode(Palette.ALERT, "danger", color_mode, high_contrast)
+	var edge := Palette.color_for_mode(Palette.FALSE_SUN, "gold", color_mode, high_contrast)
+	for a in m.actors:
+		if a.is_player or not a.is_alive():
+			continue
+		if not a.flags.has("telegraph_x") or not a.flags.has("telegraph_y"):
+			continue
+		var tpos := Vector2i(int(a.flags["telegraph_x"]), int(a.flags["telegraph_y"]))
+		if not m.in_bounds(tpos) or not m.is_visible(tpos):
+			continue
+		for dy in range(-1, 2):
+			for dx in range(-1, 2):
+				var q := tpos + Vector2i(dx, dy)
+				if not m.in_bounds(q) or m.get_tile(q) == Tiles.WALL or not m.is_explored(q) or Grid.chebyshev(a.pos, q) > 2:
+					continue
+				var qc := off + Vector2(q - origin) * px
+				var qr := Rect2(qc, Vector2(px, px))
+				draw_rect(qr, Color(danger, pulse))
+				draw_rect(qr.grow(-1.0), Color(edge, pulse * 2.2), false, 1.4 if (dx == 0 and dy == 0) else 1.0)
+				if dx == 0 and dy == 0:
+					draw_line(qc + Vector2(3, 3), qc + Vector2(px - 3, px - 3), Color(edge, 0.55), 1.0)
+					draw_line(qc + Vector2(px - 3, 3), qc + Vector2(3, px - 3), Color(edge, 0.55), 1.0)
 
 
 func _draw_hazard_pattern(rect: Rect2, tile_id: int, vis: bool) -> void:
@@ -566,10 +594,15 @@ func _draw_actor_overlays(rect: Rect2, a: Actor) -> void:
 		draw_rect(Rect2(bar_p, Vector2(bar_w, 2.5)), Palette.VOID)
 		var hp_col := Palette.color_for_mode(Palette.ALERT, "hostile", color_mode, high_contrast)
 		draw_rect(Rect2(bar_p, Vector2(bar_w * frac, 2.5)), hp_col)
-	if bool(a.flags.get("telegraph_slam", false)) or a.has_status("telegraph_slam"):
+	if bool(a.flags.get("telegraph_slam", false)) or a.has_status("telegraph_slam") or a.flags.has("telegraph_x"):
 		var warn := Palette.color_for_mode(Palette.FALSE_SUN, "gold", color_mode, high_contrast)
 		draw_line(p + Vector2(4, 3), p + Vector2(4, 9), warn, 2.0)
 		draw_circle(p + Vector2(4, 12), 1.2, warn)
+	if a.flags.has("adapted_type"):
+		var dt := String(a.flags["adapted_type"])
+		var wcol := Palette.LUX if dt == "void" else (Color("#ff7a33") if dt == "fire" else (Color("#6ec6ff") if dt == "cold" else (Palette.FALSE_SUN if dt == "radiant" else Palette.SILVER)))
+		draw_rect(Rect2(p + Vector2(w - 7.0, 2.0), Vector2(5.0, 5.0)), wcol)
+		draw_rect(Rect2(p + Vector2(w - 7.0, 2.0), Vector2(5.0, 5.0)), Palette.VOID, false, 1.0)
 
 
 func _queue_or_draw_tile_glow(rect: Rect2, tile_id: int, feat: Dictionary) -> void:
@@ -586,6 +619,10 @@ func _queue_or_draw_tile_glow(rect: Rect2, tile_id: int, feat: Dictionary) -> vo
 		var dpulse := 1.0 + (0.12 * sin(_ambient_time * 2.6) if not vfx.reduced_motion else 0.0)
 		_glow_queue.append({"ctr": ctr, "r": r * 1.2 * dpulse, "col": Palette.ALERT, "a": 0.14})
 		_glow_queue.append({"ctr": ctr, "r": r * 0.6 * dpulse, "col": Palette.LUX, "a": 0.10})
+	elif (fkind == "mythic_shrine" or fkind == "super_mob_trace") and not bool(feat.get("used", false)):
+		var mpulse := 1.0 + (0.12 * sin(_ambient_time * 3.1 + ctr.y * 0.08) if not vfx.reduced_motion else 0.0)
+		var mcol := Palette.FALSE_SUN if fkind == "mythic_shrine" else Palette.LUX
+		_glow_queue.append({"ctr": ctr, "r": r * 1.15 * mpulse, "col": mcol, "a": 0.15})
 	elif tile_id == Tiles.STAIRS_DOWN:
 		_glow_queue.append({"ctr": ctr, "r": r * 0.9, "col": Palette.GOLD, "a": 0.10})
 	elif tile_id == Tiles.STAIRS_UP:

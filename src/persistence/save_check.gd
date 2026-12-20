@@ -65,6 +65,8 @@ static func problems(d: Dictionary, db: ContentDB) -> PackedStringArray:
 		out.append("threads_state is malformed")
 	elif typeof(ts["pool"]) != TYPE_ARRAY or typeof(ts["active"]) != TYPE_DICTIONARY or typeof(ts["completed"]) != TYPE_ARRAY or typeof(ts["refused"]) != TYPE_ARRAY or typeof(ts["failed"]) != TYPE_ARRAY or typeof(ts["pending"]) != TYPE_ARRAY:
 		out.append("threads_state has invalid field types")
+	if not Cosmology.is_valid_state(d.get("cosmology_state")):
+		out.append("cosmology_state is malformed")
 	return out
 
 
