@@ -126,3 +126,21 @@ func test_new_exodus_relics() -> void:
 	var dmg_before := w.player.stat("damage_bonus")
 	ok(w.player_transmute_relic(w.player.inventory.size() - 1), "transmuted Severed Crown")
 	ok(w.player.stat("damage_bonus") > dmg_before, "crown transmute raised damage")
+
+
+func test_equip_time_identification_records_affix_memory() -> void:
+	var w := World.new_run(db(), 903, "human", "fallen_knight", "Equip")
+	var sword := w._new_item("notched_longsword")
+	Affixes.apply_affix(sword, "brutal")
+	sword.rarity = "uncommon"
+	sword.identified = false
+	w._add_to_inventory(w.player, sword)
+	var idx := w.player.inventory.find(sword)
+	ok(w.player_use(idx), "equip unidentified magical sword")
+	ok(sword.identified, "equipping identified the sword")
+	ok(w.affix_property_memory.has(sword.template_id), "equip-time identification recorded the sword's affixes")
+	var dupe := w._new_item("notched_longsword")
+	Affixes.apply_affix(dupe, "brutal")
+	dupe.identified = false
+	w.identify_item(dupe)
+	ok(w.inferior_item_ids.has(dupe.id), "later identical copy is marked inferior to the equipped one")

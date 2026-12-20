@@ -10,7 +10,7 @@ extends RefCounted
 ## id 1, so the player wins ties. Player actions return true if they spent
 ## time; the world then runs monsters until it is the player's turn again.
 
-const SAVE_VERSION := 14
+const SAVE_VERSION := 15
 const SUBJUGATION_LIMIT := 6
 ## Eight Chains grammar: monster tag -> status laid on the player and chance per hit.
 ## (chain_fog is delivered by the litany in _monster_turn.)
@@ -900,11 +900,12 @@ func player_use_at(index: int, target_pos: Vector2i = Vector2i(-1, -1)) -> bool:
 	var slot := _slot_for(it)
 	var old := player.equipped(slot)
 	if old != null and old.buc == "cursed":
-		old.identified = true
+		identify_item(old)
 		log_msg("The cursed %s will not let go! Read a scroll of unbinding or break the chain." % item_name(old), "danger")
 		return false
 	var was_unid := not it.identified
-	it.identified = true
+	# Route through identify_item so T2.2 affix memory records equip-time reveals.
+	identify_item(it)
 	_tel("equip", _slot_for(it) + ":" + it.template_id + (":" + it.rarity if it.rarity != "common" else ""))
 	player.inventory.remove_at(index)
 	var hp_frac := float(player.hp) / float(player.stat("max_hp"))
@@ -4705,6 +4706,59 @@ func named_loss() -> Dictionary:
 
 # ---------------------------------------------------------------- persistence
 
+static func _sorted_int_keys(d: Dictionary) -> Array:
+	var ids: Array[int] = []
+	for k in d:
+		if bool(d[k]):
+			ids.append(int(k))
+	ids.sort()
+	return ids
+
+
+func _restore_affix_memory(raw: Variant) -> void:
+	## Loads T2.2 run state, tolerating missing or malformed records (treated as empty)
+	## and JSON's float numbers (normalised back to ints).
+	affix_property_memory = {}
+	inferior_item_ids = {}
+	if typeof(raw) != TYPE_DICTIONARY:
+		return
+	var rec: Dictionary = raw
+	var props: Variant = rec.get("properties", {})
+	if typeof(props) == TYPE_DICTIONARY:
+		for key in props:
+			var entry: Variant = props[key]
+			if typeof(entry) != TYPE_DICTIONARY:
+				continue
+			var e: Dictionary = entry
+			var max_mods := {}
+			var max_resists := {}
+			if typeof(e.get("max_mods")) == TYPE_DICTIONARY:
+				for stat_name in e["max_mods"]:
+					max_mods[String(stat_name)] = int(e["max_mods"][stat_name])
+			if typeof(e.get("max_resists")) == TYPE_DICTIONARY:
+				for dt in e["max_resists"]:
+					max_resists[String(dt)] = int(e["max_resists"][dt])
+			var types: Array = []
+			if typeof(e.get("damage_types_seen")) == TYPE_ARRAY:
+				for t in e["damage_types_seen"]:
+					types.append(String(t))
+			var sts: Array = []
+			if typeof(e.get("statuses_seen")) == TYPE_ARRAY:
+				for t in e["statuses_seen"]:
+					sts.append(String(t))
+			affix_property_memory[String(key)] = {
+				"max_mods": max_mods,
+				"max_resists": max_resists,
+				"damage_types_seen": types,
+				"statuses_seen": sts,
+			}
+	var inf: Variant = rec.get("inferior", [])
+	if typeof(inf) == TYPE_ARRAY:
+		for v in inf:
+			if typeof(v) in [TYPE_INT, TYPE_FLOAT]:
+				inferior_item_ids[int(v)] = true
+
+
 func to_dict() -> Dictionary:
 	var fl := {}
 	for fid in floors:
@@ -4738,6 +4792,11 @@ func to_dict() -> Dictionary:
 			"no_damage": conduct_no_damage,
 			"no_healing": conduct_no_healing,
 			"melee_only": conduct_melee_only,
+		},
+		# T2.2 (save v15): inferior ids are stored as an array so JSON keeps them ints.
+		"affix_memory": {
+			"properties": affix_property_memory.duplicate(true),
+			"inferior": _sorted_int_keys(inferior_item_ids),
 		},
 		"floors": fl,
 		"log": messages.duplicate(true),
@@ -4905,6 +4964,12 @@ static func _migrate(d: Dictionary) -> Dictionary:
 		# untracked: every flag loads false rather than claiming a conduct
 		# the player may already have broken.
 		out["conduct"] = {"no_damage": false, "no_healing": false, "melee_only": false}
+		ver = 14
+	if ver == 14:
+		out["save_version"] = 15
+		# T2.2 affix memory was never saved before v15; a legacy run starts
+		# with an empty history rather than a guessed one.
+		out["affix_memory"] = {"properties": {}, "inferior": []}
 	return out
 
 
@@ -4988,6 +5053,7 @@ static func from_dict(content: ContentDB, d: Dictionary, errors: PackedStringArr
 		w.conduct_no_damage = bool(cd.get("no_damage", false))
 		w.conduct_no_healing = bool(cd.get("no_healing", false))
 		w.conduct_melee_only = bool(cd.get("melee_only", false))
+	w._restore_affix_memory(d.get("affix_memory", {}))
 	w.id_known = d.get("id_known", {}).duplicate(true)
 	w.id_aliases = d.get("id_aliases", {}).duplicate(true)
 	w.subjugation = int(d.get("subjugation", 0))

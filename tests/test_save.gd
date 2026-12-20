@@ -371,3 +371,49 @@ func test_unreadable_file_is_rejected() -> void:
 		_expect_rejected(d, what)
 	ok(SaveIO.load_world(db(), errors, TEST_PATH) == null, "missing file")
 	eq(errors[0] if errors.size() > 0 else "", "no saved run", "explained")
+
+
+func test_v14_save_migrates_to_v15() -> void:
+	var w := World.new_run(db(), 4242, "human", "fallen_knight", "Mig14")
+	var d := _through_json(w)
+	d["save_version"] = 14
+	d.erase("affix_memory")
+	var errors: PackedStringArray = []
+	var w2 := World.from_dict(db(), d, errors)
+	eq(errors.size(), 0, "v14 save migrates cleanly: %s" % ", ".join(errors))
+	ok(w2 != null, "migrated v14 world loaded")
+	if w2 != null:
+		eq(w2.affix_property_memory.size(), 0, "legacy run loads with empty affix memory")
+		eq(w2.inferior_item_ids.size(), 0, "legacy run loads with no inferior markers")
+
+
+func test_affix_memory_survives_save_load_round_trip() -> void:
+	var w := World.new_run(db(), 4242, "human", "fallen_knight", "Affix")
+	var a := w._new_item("notched_longsword")
+	Affixes.apply_affix(a, "brutal")
+	a.identified = false
+	w.identify_item(a)
+	var b := w._new_item("notched_longsword")
+	Affixes.apply_affix(b, "brutal")
+	b.identified = false
+	w.identify_item(b)
+	ok(w.inferior_item_ids.has(b.id), "second identical brutal blade is marked inferior")
+	ok(w.affix_property_memory.has("notched_longsword"), "memory recorded the template")
+	var w2 := _reload(w)
+	ok(w2 != null, "round trip loaded")
+	if w2 == null:
+		return
+	eq(w2.affix_property_memory, w.affix_property_memory, "affix memory survives JSON save/load unchanged")
+	eq(w2.inferior_item_ids, w.inferior_item_ids, "inferior markers survive JSON save/load unchanged")
+	var c := w2._new_item("notched_longsword")
+	Affixes.apply_affix(c, "brutal")
+	c.identified = false
+	w2.identify_item(c)
+	ok(w2.inferior_item_ids.has(c.id), "after load, a later duplicate is still compared against the saved history")
+	var d := _through_json(w)
+	d["affix_memory"] = "garbage"
+	var errors: PackedStringArray = []
+	var w3 := World.from_dict(db(), d, errors)
+	ok(w3 != null and errors.is_empty(), "malformed affix memory does not block loading")
+	if w3 != null:
+		eq(w3.affix_property_memory.size(), 0, "malformed affix memory loads empty")
