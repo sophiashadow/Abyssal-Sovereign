@@ -6,6 +6,10 @@ Current save schema: `World.SAVE_VERSION := 15` (automatic migration `v1 → v15
 
 ## [Unreleased]
 
+### PR #4 Reconciliation & Repo Sync (2026-12-20)
+- **PR #4 (`fe7a64f`) merge & equip-time reveal fix (`7519e89`, `80031ec`):** Merged `origin/main` (retaining the verified `5477d39` tree and `v14 → v15` save schema for `covenants_state`/`rivals_state`/`desperation`, rebuilding `affix_memory` on load) and ported PR #4's equip-time `identify_item()` calls in `World.player_use_at()` so equipping an unidentified item (or attempting to swap a cursed one) updates `World.affix_memory`.
+- **Docs & test sync:** Updated `docs/KNOWN_ISSUES.md`, `docs/RESEARCH_ROADMAP.md`, `docs/INSTALL.md`, `README.md`, and `docs/HANDOFF.md` to `SAVE_VERSION := 15` and current verified milestone state; added equip-time `affix_memory` assertion in `tests/test_tier2_systems.gd`.
+
 ### UI Wiring & Bulk QoL Pass (2026-12-20)
 - **Multi-drop & bulk pickup (`src/sim/world.gd`, `src/ui/main.gd`):**
   - Added `World.player_drop_many(indices)` (deduped, descending removal, 1 turn total) and `World.player_pickup_all(skip_dropped)` (collects until pack limit, 1 turn total).

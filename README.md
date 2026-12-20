@@ -38,7 +38,7 @@ Grab direct files from [**GitHub Releases (`v1.0.0-rc.6`)**](https://github.com/
 | **Android (`ARMv7`/`ARM64`)** | [`abyssal-sovereign-v1.0.0-rc.6-android-debug.apk`](https://github.com/sophiashadow/Abyssal-Sovereign/releases/download/v1.0.0-rc.6/abyssal-sovereign-v1.0.0-rc.6-android-debug.apk) | Leak-free APK exported & debug-signed; simulated `480x800`–`2340x1080` passed; physical phone re-test pending | Sideload APK via `adb install` or Android package installer |
 | **Web (`HTML5` / `PWA`)** | [`abyssal-sovereign-v1.0.0-rc.6-web.zip`](https://github.com/sophiashadow/Abyssal-Sovereign/releases/download/v1.0.0-rc.6/abyssal-sovereign-v1.0.0-rc.6-web.zip) | Exported — browser & IndexedDB runtime **`NOT_RUN`** | Extract and serve over HTTP (`python3 -m http.server 8080`), then open `http://localhost:8080/index.html` |
 
-See [`docs/INSTALL.md`](docs/INSTALL.md) for OS save-directory locations, backup/recovery, upgrades (`v1`–`v12`), and uninstallation.
+See [`docs/INSTALL.md`](docs/INSTALL.md) for OS save-directory locations, backup/recovery, upgrades (`v1`–`v15` on `main`; `v1`–`v12` in `v1.0.0-rc.6`), and uninstallation.
 
 ---
 
@@ -87,7 +87,7 @@ See [`docs/INSTALL.md`](docs/INSTALL.md) for OS save-directory locations, backup
   - Supports **WASD** (4-way or 8-way with `Q/E/Z/C`, zero actions bound to `W/A/S/D`), Arrows, Numpad, and **DCSS / Vi-keys** (`h/j/k/l/y/u/b/n`, `Tab` Auto-Fight, `Shift+Dir` Run) with live keycaps on buttons, always-accessible **Wait / Advance Turn** (`Space` / `.` / `Numpad 5` / `Wait` button, plus an automatic contextual `Wait 1 Turn` bar whenever shackled/`Pinned`), universal hover/focus explanations (`?` for Help, `a`–`p` overlay hotkeys), mouse click-to-travel (`MapView` & docked `MinimapView`), dedicated zero-scroll mobile **Portrait** and **Landscape** touch docks (optional **Left-Handed** flip), collapsible `Stats ▾` drawer, Android Back routing, text/tile scaling, camera zoom, **Reduced Motion**, **Instant Actions**, **High Contrast**, and **Deutan/Protan** + **Tritan** color filters.
 - **Offline Liturgical Soundscape:** `47` mastered `44.1 kHz` `.ogg` audio assets across 6 independent volume buses (`Master`, `Music`, `Ambience`, `Combat`, `Interface`, `Narrative`), including all `16` owner-generated **Google Flow Music (Lyria 4)** context stems (`approved_flow_lyria`); ordinary footsteps are disabled by default with an opt-in **Footstep sounds** toggle in Settings, and the full game is playable at 100% silent mute.
 - **Camera & View Recovery:** Mobile starts at `1.5×` camera zoom for portrait clarity, with quick **Z- / Fit / Z+** controls and **Pause / Settings -> Reset layout & view** (`0` turns spent).
-- **Save Reliability:** Deterministic turn simulation with Save Version `12` and backwards-compatible `v1`–`v12` migrations ([`docs/INSTALL.md`](docs/INSTALL.md)).
+- **Save Reliability:** Deterministic turn simulation with Save Version `15` on `main` (`v12` in `v1.0.0-rc.6`) and backwards-compatible `v1`–`v15` migrations ([`docs/INSTALL.md`](docs/INSTALL.md)).
 
 ---
 

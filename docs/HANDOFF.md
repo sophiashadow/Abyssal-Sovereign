@@ -2,7 +2,18 @@
 
 For the next agent: Antigravity, Gemini, Codex, Claude or any other. Read `AGENTS.md` first; its rules win over this file. Update this file at every stop.
 
-## Current state (2026-12-20, `main` after `ea8fb90` + UI wiring & bulk QoL, `SAVE_VERSION := 15`)
+## Current state (2026-12-20, `main` at `80031ec`, pushed to `origin/main`, `SAVE_VERSION := 15`)
+
+- **All branches merged & pushed:** Every local and remote branch (`ccr-c6f8b898-fu2jtp`, `fix/sim-audit-parity`, `origin/ccr-4b7d6997-36eyn5`, `origin/fix/world-gd-parse-errors`, `origin/hygiene-ci-doc-sync`) is an ancestor of `main`. PRs #1–#4 are all merged; `origin/HEAD` now points to `origin/main`.
+- **PR #4 reconciliation (`7519e89`, `80031ec`):** Merged `origin/main` (`fe7a64f`) with `-s ours` to preserve the verified `5477d39` tree (`v14 → v15` schema owning `covenants_state`/`rivals_state`/`desperation`, rebuilding `affix_memory` on load), and ported PR #4's equip-time `identify_item()` calls into `World.player_use_at()`.
+- **Docs & test sync:** Updated `docs/KNOWN_ISSUES.md`, `docs/RESEARCH_ROADMAP.md`, `docs/INSTALL.md`, `README.md`, `CHANGELOG.md`, and added equip-time `affix_memory` regression coverage in `tests/test_tier2_systems.gd`.
+- **Last verified:**
+  - Full `./tools/verify.sh` on `5477d39`: **`295/295` headless tests (`6,873` checks, `278.1s`, 0 engine errors)**; `ui_smoke.gd` `39/39` × 3 viewports; `ui_rc2_adversarial.gd` `40/40` × 2 viewports.
+  - Post-merge targeted tests on `80031ec`: `test_equipment_discovery` (`5/5`), `test_tier2_systems` (`4/4`, `40` checks including equip-time `affix_memory`), `test_tier3_4_systems` (`4/4`), `test_qol_bulk` (`3/3`) — `0` errors.
+  - GitHub Pages deploy (`50688491029`) and GitHub Actions CI (`50688490995`: headless tests, UI smoke, adversarial UI) both **passed** on `80031ec`.
+- **Still `NOT_RUN`:** Windows runtime, Web IndexedDB persistence & real-browser audio retest, physical Android re-test, Android release signing, and structured human playtesting (`docs/PLAYTEST.md`).
+
+## Historical state (2026-12-20, `main` after `ea8fb90` + UI wiring & bulk QoL, `SAVE_VERSION := 15`)
 
 - **UI wiring & bulk QoL pass complete and verified locally (`World.SAVE_VERSION := 15` unchanged):**
   - **Multi-drop & bulk pickup:** `World.player_drop_many()` & `player_pickup_all()`; Pack **Multi-Drop** mode (`[✓]`/`[ ]`, `Drop Selected`, one-click `Drop [low]`, `All`/`None`), `"Take All Underfoot (N)"` button when `>= 2` items lie on your tile, and `"×"` search clear button.

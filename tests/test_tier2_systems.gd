@@ -44,11 +44,23 @@ func test_t22_affix_memory_and_inferior_duplicate() -> void:
 	blessed_blade.buc = "blessed"
 	ok(not Assist.is_inferior_duplicate(w, blessed_blade), "blessed item vs uncursed is not inferior")
 
-	# Save/load rebuilds affix_memory with SAVE_VERSION := 14
+	# Equip-time identification routes through identify_item() and records affix memory (PR #4)
+	var eq_sword := w._new_item("notched_longsword")
+	eq_sword.affixes.clear()
+	Affixes.apply_affix(eq_sword, "swift")
+	eq_sword.identified = false
+	eq(w.knows_affix("swift"), false, "unequipped affix not yet memorized")
+	w._add_to_inventory(w.player, eq_sword)
+	ok(w.player_use(w.player.inventory.find(eq_sword)), "equipping unidentified sword succeeds")
+	ok(eq_sword.identified, "equipping identifies the sword")
+	ok(w.knows_affix("swift"), "equip-time reveal records affix in run memory")
+
+	# Save/load rebuilds affix_memory with SAVE_VERSION := 15
 	var errs: PackedStringArray = []
 	var reloaded := World.from_dict(db(), w.to_dict(), errs)
-	eq(errs.size(), 0, "v14 save round-trip clean: %s" % ", ".join(errs))
+	eq(errs.size(), 0, "v15 save round-trip clean: %s" % ", ".join(errs))
 	ok(reloaded.knows_affix("brutal"), "affix_memory rebuilt cleanly on load")
+	ok(reloaded.knows_affix("swift"), "equip-time affix_memory rebuilt cleanly on load")
 
 
 func test_t23_delayed_trap_and_linked_emitter_damage_occupant_only() -> void:

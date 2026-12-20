@@ -1,7 +1,8 @@
 # Research-to-Engineering Audit & Roadmap
 
-**Repository:** `Abyssal-Sovereign` (Godot `4.7.2.stable`, `GL Compatibility`, typed GDScript, `World.SAVE_VERSION := 13`)  
+**Repository:** `Abyssal-Sovereign` (Godot `4.7.2.stable`, `GL Compatibility`, typed GDScript; audit baseline `SAVE_VERSION := 13`, current `main` `SAVE_VERSION := 15` at `80031ec`)  
 **Baseline commit:** `e774f1a` (`feat(cosmology+combat): living mythology expansion, boss Phase II shifts, combos & balance pass`)  
+**Implementation status:** **Tiers 1–4 implemented & UI-wired** (including Multi-Drop/Take-All QoL and PR #4 equip-time `identify_item` port). Only optional post-death `Replay` UI viewer, `ambush_choke` portcullis/lever archetype, and Codex conduct-seal tab remain open follow-ups.  
 **Source dossier:** *The Anatomy of Exceptional Roguelikes, Roguelites, and Systemic Indie Games* (67-page research synthesis covering traditional roguelikes, roguelites, systemic sims, PCG, AI, UX/readability, balance telemetry, and indie maintainability).  
 **Date:** 2026-12-20
 
@@ -222,7 +223,7 @@ Scale: **L** = Low, **M** = Medium, **H** = High. Priority favors high player va
 - **Test requirements:** Full-run record→replay hash identity test across 5 seeds.
 - **Expected player-facing result:** Shareable post-mortem replays and exact bug-reproduction transcripts.
 
-#### T3.2 — Conduct-Driven Patron Covenants & Opt-In Curse-Lock Bargains *(IMPLEMENTED 2026-12-20, `SAVE_VERSION := 15`; optional shrine/menu UI surface pending)*
+#### T3.2 — Conduct-Driven Patron Covenants & Opt-In Curse-Lock Bargains *(IMPLEMENTED & UI-WIRED 2026-12-20, `SAVE_VERSION := 15`)*
 - **Design spec:** Connect `Cosmology` entities to active covenants granting distinct passive boons and ongoing conduct taboos, plus opt-in curse-lock bargains (power in exchange for locking an equipment slot or advancing Subjugation). Requires `SAVE_VERSION := 15` with migration defaulting covenants to empty.
 - **Acceptance criteria:** Complete `v13 -> v14` migration + `SaveCheck` rules; breaking a taboo triggers readable warning & fair penalty (never unannounced instakill).
 - **Dependencies:** `Cosmology`, `SAVE_VERSION := 15`.
@@ -236,7 +237,7 @@ Scale: **L** = Low, **M** = Medium, **H** = High. Priority favors high player va
 - **Test requirements:** Determinism, non-softlock invariants, perf benchmark.
 - **Expected player-facing result:** The labyrinth feels inhabited and urgent even outside direct combat.
 
-#### T3.4 — Declarative `user://mods/` Pack Loader & Headless Validator CLI *(IMPLEMENTED 2026-12-20; optional in-game mod toggle UI pending)*
+#### T3.4 — Declarative `user://mods/` Pack Loader & Headless Validator CLI *(IMPLEMENTED & UI-WIRED 2026-12-20)*
 - **Design spec:** Surface existing `ContentDB.load_pack()` for safe, data-only JSON packs placed in `user://mods/`, plus a headless validator tool (`tools/validate_mod.gd`) reporting schema errors, broken refs, and fingerprint deltas.
 - **Acceptance criteria:** Disabled or bad packs fail gracefully without corrupting core content or saves; mod fingerprint clearly flags modded runs in Morgue/Codex.
 - **Dependencies:** `ContentDB`, `ContentSchema`.
@@ -245,7 +246,7 @@ Scale: **L** = Low, **M** = Medium, **H** = High. Priority favors high player va
 
 ### Tier 4 — Experimental Features (Prototype Separately)
 
-#### T4.1 — Depth-Capped Fallen Exile Echo Encounters *(IMPLEMENTED 2026-12-20; opt-in menu toggle pending)*
+#### T4.1 — Depth-Capped Fallen Exile Echo Encounters *(IMPLEMENTED & UI-WIRED 2026-12-20)*
 - **Design spec:** Prototype spawning a depth-capped echo (ghost/memory) of a previous dead run from local `user://morgues/` (strictly cosmetic/optional, opt-in toggle, stat-capped to floor budget).
 - **Acceptance criteria:** Never unbalances early floors; toggleable off; graceful when no Morgue exists.
 - **Dependencies:** `Morgue`, `Codex`.
@@ -259,7 +260,7 @@ Scale: **L** = Low, **M** = Medium, **H** = High. Priority favors high player va
 - **Test requirements:** Event recording, cap trimming, save round-trip.
 - **Expected player-facing result:** Every relic carries a unique, earned story from the run.
 
-#### T4.3 — Diegetic Oath-Burning Desperation Escape & Auditor-Hunter *(IMPLEMENTED 2026-12-20, `SAVE_VERSION := 15`; optional HUD confirm modal pending)*
+#### T4.3 — Diegetic Oath-Burning Desperation Escape & Auditor-Hunter *(IMPLEMENTED & UI-WIRED 2026-12-20, `SAVE_VERSION := 15`)*
 - **Design spec:** Prototype a once-per-run desperation action when pinned at low HP: burn an active Oath/Contract or max-HP scar to phase safely away, summoning a persistent patrolling Auditor-Hunter across subsequent floors.
 - **Acceptance criteria:** Explicit confirmation modal; fair hunter telegraphs and escape routes; never trivializes regular combat.
 - **Dependencies:** T2.1, `Cosmology`.
