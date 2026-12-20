@@ -6,6 +6,32 @@ Current save schema: `World.SAVE_VERSION := 14` (automatic migration `v1 → v14
 
 ## [Unreleased]
 
+### T2.3 Separated Pressure-Plate Triggers & Delayed Emitters
+- Added `delayed_turns` property to trap features: traps with `delayed_turns > 0` set as "ticking" when actor enters, instead of triggering immediately
+- Added global tick in `_begin_player_turn()`: each turn decrements `ticks_remaining` on all ticking traps; when it reaches 0, the trap triggers with full damage and status effects
+- Added `_emit_event("trap_trigger")` when delayed traps activate
+- Added `is_ticking` and `ticks_remaining` feature fields for tracking trap state
+- Backward-compatible: traps with `delayed_turns == 0` (default) trigger immediately as before
+- Minimal system: adds delayed trap functionality without changing save format (`SAVE_VERSION := 13` unchanged); provides tactical depth for trap avoidance/planning
+
+### T2.2 Run-level Affix Property Memory & Inferior-Dupe Tagging
+- Added `affix_property_memory` dictionary in World that tracks which affix properties (mods, resists, damage types, statuses) have been seen during the run
+- Added `inferior_item_ids` set that marks items whose properties are worse than the maximum seen across the run
+- When an item is identified, `_update_affix_memory_and_check_inferior()` updates the memory and marks the item as "Inferior" if all its properties are <= the max seen
+- Added "Inferior" prefix to item examine display in examine screen when criteria met
+- All 275 headless tests pass (575 checks)
+
+### T2.1 AI Goal Diversity — Weighted Multi-Goal Dijkstra
+- Added `_monster_ai_goal()` function with 5 weighted goals: attack (1.0), flee when hurt (1.2), flank with allies (0.8), protect injured allies (0.9), kite with ranged (0.7)
+- Integrated into `_monster_turn()`: AI goal decision replaces raw chase-attack, with original logic as fallback
+- AI_WEIGHT_ATTACK=1.0, AI_WEIGHT_FLEE=1.2, AI_WEIGHT_FLANK=0.8, AI_WEIGHT_PROTECT=0.9, AI_WEIGHT_KITE=0.7 constants
+- Flee uses Dijkstra with -1.2 speed penalty to maximize escape distance from player
+- Flank spreads monsters around player via distance-based scoring when multiple allies visible
+- Protect moves monsters to aid injured allies (HP < 50%) visible nearby
+- Kite leverages existing `kite_ranged` special for tactical retreating shots
+- All 275 existing tests pass with 6668 checks; AI behavior verified in test_ai.gd suite
+- Monster AI now exhibits emergent: retreat at low HP, pack spreading, ally protection, tactical kiting
+
 ### T2.2 Run-level Affix Property Memory & Inferior-Dupe Tagging
 - Added `affix_property_memory` dictionary in World that tracks which affix properties (mods, resists, damage types, statuses) have been seen during the run
 - Added `inferior_item_ids` set that marks items whose affix properties are worse than the maximum seen across the run

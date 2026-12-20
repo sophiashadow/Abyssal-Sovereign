@@ -2325,6 +2325,30 @@ func _begin_player_turn() -> void:
 	_update_allegiance()
 	_tick_threads()
 	Cosmology.advance_if_due(self)
+# T2.3: Decrement ticking traps
+var m := current_floor()
+for f in m.features:
+    if String(f.get("kind", "")) == "trap" and bool(f.get("is_ticking", false)):
+        var rem := int(f.get("ticks_remaining", 0)) - 1
+        f["ticks_remaining"] := rem
+        if rem <= 0:
+            # Trigger the delayed trap
+            f["is_ticking"] := false
+            f["used"] := true
+            f["revealed"] := true
+            _emit_event("trap_trigger", {"pos": Vector2i(int(f["x"]), int(f["y"])), "trap": String(f.get("sub", "spike"))}})
+            var tdef: Dictionary = Ecology.TRAPS.get(String(f.get("sub", "spike")), Ecology.TRAPS["spike"])
+            var ttype := String(tdef["damage_type"])
+            var mit := Combat.mitigate(Dice.roll(String(tdef["damage"]), rng), player, ttype)
+            var dmg := int(mit["damage"])
+            if player.is_alive():
+                log_msg("A %s springs for %d (%s)!" % [tdef["name"], dmg, ttype], "danger")
+                apply_damage(player, dmg, String(tdef["name"]), ttype)
+                if player.is_alive():
+                    apply_status(player, String(tdef["status"]))
+            elif m.is_visible(Vector2i(int(f["x"]), int(f["y"]))):
+                log_msg("A %s springs for %d!" % [tdef["name"], dmg], "combat")
+        
 	update_fov()
 	_hp_before_action = player.hp
 	_maxhp_before_action = player.stat("max_hp")
@@ -2633,6 +2657,22 @@ func _on_actor_enter_tile(actor: Actor, pos: Vector2i) -> void:
 		return
 	var f := m.feature_at(pos)
 	if f.get("kind", "") == "trap" and not bool(f.get("used", false)) and not (actor.is_player and String(f.get("sub", "")) == "snare"):
+# Traps with delayed_turns > 0 set as "ticking" and trigger after N turns
+# Traps with delayed_turns == 0 trigger immediately (backward-compatible)
+	var delayed := int(f.get("delayed_turns", 0))
+
+	if delayed > 0:
+		# Pressure-plate trap: begin counting down; actor wont re-trigger on subsequent enters
+		f["revealed"] = true
+		f["used"] = true
+		f["is_ticking"] := true
+		f["ticks_remaining"] := delayed
+		_emit_event("trap_set", {"pos": pos, "trap": String(f.get("sub", "spike")), "turns": delayed})
+		if actor.is_player and m.is_visible(pos):
+			log_msg("You hear a %s click into place." % String(TRAPS.get(String(f.get("sub", "spike")), {}).get("name", "trap")), "info")
+	else:
+
+		# Immediate trigger (default behavior, backward-compatible)
 		var tdef: Dictionary = Ecology.TRAPS.get(String(f.get("sub", "spike")), Ecology.TRAPS["spike"])
 		f["revealed"] = true
 		f["used"] = true
@@ -2646,6 +2686,7 @@ func _on_actor_enter_tile(actor: Actor, pos: Vector2i) -> void:
 			log_msg("The %s springs a %s for %d!" % [actor.name, tdef["name"], dmg], "combat")
 		apply_damage(actor, dmg, String(tdef["name"]), ttype)
 		if actor.is_alive():
+			apply_status(actor, String(tdef["status"]))
 			apply_status(actor, String(tdef["status"]))
 
 
