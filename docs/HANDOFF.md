@@ -2,7 +2,18 @@
 
 For the next agent: Antigravity, Gemini, Codex, Claude or any other. Read `AGENTS.md` first; its rules win over this file. Update this file at every stop.
 
-## Current state (2026-12-20, `main` after `837c9ab` + T3.1 & Dijkstra optimization)
+## Current state (2026-12-20, `main` after `2827bbf` + T3.4)
+
+- **Latest committed base:** `2827bbf` (**T3.1** deterministic `Replay` + CLI verifier + **T2.1** Dijkstra AI optimization `-20.5%` wall-clock on identical `test_soak` outcomes). Prior commit `837c9ab` repaired **T2.2–T2.4** and added **T2.5** conduct seals (`280/280` tests, `6,738` checks, `ui_smoke` `39/39` × 3, `ui_rc2_adversarial` `40/40` × 2).
+- **T3.4 — Declarative `user://mods/` pack loader & headless validator CLI (`SAVE_VERSION := 14` unchanged):**
+  - `src/content/content_db.gd`: `USER_MODS_DIR`, `discover_packs()`, `load_default_safe()` (quarantines invalid packs without corrupting core), `is_modded()`, `mod_fingerprint()`.
+  - `src/sim/morgue.gd`: flags modded runs in Morgue header (`Mods: <names> (<mod_fp>)`).
+  - `tools/validate_mod.gd`: standalone headless validator CLI.
+  - `tests/test_mods.gd`: `2/2` (`14` checks).
+- **Next:** **T3.2** conduct-driven patron covenants & opt-in curse-lock bargains (`SAVE_VERSION := 15`, with `v14 → v15` migration + `SaveCheck` tests) or **T3.3** coarse-tick autonomous rival delvers. Note: `origin/main` is still behind local `837c9ab` + `2827bbf` (+ this commit) until pushed by owner.
+- **Still `NOT_RUN`:** Windows runtime, Web IndexedDB persistence & real-browser audio retest, physical Android re-test, Android release signing, and structured human playtesting (`docs/PLAYTEST.md`).
+
+## Historical state (2026-12-20, `main` after `837c9ab` + T3.1 & Dijkstra optimization — committed as `2827bbf`)
 
 - **Latest committed base:** `837c9ab` (repaired **T2.2–T2.4** from broken commits `de41172`/`c5e2c70`/`8542215`, added **T2.5** conduct mastery seals, removed stray file `0`; verified `280/280` tests, `6,738` checks, 3-viewport `ui_smoke` `39/39`, 2-viewport `ui_rc2_adversarial` `40/40`).
 - **T3.1 — Deterministic command-log recorder & headless CLI verifier (`SAVE_VERSION := 14` unchanged):**

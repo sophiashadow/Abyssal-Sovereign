@@ -9,9 +9,14 @@ extends RefCounted
 
 const SCHEMA_VERSION := 1
 const CORE_PACK := "res://content/core"
+const USER_MODS_DIR := "user://mods"
 
 var errors: PackedStringArray = []
 var warnings: PackedStringArray = []
+## T3.4 names of validated extra packs loaded on top of CORE_PACK.
+var loaded_mods: PackedStringArray = []
+## T3.4 rejected pack path -> PackedStringArray of validation errors.
+var rejected_mods: Dictionary = {}
 ## kind -> { id -> Dictionary }
 var _data: Dictionary = {}
 ## kind -> id -> source file (for diagnostics)
@@ -36,6 +41,62 @@ static func load_default(extra_packs: PackedStringArray = []) -> ContentDB:
 		db.load_pack(p)
 	db.validate()
 	return db
+
+
+## T3.4 Discovers enabled declarative mod pack directories under `root_dir`.
+## Directories starting with '.' or '_' are skipped (hidden / disabled).
+static func discover_packs(root_dir: String = USER_MODS_DIR) -> PackedStringArray:
+	var out: PackedStringArray = []
+	var dir := DirAccess.open(root_dir)
+	if dir == null:
+		return out
+	var names: Array[String] = []
+	for d in dir.get_directories():
+		if d.begins_with(".") or d.begins_with("_"):
+			continue
+		names.append(d)
+	names.sort()
+	for name in names:
+		out.append(root_dir.path_join(name))
+	return out
+
+
+## T3.4 Loads CORE_PACK plus each valid pack in `extra_packs`. Any pack that
+## fails JSON parsing, schema validation, or reference checks is rejected cleanly
+## without corrupting core content or other valid packs.
+static func load_default_safe(extra_packs: PackedStringArray = []) -> ContentDB:
+	var base := ContentDB.load_default()
+	if not base.is_valid() or extra_packs.is_empty():
+		return base
+	var accepted_paths: PackedStringArray = []
+	var accepted_names: PackedStringArray = []
+	var rejected: Dictionary = {}
+	for raw_p in extra_packs:
+		var p := raw_p.trim_suffix("/")
+		var test_paths := accepted_paths.duplicate()
+		test_paths.append(p)
+		var candidate := ContentDB.load_default(test_paths)
+		if candidate.is_valid():
+			accepted_paths.append(p)
+			accepted_names.append(p.get_file())
+		else:
+			rejected[p] = candidate.errors.duplicate()
+	var final_db := base if accepted_paths.is_empty() else ContentDB.load_default(accepted_paths)
+	final_db.loaded_mods = accepted_names
+	final_db.rejected_mods = rejected
+	for rp in rejected:
+		final_db.warnings.append("mod '%s' rejected (%d error(s))" % [String(rp).get_file(), (rejected[rp] as PackedStringArray).size()])
+	return final_db
+
+
+func is_modded() -> bool:
+	return not loaded_mods.is_empty()
+
+
+func mod_fingerprint() -> String:
+	if loaded_mods.is_empty():
+		return ""
+	return str(Rng.derive(int(fingerprint()), "mods:" + ",".join(loaded_mods)))
 
 
 func is_valid() -> bool:

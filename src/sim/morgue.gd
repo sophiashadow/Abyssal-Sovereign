@@ -126,6 +126,8 @@ static func format(w: World, db: ContentDB) -> String:
 	lines.append("")
 	lines.append("%s, %s %s — Level %d (%s)" % [pname, sp_name, cl_name, p.level, prof_name])
 	lines.append("Turns: %d   Seed: %d   Depth: Sphere %d (%s)" % [w.turns, w.run_seed, w.depth, String(fd.get("name", w.floor_id))])
+	if db.is_modded():
+		lines.append("Mods:      %s (%s)" % [", ".join(db.loaded_mods), db.mod_fingerprint()])
 	lines.append("Journey: %d floors visited, %d NPCs met, %d threads settled" % [
 		w.visited_floors.size(), w.npcs_met.size(), w.resolved_thread_count()
 	])

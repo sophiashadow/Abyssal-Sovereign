@@ -201,3 +201,7 @@ JSON packs are validated against `ContentSchema` at load. The validator reports 
 - **T3.1 & AI optimization (`SAVE_VERSION := 14` unchanged):**
   - `src/sim/replay.gd` & `tools/replay_verify.gd`: pure deterministic command-log recorder (`Replay.start/exec/record/to_json/from_json/dispatch/verify/world_hash`) proving bit-identical SHA-256 reproduction without touching `World` RNG or saves.
   - `src/sim/pathing.gd` & `src/sim/world.gd`: `Pathing.local_weighted_distance_map()` bounds flee Dijkstra to `(2*R+1)^2`, bucket arrays reuse via `clear()`, `_ai_flee_step()` reuses `player_distance_map()`, and `_ai_flee_step()` / `_ai_hazard_avoiding_step()` use `O(1)` occupancy sets instead of per-edge `m.actor_at()`.
+- **T3.4 declarative mod packs (`SAVE_VERSION := 14` unchanged):**
+  - `src/content/content_db.gd`: `USER_MODS_DIR := "user://mods"`, `discover_packs()`, `load_default_safe()` (quarantines invalid packs into `rejected_mods` without corrupting core), `is_modded()`, `mod_fingerprint()`.
+  - `tools/validate_mod.gd`: standalone headless validator CLI reporting core/pack fingerprints, warnings, and errors.
+  - `src/sim/morgue.gd`: flags modded runs with `Mods: <names> (<mod_fp>)`.

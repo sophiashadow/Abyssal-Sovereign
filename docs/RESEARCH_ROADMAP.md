@@ -236,7 +236,7 @@ Scale: **L** = Low, **M** = Medium, **H** = High. Priority favors high player va
 - **Test requirements:** Determinism, non-softlock invariants, perf benchmark.
 - **Expected player-facing result:** The labyrinth feels inhabited and urgent even outside direct combat.
 
-#### T3.4 — Declarative `user://mods/` Pack Loader & Headless Validator CLI
+#### T3.4 — Declarative `user://mods/` Pack Loader & Headless Validator CLI *(IMPLEMENTED 2026-12-20; optional in-game mod toggle UI pending)*
 - **Design spec:** Surface existing `ContentDB.load_pack()` for safe, data-only JSON packs placed in `user://mods/`, plus a headless validator tool (`tools/validate_mod.gd`) reporting schema errors, broken refs, and fingerprint deltas.
 - **Acceptance criteria:** Disabled or bad packs fail gracefully without corrupting core content or saves; mod fingerprint clearly flags modded runs in Morgue/Codex.
 - **Dependencies:** `ContentDB`, `ContentSchema`.

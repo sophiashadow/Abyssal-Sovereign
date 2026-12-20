@@ -6,6 +6,9 @@ Current save schema: `World.SAVE_VERSION := 14` (automatic migration `v1 → v14
 
 ## [Unreleased]
 
+### Tier 3 — T3.4 Declarative Mod Pack Loader & Validator CLI (2026-12-20)
+- **T3.4 (`src/content/content_db.gd`, `src/sim/morgue.gd`, `tools/validate_mod.gd`, `tests/test_mods.gd`):** Added `ContentDB.USER_MODS_DIR` (`user://mods`), `discover_packs()` (sorted, skips `.` / `_` disabled dirs), `load_default_safe()` (rejects invalid packs into `rejected_mods` with warnings without corrupting core content or other valid packs), `is_modded()`, and `mod_fingerprint()`. Flagged modded runs in `Morgue.format()` (`Mods: <names> (<fp>)`). Added standalone headless validator CLI `tools/validate_mod.gd`. Zero changes to `World` RNG or `World.SAVE_VERSION := 14`.
+
 ### Tier 3 — T3.1 Deterministic Replay & T2.1 Dijkstra Optimization (2026-12-20)
 - **T3.1 — Deterministic command-log recorder & CLI verifier (`src/sim/replay.gd`, `tools/replay_verify.gd`, `tests/test_replay.gd`):** Pure `Replay` module records compact `{t, a, args}` commands against `World`'s public `player_*` API and verifies bit-identical reproduction via sorted-JSON SHA-256 (`Replay.world_hash()`). Zero impact on `World` RNG or `World.SAVE_VERSION := 14`.
 - **T2.1 AI performance optimization (`src/sim/pathing.gd`, `src/sim/world.gd`):** Added `Pathing.local_weighted_distance_map()` (`(2*R+1)^2` allocation instead of full-floor array for flee searches), reused bucket arrays via `clear()` (zero per-level allocations), reused cached `player_distance_map()` inside `_ai_flee_step()`, and replaced per-edge `m.actor_at(p)` linear scans with an `O(1)` occupancy dictionary in `_ai_flee_step()` and `_ai_hazard_avoiding_step()`. Bit-identical `test_soak` outcomes (`8 won, 39 died, 1 timed out, mean final depth 4.19`); `test_soak` runtime dropped **`167.6s → 133.2s` (−20.5% wall-clock)**.
