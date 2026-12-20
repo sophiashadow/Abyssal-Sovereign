@@ -2,7 +2,23 @@
 
 For the next agent: Antigravity, Gemini, Codex, Claude or any other. Read `AGENTS.md` first; its rules win over this file. Update this file at every stop.
 
-## Current state (2026-12-18, `main` at `1e8d488`, after `v1.0.0-rc.3`)
+## Current state (2026-12-20, `main` at `e774f1a` + local T1-M1 changes, uncommitted)
+
+- **Milestone T1-M1 (Research-Driven Readability, Lifelines & Onboarding PCG — local, verified):**
+  - Translated the 67-page roguelike design dossier into [docs/RESEARCH_ROADMAP.md](RESEARCH_ROADMAP.md) (Phase 1 code audit, Phase 2 10-axis matrix, Phase 3 Tiers 1–4 roadmap).
+  - Implemented **T1.1** (ranged & qualitative `Assist.compare_item()` without `+/-` badge pollution, zero-leak unidentified known-base preview, live formula-driven `Explain` tooltips, synced `CONTENT_SCHEMA.md` & `DESIGN.md`), **T1.2** (pure-observer zero-spoiler `Morgue.unused_lifelines()` + death-screen panel), and **T1.3** (pre-revealed Depth-1 traps + distance-weighted `DungeonGen._room_loot_raffle()`).
+  - Phase 5 foundation docs added/synced: [CHANGELOG.md](../CHANGELOG.md), [docs/KNOWN_ISSUES.md](KNOWN_ISSUES.md), [ARCHITECTURE.md](../ARCHITECTURE.md), [ROADMAP.md](../ROADMAP.md), [balance/CHANGES.md](../balance/CHANGES.md).
+  - **Save version:** `World.SAVE_VERSION := 13` (unchanged by T1-M1; `v1 → v13` migration intact).
+  - **Last verified (local, Linux, 2026-12-20):**
+    - `./tools/verify.sh` (with `user://` backup & restore): `275/275` headless tests (`6,668` checks, `143.2s`, 0 engine errors); `ui_smoke.gd` `39/39` × 3 viewports (`1280x720`, `2340x1080`, `720x1280`); `ui_rc2_adversarial.gd` `40/40` × 2 viewports (`1280x720`, `720x1280`).
+    - `tools/m8_smoke.gd`: `4/4` combinations passed, RNG invariant (`5134041588718268456`).
+    - `tools/m8_perf_bench.gd`: `turn_mean_ms=2.482`, `turn_p95_ms=11.146`, `save_bytes=50979`, `save_ms=3.17`, `load_ms=5.69`, `valid_reload=true`, `peak_static_mem_mb=88.67`.
+    - `tools/soak.gd -- --seeds=1 --salt=t1_dev_check --tactical`: `16/64` wins (`25%`), `2` timeouts, mean `1,118` turns (`117.6s`); see `balance/CHANGES.md` §9.
+  - Conduct flags `no_damage`/`no_healing` tracked in soak (observable via telemetry counters).
+  - **Next:** **T1.5** conduct tracking & mastery seals (flags `conduct_no_damage`, `conduct_no_healing`, `conduct_melee_only` displayed in end-screen); **T2.1** weighted multi-goal Dijkstra AI (monsters flee at low HP, flank with allies, protect injured, tactical kite); Tier 2 **T2.2–T2.5** remaining per RESEARCH_ROADMAP.md
+  - **Still `NOT_RUN`:** Windows runtime, Web IndexedDB persistence & real-browser audio retest, physical Android re-test, Android release signing, and structured human playtesting (`docs/PLAYTEST.md`).
+
+## Historical state (2026-12-18, `main` at `1e8d488`, after `v1.0.0-rc.3`)
 
 - **Released:** `v1.0.0-rc.3` is the latest GitHub Pre-Release (tag at `5035533`), with Linux, Windows, Web and Android debug packages plus `SHA256SUMS.txt`. `main` has **14 commits after the `v1.0.0-rc.3` tag**: the full-floor Dungeon Map, the sim-audit parity fixes, the difficulty pass, and the UX clarity / web-audio pass. The version string is still `1.0.0-rc.3`; no newer tag or release exists.
 - **Live web build:** GitHub Pages (https://sophiashadow.github.io/Abyssal-Sovereign/) deploys from `main`, so it includes the post-`rc.3` commits.

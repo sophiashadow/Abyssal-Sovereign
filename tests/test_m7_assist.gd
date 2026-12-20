@@ -409,3 +409,93 @@ func test_inspect_actor_gives_both_hit_chances() -> void:
 	var text := Assist.inspect_actor(w, g)
 	ok(text.find("You hit") >= 0 and text.find("it hits you") >= 0, "both directions: %s" % text)
 	ok(text.find("%d%%" % Combat.hit_chance(w.player, g)) >= 0, "matches the combat formula")
+
+
+# ---- T1-M1 truthful comparisons & live Explain parity
+
+func test_compare_item_ranged_deltas_and_restore() -> void:
+	var w := _world()
+	var bow := w._new_item("ashwood_shortbow")
+	var arbalest := w._new_item("dominion_arbalest")
+	bow.identified = true
+	arbalest.identified = true
+	w.player.equipment["ranged"] = bow
+	var res := Assist.compare_item(w, arbalest)
+	eq(String(res["slot"]), "ranged", "detects ranged slot")
+	var joined := "\n".join(res["lines"])
+	ok(joined.find("average ranged") >= 0, "reports average ranged delta: %s" % joined)
+	ok(joined.find("ranged crit") >= 0, "reports ranged crit delta: %s" % joined)
+	ok(joined.find("ranged range") >= 0, "reports ranged range delta: %s" % joined)
+	eq(w.player.equipped("ranged"), bow, "restores equipped ranged weapon")
+
+
+func test_compare_item_qualitative_weapon_lines_avoid_sign_chars() -> void:
+	var w := _world()
+	w.player.equipment.erase("weapon")
+	var scourge := w._new_item("cinder_scourge")
+	scourge.identified = true
+	var res := Assist.compare_item(w, scourge)
+	var found_dt := false
+	var found_st := false
+	for ln in res["lines"]:
+		var s := String(ln)
+		if s.begins_with("damage type:"):
+			found_dt = s.find("Fire") >= 0
+			ok(s.find("+") < 0 and s.find("-") < 0, "damage type line has no +/-: %s" % s)
+		elif s.begins_with("on hit:"):
+			found_st = s.find("burning") >= 0
+			ok(s.find("+") < 0 and s.find("-") < 0, "on hit line has no +/-: %s" % s)
+	ok(found_dt, "reports qualitative damage type")
+	ok(found_st, "reports qualitative on hit status")
+
+
+func test_compare_item_unidentified_shows_known_base_without_leaking() -> void:
+	var w := _world()
+	w.player.equipment.erase("armor")
+	var gear: Item = null
+	for iid in w.db.ids("items"):
+		if String(w.db.get_def("items", iid)["kind"]) == "armor":
+			gear = w._new_item(iid)
+			break
+	gear.identified = false
+	gear.rarity = "rare"
+	gear.buc = "cursed"
+	gear.mods["defense"] = 7
+	var id_before := w.next_entity_id
+	var rng_before := w.rng.get_state_string()
+	var res := Assist.compare_item(w, gear)
+	eq(w.next_entity_id, id_before, "does not consume entity ids")
+	eq(w.rng.get_state_string(), rng_before, "does not consume rng")
+	eq(w.player.equipped("armor"), null, "restores empty slot")
+	ok(bool(res["unknown"]), "unidentified remains unknown")
+	eq(String(res["warning"]), "", "does not leak curse warning")
+	var lines: PackedStringArray = res["lines"]
+	ok(lines.size() >= 2, "includes known base line")
+	ok(String(lines[0]).find("Unidentified") >= 0, "keeps Unidentified in lines[0]")
+	ok(String(lines[1]).begins_with("Known base: "), "puts Known base in lines[1]: %s" % lines[1])
+	ok(String(lines[1]).find("+7") < 0 and String(lines[1]).to_lower().find("cursed") < 0, "does not leak hidden affix or curse")
+	var exp := Explain.item(w, w.db, gear)
+	ok(String(exp.get("body", "")).find("Known base: ") >= 0, "Explain.item surfaces Known base preview")
+
+
+func test_explain_vital_and_stat_parity_with_live_constants() -> void:
+	var w := _world()
+	var hp_info := Explain.vital("hp", w)
+	ok(String(hp_info["body"]).find("%d%% HP" % Assist.LOW_HP_PCT) >= 0, "hp tooltip uses Assist.LOW_HP_PCT")
+	ok(String(hp_info["meta"]).find("every %d turns" % World.REGEN_TURNS) >= 0, "hp tooltip uses World.REGEN_TURNS")
+	w.current_floor().set_tile(w.player.pos, Tiles.SANCTUARY_FLOOR)
+	var s_info := Explain.vital("hp", w)
+	ok(String(s_info["meta"]).find("every %d turns" % maxi(1, World.REGEN_TURNS / 2)) >= 0, "sanctuary halves regen tooltip")
+	var rev := World.new_run(db(), 77, "revenant", "fallen_knight", "Rev")
+	var rev_info := Explain.vital("hp", rev)
+	ok(String(rev_info["meta"]).find("every %d turns" % (World.REGEN_TURNS * 2)) >= 0, "revenant doubles regen tooltip")
+	var xp_info := Explain.vital("xp", w)
+	ok(String(xp_info["meta"]).find("2, 3, 5, 6") >= 0, "xp tooltip matches 2-of-3 talent cadence")
+	var atk_info := Explain.stat("atk", w)
+	ok(String(atk_info["body"]).find("%d%% + %d%%" % [Combat.BASE_HIT, Combat.HIT_PER_POINT]) >= 0, "atk tooltip uses Combat constants")
+	ok(String(atk_info["body"]).find("%d%% and %d%%" % [Combat.MIN_HIT, Combat.MAX_HIT]) >= 0, "atk tooltip uses min/max hit constants")
+	w.player.base["evasion"] = 12
+	var eva_info := Explain.stat("eva", w)
+	ok(String(eva_info["title"]).find("eff. +10") >= 0 or String(eva_info["title"]).find("eff.") >= 0, "eva tooltip shows soft-capped effective evasion: %s" % eva_info["title"])
+	var attrs_info := Explain.stat("attrs", w)
+	ok(String(attrs_info["meta"]).find("Lv 4 & 7") >= 0, "attrs tooltip reflects Adaptable Lv 4 & 7")

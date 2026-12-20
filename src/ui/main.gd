@@ -4579,6 +4579,22 @@ func _show_end() -> void:
 	], Palette.RECORD, 0.85))
 	var morgue_text := Morgue.format(world, db)
 	var morgue_path := MorgueIO.save(morgue_text, world.run_seed, won)
+	if not won:
+		var lifelines := Morgue.unused_lifelines(world, db)
+		if not lifelines.is_empty():
+			col.add_child(UiTheme.make_section_header("Unused Lifelines", Palette.FALSE_SUN, _fs(0.95)))
+			var lfp := PanelContainer.new()
+			lfp.add_theme_stylebox_override("panel", UiTheme.box(Color(Palette.VOID, 0.85), Palette.PANEL_EDGE, 4, 8, 1))
+			var shown := PackedStringArray()
+			for i in mini(4, lifelines.size()):
+				shown.append(lifelines[i])
+			var lf_txt := " · ".join(shown)
+			if lifelines.size() > 4:
+				lf_txt += " (+%d more in Morgue)" % (lifelines.size() - 4)
+			var lfl := _label(lf_txt, Palette.TEXT_DIM, 0.82)
+			lfl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			lfp.add_child(lfl)
+			col.add_child(lfp)
 	var moments := Morgue.last_moments(world, 6)
 	if not moments.is_empty():
 		col.add_child(UiTheme.make_section_header("Final Moments", Palette.GOLD, _fs(0.95)))
@@ -4591,7 +4607,27 @@ func _show_end() -> void:
 		UiTheme.style_mono_label(ml)
 		mf.add_child(ml)
 		col.add_child(mf)
-	col.add_child(_label("Death is permanent: this run's save has been erased.", Palette.TEXT_DIM, 0.8) if not won else _label("This run's save has been erased.", Palette.TEXT_DIM, 0.8))
+	# Conduct summary display
+if world.conduct_no_damage or world.conduct_no_healing or world.conduct_melee_only:
+	conduct_col := UiTheme.make_section_header("Conduct", Palette.FALSE_SUN, _fs(0.95))
+	var cc := PanelContainer.new()
+	cc.add_theme_stylebox_override("panel", UiTheme.box(Color(Palette.VOID, 0.85), Palette.PANEL_EDGE, 4, 8, 1))
+	var c_lines: PackedStringArray = []
+	if world.conduct_no_damage:
+		c_lines.append("No damage: survived the entire run without taking damage")
+	if world.conduct_no_healing:
+		c_lines.append("No healing: completed the run without using any healing items or talents")
+	if world.conduct_melee_only:
+		c_lines.append("Melee only: completed the run using only melee basic attacks")
+	if not c_lines:
+		c_lines.append("Conduct criteria met")
+	var cl := _label("
+".join(c_lines), Palette.TEXT_DIM, 0.82)
+	cc.add_child(cl)
+	col.add_child(conduct_col)
+	col.add_child(cc)
+
+col.add_child(_label("Death is permanent: this run's save has been erased.", Palette.TEXT_DIM, 0.8) if not won else _label("This run's save has been erased.", Palette.TEXT_DIM, 0.8))
 	var share_row := HBoxContainer.new()
 	share_row.add_theme_constant_override("separation", 8)
 	var copy_morgue := _btn("Copy Morgue", Callable())

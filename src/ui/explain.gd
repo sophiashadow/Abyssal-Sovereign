@@ -258,12 +258,18 @@ static func vital(kind: String, world: World) -> Dictionary:
 	match kind:
 		"hp":
 			var mx := p.stat("max_hp")
-			var regen_rate := 20 if p.has_trait("deathless") else 10
+			var mult := float(world.db.get_def("species", p.species_id).get("heal_mult", 1.0))
+			var regen_rate := maxi(1, int(roundf(World.REGEN_TURNS / maxf(mult, 0.1))))
+			var fl := world.current_floor()
+			var on_sanctuary := fl != null and fl.get_tile(p.pos) == Tiles.SANCTUARY_FLOOR
+			if on_sanctuary:
+				regen_rate = maxi(1, regen_rate / 2)
 			var blocked := p.mask == "eris" or p.has_status("isolation")
-			var regen_note := "Regeneration paused (Eris / Isolation)." if blocked else "Passive regen: +1 HP every %d turns while safe." % regen_rate
+			var sanct_tag := " (Sanctuary)" if on_sanctuary else ""
+			var regen_note := "Regeneration paused (Eris / Isolation)." if blocked else "Passive regen: +1 HP every %d turns while safe%s." % [regen_rate, sanct_tag]
 			return make(
 				"Health (%d / %d)" % [p.hp, mx],
-				"Your life pool. Each point of Might adds +2 Max HP. Auto-explore and Auto-fight refuse to continue below 35%% HP (%d HP)." % maxi(1, int(floor(mx * 0.35))),
+				"Your life pool. Each point of Might adds +2 Max HP. Auto-explore and Auto-fight refuse to continue below %d%% HP (%d HP)." % [Assist.LOW_HP_PCT, maxi(1, int(floor(mx * float(Assist.LOW_HP_PCT) / 100.0)))],
 				"",
 				regen_note,
 				Palette.GOOD if p.hp * 2 > mx else Palette.ALERT
@@ -287,7 +293,7 @@ static func vital(kind: String, world: World) -> Dictionary:
 			)
 		"xp":
 			var nxt := World.xp_for_level(p.level + 1)
-			var guard_note := "Apotheosis Guard active (apotheosis >= 8): XP gain is frozen." if world.apotheosis >= World.APOTHEOSIS_THRESHOLD else "Level-ups grant class + species HP and +1 Talent point; odd levels add +1 Accuracy and +1 Attribute point."
+			var guard_note := "Apotheosis Guard active (apotheosis >= %d): XP gain is frozen." % World.APOTHEOSIS_THRESHOLD if world.apotheosis >= World.APOTHEOSIS_THRESHOLD else "Every level grants class + species HP and +1 Attribute point; odd levels add +1 Accuracy; 2 of every 3 levels (2, 3, 5, 6, …) grant +1 Talent point."
 			return make(
 				"Experience & Level %d" % p.level,
 				"Progress toward level %d (%d / %d XP)." % [p.level + 1, p.xp, nxt],
@@ -327,7 +333,7 @@ static func stat(kind: String, world: World) -> Dictionary:
 			var acc := p.stat("accuracy")
 			return make(
 				"Accuracy (%+d)" % acc,
-				"Base melee hit chance is 70% + 5% × (Your Accuracy − Target Evasion), clamped between 15% and 95%.",
+				"Base melee hit chance is %d%% + %d%% × (Your Accuracy − Target Effective Evasion), clamped between %d%% and %d%%. Evasion above 8 has soft diminishing returns (8 + (EVA − 8) / 2)." % [Combat.BASE_HIT, Combat.HIT_PER_POINT, Combat.MIN_HIT, Combat.MAX_HIT],
 				"",
 				"Increased by Agility, weapon affixes, and odd character levels.",
 				Palette.FALSE_SUN
@@ -343,9 +349,10 @@ static func stat(kind: String, world: World) -> Dictionary:
 			)
 		"eva":
 			var ev := p.stat("evasion")
+			var eff_ev := ev if ev <= 8 else 8 + (ev - 8) / 2
 			return make(
-				"Evasion (%+d)" % ev,
-				"Reduces enemy hit chance by 5% per point above their Accuracy. Heavy penalties apply when Pinned or Entangled.",
+				"Evasion (%+d, eff. %+d)" % [ev, eff_ev],
+				"Reduces enemy hit chance by %d%% per point of Effective Evasion above their Accuracy (soft cap above 8: eff_eva = 8 + (EVA − 8) / 2). Heavy penalties apply when Pinned or Entangled." % Combat.HIT_PER_POINT,
 				"",
 				"Driven by Agility, light armor, and Mask stances (Nyx).",
 				Palette.GOOD
@@ -358,7 +365,7 @@ static func stat(kind: String, world: World) -> Dictionary:
 				"Attributes (MGT %d · AGI %d · WIL %d)" % [m, a, w],
 				"Might adds melee damage & +2 Max HP per positive point. Agility boosts Accuracy, Evasion & +2% Crit. Will governs occult status potency, Mask resilience & non-physical ranged aim.",
 				"",
-				"Gain +1 Attribute point on odd levels (and Lv 2/5 for Humans).",
+				"Gain +1 Attribute point every level (Adaptable starts with +1 extra Attribute point and gains bonus Talent points at Lv 4 & 7).",
 				Palette.GOLD
 			)
 		"weapon":
@@ -679,7 +686,13 @@ static func item(w: World, db: ContentDB, it: Item, cmp: Dictionary = {}) -> Dic
 		return {}
 	var name := w.item_name(it).capitalize()
 	if not w.is_item_identified(it):
-		return make(name, "Unidentified item [?]. Equip, use, or read a scroll of witness to reveal its properties and Blessed/Cursed status.", "?", "Never safe-compared until identified.", Palette.TEXT_DIM)
+		var ubody := "Unidentified item [?]. Equip, use, or read a scroll of witness to reveal its properties and Blessed/Cursed status."
+		if Assist.slot_of(w, it) != "":
+			var c := cmp if not cmp.is_empty() else Assist.compare_item(w, it)
+			var clines: PackedStringArray = c.get("lines", PackedStringArray())
+			if clines.size() > 1:
+				ubody += "\n" + String(clines[1])
+		return make(name, ubody, "?", "Affixes and curse state stay hidden until identified.", Palette.TEXT_DIM)
 	var d := it.def(db)
 	var lines: PackedStringArray = [String(d.get("description", ""))]
 	var slot := String(cmp.get("slot", ""))

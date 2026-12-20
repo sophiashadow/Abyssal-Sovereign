@@ -343,15 +343,22 @@ func _try_combat_talent(foe: Actor) -> bool:
 	if p.has_status("reckoning") and p.hp * 2 < p.stat("max_hp") and _can_use_talent("transmute_pain"):
 		return world.player_use_talent("transmute_pain")
 	if p.hp * 2 < p.stat("max_hp"):
-		for def_tid in ["unyielding_march", "shield_brace", "unbroken_wall", "iron_posture", "threshold_hold", "volatile_salve", "cleanse_vapor", "quiet_absolution", "sanctify_ground"]:
-			if _can_use_talent(def_tid):
-				return world.player_use_talent(def_tid)
+		if _can_use_talent("fade_to_ash") and not p.has_status("veiled"):
+			return world.player_use_talent("fade_to_ash")
+		if _can_use_talent("crippling_shot") and target_has_status(foe, "chilled"):
+			return world.player_use_talent("crippling_shot", foe.pos)
+	for def_tid in ["unyielding_march", "shield_brace", "unbroken_wall", "iron_posture", "threshold_hold", "volatile_salve", "cleanse_vapor", "quiet_absolution", "sanctify_ground"]:
+		if _can_use_talent(def_tid):
+			return world.player_use_talent(def_tid)
 	for off_tid in ["coup_de_grace", "flurry", "arterial_cut", "sunder_strike", "iron_cleave", "gaze_of_lilith", "siphon_surge", "unmake_record", "defiant_decree",
-			"bulwark_slam", "warden_bash", "counter_sweep", "summon_ward_sigil", "ophite_ward", "place_snare", "unmaking_chorus", "margin_collapse"]:
+		"bulwark_slam", "warden_bash", "counter_sweep", "summon_ward_sigil", "ophite_ward", "place_snare", "unmaking_chorus", "margin_collapse"]:
 		if _can_use_talent(off_tid):
 			return world.player_use_talent(off_tid)
 	return false
 
+# Helper: check if an actor has a given status (Godot Array contains check)
+func target_has_status(foe: Actor, status: String) -> bool:
+	return foe.statuses.has(status)
 
 func _try_ranged_talent(foe: Actor) -> bool:
 	var dist := Grid.chebyshev(world.player.pos, foe.pos)

@@ -128,3 +128,51 @@ func test_player_starts_beside_up_stairs() -> void:
 	ok(w.player.pos != m.up_pos, "player does not hide up stairs at spawn")
 	ok(Grid.is_adjacent(w.player.pos, m.up_pos), "player starts beside up stairs")
 	ok(m.is_walkable(w.player.pos), "player starts on walkable tile")
+
+
+func test_depth1_traps_revealed_and_deeper_traps_hidden() -> void:
+	for depth in range(1, db().max_depth() + 1):
+		var fd := db().floor_for_depth(depth)
+		for s in 12:
+			var m := DungeonGen.generate(fd, Rng.derive(s, "trap-reveal:%d" % depth))
+			for f in m.features:
+				var fkind := String(f.get("kind", ""))
+				if fkind == "trap":
+					eq(bool(f.get("revealed", false)), depth == 1, "depth %d seed %d trap reveal flag" % [depth, s])
+				elif fkind == "secret_door":
+					ok(not bool(f.get("revealed", false)), "depth %d seed %d secret door stays hidden" % [depth, s])
+
+
+func test_loot_raffle_favors_deeper_rooms_deterministically() -> void:
+	var fd := db().floor_for_depth(2)
+	var det_a := DungeonGen.generate(fd, 8881)
+	var det_b := DungeonGen.generate(fd, 8881)
+	eq(JSON.stringify(det_a.spawns), JSON.stringify(det_b.spawns), "loot raffle is deterministic")
+	var total_items := 0
+	var start_room_items := 0
+	var sum_item_dist := 0.0
+	var sum_room_dist := 0.0
+	var room_count := 0
+	for s in 80:
+		var m := DungeonGen.generate(fd, Rng.derive(s, "loot-raffle:2"))
+		var dist := Pathing.distance_map(m, m.up_pos)
+		var count_here := 0
+		for sp in m.spawns:
+			if sp["kind"] == "item":
+				count_here += 1
+				total_items += 1
+				var p: Vector2i = sp["pos"]
+				if m.rooms[0].has_point(p):
+					start_room_items += 1
+				sum_item_dist += float(maxi(0, dist[m.idx(p)]))
+		ok(count_here <= int(fd["items_max"]), "seed %d item count stays <= items_max" % s)
+		for r in m.rooms:
+			var c := Vector2i(r.position.x + r.size.x / 2, r.position.y + r.size.y / 2)
+			sum_room_dist += float(maxi(0, dist[m.idx(c)]))
+			room_count += 1
+	ok(total_items > 0, "generated items across 80 seeds")
+	var start_share := float(start_room_items) / float(total_items)
+	var mean_item_d := sum_item_dist / float(total_items)
+	var mean_room_d := sum_room_dist / float(room_count)
+	ok(start_share < 0.15, "start room loot share %.3f < 0.15" % start_share)
+	ok(mean_item_d > mean_room_d, "mean item distance %.2f > uniform room mean %.2f" % [mean_item_d, mean_room_d])

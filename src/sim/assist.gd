@@ -417,9 +417,20 @@ static func slot_of(w: World, it: Item) -> String:
 	return kind if kind in Actor.SLOTS else ""
 
 
+## Bare template copy for safe public comparison of unidentified gear.
+## Never mutates `w.next_entity_id` or consumes `w.rng`.
+static func _bare_template_item(template_id: String) -> Item:
+	var bare := Item.new()
+	bare.template_id = template_id
+	bare.identified = true
+	bare.buc = "uncursed"
+	return bare
+
+
 ## Stat lines for putting `it` on in place of what is worn. Reads values by
 ## briefly swapping the actor's equipment and restoring it; no state is kept.
-## Unidentified gear reports nothing numeric, so it cannot leak hidden properties.
+## Unidentified gear compares public base templates only, so hidden affixes
+## and curse state are never leaked.
 static func compare_item(w: World, it: Item) -> Dictionary:
 	var slot := slot_of(w, it)
 	var res := {"slot": slot, "equipped": "", "lines": PackedStringArray(), "unknown": false, "warning": ""}
@@ -427,22 +438,65 @@ static func compare_item(w: World, it: Item) -> Dictionary:
 		return res
 	var cur := w.player.equipped(slot)
 	res["equipped"] = w.item_name(cur) if cur != null else ""
-	if not w.is_item_identified(it):
-		res["unknown"] = true
-		res["lines"] = PackedStringArray(["Unidentified: its effect stays hidden until worn or witnessed."])
-		return res
 	if cur != null and cur.buc == "cursed" and cur.identified:
 		res["warning"] = "Your %s is cursed and will not come off." % w.item_name(cur)
+	if not w.is_item_identified(it):
+		res["unknown"] = true
+		var ulines: PackedStringArray = ["Unidentified: affixes and curse state stay hidden until worn or witnessed."]
+		var saved_u: Variant = w.player.equipment.get(slot)
+		var known_cur: Item = null
+		if cur != null:
+			known_cur = cur if w.is_item_identified(cur) else _bare_template_item(cur.template_id)
+		if known_cur == null:
+			w.player.equipment.erase(slot)
+		else:
+			w.player.equipment[slot] = known_cur
+		var u_before := _snapshot(w, slot)
+		w.player.equipment[slot] = _bare_template_item(it.template_id)
+		var u_after := _snapshot(w, slot)
+		if saved_u == null:
+			w.player.equipment.erase(slot)
+		else:
+			w.player.equipment[slot] = saved_u
+		var u_diff := _diff_snapshots(u_before, u_after)
+		if u_diff.is_empty():
+			if cur != null and cur.template_id == it.template_id:
+				ulines.append("Known base: matches equipped base template")
+			else:
+				ulines.append("Known base: no stat delta")
+		else:
+			ulines.append("Known base: " + ", ".join(u_diff))
+		res["lines"] = ulines
+		return res
 	if it.buc == "cursed":
 		res["warning"] = "This is cursed: once worn it will not come off."
-	var before := _snapshot(w)
+	var before := _snapshot(w, slot)
 	var saved: Variant = w.player.equipment.get(slot)
 	w.player.equipment[slot] = it
-	var after := _snapshot(w)
+	var after := _snapshot(w, slot)
 	if saved == null:
 		w.player.equipment.erase(slot)
 	else:
 		w.player.equipment[slot] = saved
+	var lines := _diff_snapshots(before, after)
+	# Qualitative weapon shifts avoid literal '+' or '-' so main.gd badge parsing stays truthful.
+	if slot in ["weapon", "ranged"]:
+		var old_known := cur != null and w.is_item_identified(cur)
+		var old_dt := cur.effective_damage_type(w.db) if old_known else "physical"
+		var new_dt := it.effective_damage_type(w.db)
+		if new_dt != old_dt:
+			lines.append("damage type: %s" % new_dt.replace("-", " ").capitalize())
+		var old_st := cur.effective_status(w.db) if old_known else ""
+		var new_st := it.effective_status(w.db)
+		if new_st != "" and new_st != old_st:
+			lines.append("on hit: %s" % new_st.replace("_", " ").replace("-", " "))
+	if lines.is_empty():
+		lines.append("No change to your numbers.")
+	res["lines"] = lines
+	return res
+
+
+static func _diff_snapshots(before: Dictionary, after: Dictionary) -> PackedStringArray:
 	var lines: PackedStringArray = []
 	for k in before:
 		var delta := int(after[k]) - int(before[k])
@@ -455,20 +509,35 @@ static func compare_item(w: World, it: Item) -> Dictionary:
 			lines.append("%s resist %+d%%" % [String(k).substr(4), delta])
 		else:
 			lines.append("%s %+d" % [label, delta])
-	if lines.is_empty():
-		lines.append("No change to your numbers.")
-	res["lines"] = lines
-	return res
+	return lines
 
 
 ## Integers only; averages are in tenths so the comparison stays exact.
-static func _snapshot(w: World) -> Dictionary:
+static func _snapshot(w: World, slot: String = "") -> Dictionary:
 	var p := w.player
 	var s := {}
 	for k in COMPARE_STATS:
 		s[k] = p.stat(k)
-	var dice := Dice.parse(p.damage_dice())
-	s["avg_melee"] = int(roundf(10.0 * (float(dice["n"]) * (float(dice["sides"]) + 1.0) / 2.0 + float(dice["bonus"]))))
+	if slot == "ranged":
+		var rw := p.equipped("ranged")
+		if rw == null:
+			s["avg_ranged"] = 0
+			s["ranged_accuracy"] = 0
+			s["ranged_crit"] = 0
+			s["ranged_range"] = 0
+		else:
+			var rd := rw.def(w.db)
+			var dtype := rw.effective_damage_type(w.db)
+			var attr := p.stat("will") if dtype != "physical" else p.stat("agility")
+			var r_dmg_bonus := (maxi(0, p.stat("will")) if dtype != "physical" else maxi(0, p.stat("agility") / 2)) + p.non_weapon_mod_sum("damage") + rw.total_mod(w.db, "damage")
+			var rdice := Dice.parse(String(rd.get("damage", "1d4")))
+			s["avg_ranged"] = int(roundf(10.0 * (float(rdice["n"]) * (float(rdice["sides"]) + 1.0) / 2.0 + float(rdice["bonus"]) + float(r_dmg_bonus))))
+			s["ranged_accuracy"] = int(p.base.get("accuracy", 0)) + attr + p.non_weapon_mod_sum("accuracy") + int(rd.get("accuracy", 0)) + rw.total_mod(w.db, "accuracy") + (2 if p.has_trait("steady_aim") else 0)
+			s["ranged_crit"] = p.ranged_crit_stat() + int(rd.get("crit", 0))
+			s["ranged_range"] = int(rd.get("range", 5)) + (1 if p.has_trait("steady_aim") else 0)
+	else:
+		var dice := Dice.parse(p.damage_dice())
+		s["avg_melee"] = int(roundf(10.0 * (float(dice["n"]) * (float(dice["sides"]) + 1.0) / 2.0 + float(dice["bonus"]))))
 	for dt in ContentSchema.DAMAGE_TYPES:
 		s["res_" + dt] = p.resist(dt)
 	return s

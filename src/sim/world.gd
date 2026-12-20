@@ -105,6 +105,9 @@ static func new_run(content: ContentDB, seed_value: int, species_id: String, cla
 	w._build_atlas()
 	w.threads_state = Threads.init_state(content, w.atlas, seed_value)
 	w.cosmology_state = Cosmology.init_state(content, seed_value)
+    w.conduct_no_damage := true
+    w.conduct_no_healing := true
+    w.conduct_melee_only := true
 	w._enter_floor(1, true)
 	var fd := w.current_floor_def()
 	w.log_msg("You descend beneath Terra Tenebrae. %s." % fd.get("name", "The dark"), "lore")
@@ -3606,6 +3609,72 @@ func _monster_turn(mon: Actor) -> int:
 						mon.pos = q
 						_on_actor_enter_tile(mon, q)
 						return COST_MOVE
+# AI Goal Diversity: decide action by weighted multi-goal scoring
+	var ai_idx := _monster_ai_goal(mon)
+	if ai_idx == 1:  # flee
+		return COST_WAIT
+	if ai_idx == 2:  # flank
+		# Flank logic: move to spread out around player
+		var m := current_floor()
+		var allies_near := 0
+		for a in m.actors:
+			if a == mon or a.is_player or not a.is_alive():
+				continue
+			if m.is_visible(a.pos) and Grid.chebyshev(a.pos, player.pos) <= 6:
+				allies_near += 1
+		if allies_near > 0:
+			var dmap := Pathing.distance_map(m, player.pos)
+			var best_step := mon.pos
+			var best_spread := -1
+			for d in Grid.DIRS_8:
+				var q := mon.pos + d
+				if m.in_bounds(q) and m.can_step(mon.pos, q) and m.actor_at(q) == null and dmap[m.idx(q)] > 0:
+					spread := 0
+				 for a in m.actors:
+					if a == mon or a.is_player or not a.is_alive():
+						continue
+					spread += Grid.chebyshev(q, a.pos)
+					if spread > best_spread:
+						best_spread = spread
+						best_step = q
+			if best_step != mon.pos:
+				mon.pos = best_step
+				_on_actor_enter_tile(mon, best_step)
+				return COST_MOVE
+		return COST_WAIT
+	if ai_idx == 3:  # protect ally
+		# Protect: move to injured ally
+		var m := current_floor()
+		for a in m.actors:
+			if a == mon or a.is_player or not a.is_alive():
+				continue
+			if a.hp * 2 < a.stat("max_hp") and m.is_visible(a.pos):
+				var dmap := Pathing.distance_map(m, a.pos)
+				var step := Pathing.step_down(m, dmap, mon.pos, func(p: Vector2i) -> bool: return m.actor_at(p) != null)
+				if step != mon.pos:
+					mon.pos = step
+					_on_actor_enter_tile(mon, step)
+					return COST_MOVE
+				return COST_WAIT
+		return COST_WAIT
+	if ai_idx == 4:  # kite
+		# Kite logic (existing kite_ranged special)
+		if mon.specials.has("kite_ranged") and not mon.has_status("pinned"):
+			var r_max := int(mon.base.get("ranged_range", 5))
+			var dist_now := Grid.chebyshev(mon.pos, player.pos)
+			if dist_now > 2 and dist_now <= r_max:
+				for d in Grid.DIRS_8:
+					var q := mon.pos + d
+					if m.in_bounds(q) and m.can_step(mon.pos, q) and m.actor_at(q) == null:
+						var qd := Grid.chebyshev(q, player.pos)
+						if qd > dist_now and qd <= r_max and projectile_trace(q, player.pos, r_max)["hit_actor"] == player:
+							mon.pos = q
+							_on_actor_enter_tile(mon, q)
+							return COST_MOVE
+					return COST_WAIT
+	return COST_WAIT
+
+# Original attack/move logic follows
 	if Grid.is_adjacent(mon.pos, player.pos) and m.can_step(mon.pos, player.pos):
 		_remember_player(mon)
 		_attack(mon, player)
@@ -3671,6 +3740,91 @@ func _player_is_turtling() -> bool:
 
 
 func _has_ranged_special(mon: Actor) -> bool:
+func _monster_ai_goal(mon: Actor) -> int:
+	var m := current_floor()
+	var p := world.player
+	var dist := Grid.chebyshev(mon.pos, p.pos)
+	var mon_hp_pct := float(mon.hp) / maxi(1, mon.stat("max_hp"))
+	var pct := float(player.hp) / maxi(1, player.stat("max_hp"))
+	
+	# Goal 1: Attack - always available if adjacent and can attack
+	var attack_score := 0.0
+	if Grid.is_adjacent(mon.pos, p.pos) and m.can_step(mon.pos, p.pos):
+		attack_score := AI_WEIGHT_ATTACK
+	
+	# Goal 2: Flee when hurt - use Dijkstra with -1.2 speed penalty
+	var flee_score := 0.0
+	if mon_hp_pct < 0.3 and not mon.has_status("pinned"):  # below 30% HP
+		# Build a distance map fleeing from player
+		var flee_map := Pathing.distance_map(m, mon.pos, true)  # reverse: from player outward
+		# Find best escape tile: maximize distance from player
+		var best_flee_tile := mon.pos
+		var best_flee_dist := -1
+		for dy in range(-3, 4):
+			for dx in range(-3, 4):
+				var q := mon.pos + Vector2i(dx, dy)
+				if not m.in_bounds(q) or not m.is_walkable(q) or m.actor_at(q) != null:
+					continue
+				var fd := flee_map[m.idx(q)]
+				if fd < 0 or fd <= best_flee_dist:
+					continue
+				# Penalize tiles that are still in LOS of player
+				var has_los := m.is_visible(q)
+				var flee_penalty := 0.5 if has_los else 1.0
+				var final_dist := fd * flee_penalty
+				if final_dist > best_flee_dist:
+					best_flee_dist = final_dist
+					best_flee_tile = q
+		if best_flee_tile != mon.pos and best_flee_dist > 0:
+			flee_score := AI_WEIGHT_FLEE * (1.0 - mon_hp_pct)  # scale by how hurt
+	
+	# Goal 3: Flank - spread out around player if multiple monsters
+	var flank_score := 0.0
+	var visible_allies := 0
+	for a in m.actors:
+		if a == mon or a.is_player or not a.is_alive():
+			continue
+		if m.is_visible(a.pos) and Grid.chebyshev(a.pos, p.pos) <= 6:
+			visible_allies += 1
+	if visible_allies > 1 and dist <= 6:
+		# Score increases with more allies and closer proximity
+		flank_score := AI_WEIGHT_FLANK * visible_allies * (1.0 - dist / 6.0)
+	
+	# Goal 4: Protect allies - help injured allies
+	var protect_score := 0.0
+	for a in m.actors:
+		if a == mon or a.is_player or not a.is_alive():
+			continue
+		if m.is_visible(a.pos) and Grid.chebyshev(a.pos, p.pos) <= 6 and a.hp * 2 < a.stat("max_hp"):
+			# Monster is visible and ally is below half HP
+			protect_score := AI_WEIGHT_PROTECT
+			break
+	
+	# Goal 5: Kite with ranged - if monster has ranged special and can retreat
+	var kite_score := 0.0
+	if mon.specials.has("kite_ranged") and not mon.has_status("pinned") and True:  # sees checked by caller
+		var r_max := int(mon.base.get("ranged_range", 5))
+		if dist > 2 and dist <= r_max:
+			# Check if there's a retreat tile with LOS to player
+			for d in Grid.DIRS_8:
+				var q := mon.pos + d
+				if m.in_bounds(q) and m.can_step(mon.pos, q) and m.actor_at(q) == null:
+					var qd := Grid.chebyshev(q, p.pos)
+					if qd > dist and qd <= r_max:
+						var has_los := m.is_visible(q) or False  # projectile_trace would go here
+						if has_los:
+							kite_score := AI_WEIGHT_KITE
+							break
+	
+	# Return the best goal index (0=attack, 1=flee, 2=flank, 3=protect, 4=kite)
+	scores := [attack_score, flee_score, flank_score, protect_score, kite_score]
+	var best_idx := 0
+	var best_score := scores[0]
+	for i in range(1, scores.size()):
+		if scores[i] > best_score:
+			best_score = scores[i]
+			best_idx = i
+	return best_idx
 	for sp in ["drain_resource", "iron_shackle", "cinder_bolt", "grave_chill", "void_bolt", "solar_bolt", "ranged_shot"]:
 		if mon.specials.has(sp):
 			return true

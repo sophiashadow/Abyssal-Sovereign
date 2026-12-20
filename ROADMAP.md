@@ -135,6 +135,20 @@ Building on RC2 (`v1.0.0-rc.2`) while leaving `SAVE_VERSION := 12`, simulation r
 2. **Full 16-Track Google Flow Music (Lyria 4) Soundtrack (`685ecb5`):** Replaced all 16 `placeholder_liturgical_temp` music stems with owner-generated Flow/Lyria compositions mastered to `-19.0 dBFS` RMS via `tools/import_soundtrack.py` (`approved_flow_lyria`), wired `AudioStreamOggVorbis.loop` enforcement and Sanctuary region music routing (`docs/SOUNDTRACK_FLOW_PROMPTS.md`, `content/presentation/soundtrack_manifest.json`).
 3. **Modern Roguelike UI, DCSS/WASD Controls, Universal Explainability & Occult Typography:** Bundled SIL OFL 1.1 `Cinzel`, `Alegreya`, and `JetBrains Mono` (`assets/fonts/`), added deterministic `Assist.autofight_step()` (`Tab`) and `Assist.run_step()` (`Shift+Dir`), switchable `DCSS / Vi` and `Modern WASD` presets, live keycaps on buttons, `Q` Quick-Use, `D` Quick-Drop, `Shift+O` Atlas, `?` Help, `Ctrl+L` log filter, `a`–`p` overlay hotkeys, docked `MinimapView` + interactive **Visible Threats** roster, and universal `TooltipLayer` + `Explain` hover/focus documentation across every UI widget and explored tile (`231/231` tests, `5149` checks; refreshed Linux binary + UX screenshots in `docs/screenshots/ux/`).
 
+## Post-RC3 Releases & Living Cosmology (`v1.0.0-rc.4`–`rc.6`, `e774f1a`)
+
+- **`v1.0.0-rc.4`–`rc.6` (2026-12-19):** Independent `control_scale`, persistent Android debug keystore CI, CC0/royalty-free SFX masters, itch.io launch kit, progression pacing (`c21016b`), faction pole cost disclosures, and dropped-item auto-pickup safety.
+- **Living Cosmology & Boss Phase II (`e774f1a`, 2026-12-20):** Added `src/sim/cosmology.gd`, `entities`/`super_mobs`/`divine_factions`/`legendary_artifacts`, 8 elemental combos, lighting/AO upgrades, and `World.SAVE_VERSION := 13`.
+
+## Research-Driven Tiers 1–4 ([docs/RESEARCH_ROADMAP.md](docs/RESEARCH_ROADMAP.md))
+
+- **Tier 1 (Immediate Improvements):**
+  - **T1-M1 (done 2026-12-20, `SAVE_VERSION := 13`):** **T1.1** Truthful pre-commit deltas (ranged, qualitative, unidentified base template) & live `Explain` tooltip parity + doc sync; **T1.2** Zero-spoiler Unused Lifelines in Morgue & death screen; **T1.3** Pre-revealed Depth-1 traps & distance-weighted loot raffle.
+  - **T1.4 (next):** Early-floor safe-entrance audit & tactical bot melee/Assassin talent parity.
+- **Tier 2 (System Enhancements):** **T2.1** Weighted multi-goal & `-1.2` flee Dijkstra AI; **T2.2** Run-level affix property memory & inferior-dupe tagging; **T2.3** Separated pressure-plate triggers & delayed emitters; **T2.4** Terrain-adaptive chokepoint room machines with anti-cheese levers; **T2.5** Voluntary conduct tracking & mastery seals.
+- **Tier 3 (Major Systems):** **T3.1** Deterministic command-log recorder & omniscience replay viewer; **T3.2** Conduct-driven patron covenants & opt-in curse-lock bargains (`SAVE_VERSION := 14`); **T3.3** Coarse-tick autonomous rival delvers; **T3.4** Declarative `user://mods/` pack loader & headless validator CLI.
+- **Tier 4 (Experimental Prototypes):** **T4.1** Depth-capped Fallen Exile echo encounters; **T4.2** Causal mythic artifact biography rewriting; **T4.3** Diegetic oath-burning desperation escape & auditor-hunter; **T4.4** Post-death 15-turn "Witness the Labyrinth" autonomous epilogue.
+
 ## Next: External Playtest & Final `v1.0.0` Release Gate (open)
 
 Gate: physical Android re-testing, Windows / Web runtime verification (`NOT_RUN`), structured human playtesting (`docs/PLAYTEST.md`), refreshed multi-platform RC package archives (`build/release/`) + external Android release keystore signing (`docs/INSTALL.md`), optional VENEFICA LUX studio stem swap, commissioned artwork decisions (`docs/ASSET_BACKLOG.md`), Canon ledger review (`docs/OWNER_CANON_LEDGER.md`), and promotion to final `v1.0.0`.

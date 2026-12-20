@@ -35,7 +35,7 @@
 | Revenant | *deathless*: once per floor, a killing blow leaves 1 HP | half healing, half regeneration |
 | Cambion | *infernal blood*: blows ignore 1 defense | lowest base HP |
 | Fallen Knight | *iron oath*: +2 defense below half HP; longsword, mail | |
-| Occultist | *soul siphon*: heal 1 + will per kill; two vials of false light | fragile |
+| Occultist | *soul siphon*: heal 1 + half will per kill; two vials of false light | fragile |
 | Assassin | *sneak attack*: unaware targets are always hit, +50% crit | light armor |
 
 ### False Light

@@ -62,3 +62,48 @@ func test_morgue_io_writes_and_reads_atomically() -> void:
 	var abs_dir := ProjectSettings.globalize_path(test_dir)
 	if DirAccess.dir_exists_absolute(abs_dir):
 		DirAccess.remove_absolute(abs_dir)
+
+
+func test_unused_lifelines_reports_known_tools_without_spoilers() -> void:
+	var w := World.new_run(db(), 5151, "human", "fallen_knight", "Lifeline")
+	w.player.inventory.clear()
+	w.player.talents.clear()
+	w.player.cooldowns.clear()
+	w.id_known["healing_salve"] = true
+	w.id_known["scroll_of_phase_step"] = true
+	w.id_known["scroll_of_sanctuary_ward"] = false
+	var salve := w._new_item("healing_salve")
+	var phase := w._new_item("scroll_of_phase_step")
+	var hidden_scroll := w._new_item("scroll_of_sanctuary_ward")
+	var halo := w._new_item("broken_halo")
+	var purse := w._new_item("almoners_purse")
+	for it in [salve, phase, hidden_scroll, halo, purse]:
+		w._add_to_inventory(w.player, it)
+	w.player.statuses.append({"id": "almoners_grace", "turns": 5})
+	w.player.resource = 3
+	w.player.talents["shield_brace"] = 1
+	w.player.talents["break_the_chain"] = 1
+	w.player.cooldowns["break_the_chain"] = 3
+	w.player.talents["unyielding_march"] = 1
+	w.state = World.State.DEAD
+	w.death_cause = "ghoul"
+	var rng_before := w.rng.get_state_string()
+
+	var lifelines := Morgue.unused_lifelines(w, db())
+	var joined := "\n".join(lifelines)
+	eq(w.rng.get_state_string(), rng_before, "unused_lifelines preserves RNG state")
+	ok(joined.find(w.item_name(salve)) >= 0, "includes identified healing consumable")
+	ok(joined.find(w.item_name(phase)) >= 0, "includes identified escape scroll")
+	ok(joined.find("Broken Halo") >= 0, "includes inactive defensive relic")
+	ok(joined.find("Shield Brace") >= 0 or joined.find("talent ready") >= 0, "includes ready survival talent: %s" % joined)
+	ok(joined.find("Sanctuary Ward") < 0, "excludes unidentified scroll")
+	ok(joined.find("Almoner") < 0, "excludes already-active relic")
+	ok(joined.find("Break the Chain") < 0, "excludes cooling survival talent")
+	ok(joined.find("Unyielding March") < 0, "excludes unaffordable survival talent")
+
+	var text := Morgue.format(w, db())
+	ok(text.find("--- Unused Lifelines ---") >= 0, "death Morgue contains Unused Lifelines section")
+
+	w.state = World.State.WON
+	eq(Morgue.unused_lifelines(w, db()).size(), 0, "victory returns no unused lifelines")
+	ok(Morgue.format(w, db()).find("--- Unused Lifelines ---") < 0, "victory Morgue omits Unused Lifelines")

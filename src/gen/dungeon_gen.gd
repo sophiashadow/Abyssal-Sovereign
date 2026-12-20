@@ -169,8 +169,15 @@ static func generate(floor_def: Dictionary, seed_value: int, extra_portals: Arra
 			var idx := int(pool[e])
 			m.spawns[idx]["elite"] = rng.pick(["cinder", "rime", "void", "iron", "radiant", "swift", "vampiric", "warded"])
 	var n_items := rng.range_i(int(floor_def["items_min"]), int(floor_def["items_max"]))
+	var loot_rooms := _room_loot_raffle(m, dist)
 	for _i in n_items:
-		var p := _free_spot(m, m.rooms[rng.range_i(0, m.rooms.size() - 1)], occupied, rng)
+		var ri := int(rng.pick_weighted(loot_rooms))
+		var p := _free_spot(m, m.rooms[ri], occupied, rng)
+		if p.x < 0:
+			for fallback_i in m.rooms.size():
+				p = _free_spot(m, m.rooms[fallback_i], occupied, rng)
+				if p.x >= 0:
+					break
 		if p.x < 0:
 			continue
 		occupied[p] = true
@@ -178,6 +185,14 @@ static func generate(floor_def: Dictionary, seed_value: int, extra_portals: Arra
 	RoomArchetypes.apply_to_map(m, floor_def, occupied, rng)
 	_place_ecology(m, floor_def, occupied, rng)
 	return m
+
+
+static func _room_loot_raffle(m: FloorMap, dist: PackedInt32Array) -> Array:
+	var table: Array = []
+	for ri in m.rooms.size():
+		var d := int(dist[m.idx(_center(m.rooms[ri]))])
+		table.append({"id": str(ri), "weight": 2 + maxi(0, d)})
+	return table
 
 
 static func _place_ecology(m: FloorMap, floor_def: Dictionary, occupied: Dictionary, rng: Rng) -> void:
@@ -227,7 +242,7 @@ static func _place_ecology(m: FloorMap, floor_def: Dictionary, occupied: Diction
 		occupied[p] = true
 		m.features.append({
 			"kind": "trap", "sub": String(rng.pick(trap_pool)),
-			"x": p.x, "y": p.y, "revealed": false, "used": false,
+			"x": p.x, "y": p.y, "revealed": m.depth == 1, "used": false,
 		})
 	var sites_list: Array = []
 	if floor_def.has("sites"):

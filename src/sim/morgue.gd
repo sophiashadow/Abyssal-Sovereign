@@ -3,6 +3,21 @@ extends RefCounted
 ## Pure-observer roguelike Morgue file formatter and offline Daily Seed helper.
 ## Never mutates World or consumes Rng.
 
+const ESCAPE_SPELLS: Array[String] = [
+	"phase_step", "blink_swap", "sanctuary_ward",
+	"haste_litany", "audit_banish", "quiet_shroud",
+]
+const DEFENSIVE_RELIC_STATUSES: Array[String] = [
+	"halo_aegis", "almoners_grace", "warden_seal_work", "rime_bell_work",
+	"unwritten_ledger_work", "salt_hourglass_work", "ash_reliquary_work",
+	"sun_coin_work", "witness_mirror_work",
+]
+const SURVIVAL_TALENT_EFFECTS: Array[String] = [
+	"shield_brace", "unyielding_march", "break_the_chain", "veil_step",
+	"backstep", "fade_to_ash", "threshold_hold", "transmute_pain",
+	"volatile_salve", "sanctify_ground", "summon_ward_sigil", "philosophers_loan",
+]
+
 
 static func daily_label(date_str: String = "") -> String:
 	var day := date_str if date_str != "" else Time.get_date_string_from_system(true)
@@ -22,6 +37,48 @@ static func last_moments(w: World, limit: int = 6) -> PackedStringArray:
 		var txt := String(w.messages[i].get("t", "")).strip_edges()
 		if txt != "":
 			out.append(txt)
+	return out
+
+
+## Known, unspent survival tools remaining on death. Pure observer: never
+## mutates World or consumes Rng, and never leaks unidentified consumables.
+static func unused_lifelines(w: World, db: ContentDB) -> PackedStringArray:
+	var out: PackedStringArray = []
+	if w == null or w.player == null or db == null or w.state == World.State.WON:
+		return out
+	var p := w.player
+	for it in p.inventory:
+		var d := it.def(db)
+		var kind := String(d.get("kind", ""))
+		if kind == "consumable":
+			if not w.is_item_identified(it):
+				continue
+			var eff := String(d.get("effect", ""))
+			var spell := String(d.get("spell", ""))
+			if eff == "heal" or (eff == "scroll" and spell == "reclaim_vigor"):
+				out.append(w.item_name(it))
+			elif eff == "scroll" and spell in ESCAPE_SPELLS:
+				out.append(w.item_name(it))
+		elif kind == "relic":
+			var ws := String(d.get("work_status", ""))
+			if ws != "" and ws in DEFENSIVE_RELIC_STATUSES and not p.has_status(ws):
+				var hpc := int(d.get("work_cost_hp", 0))
+				var tag := "relic, %d HP" % hpc if hpc > 0 else "relic"
+				out.append("%s (%s)" % [w.item_name(it), tag])
+	for tid in p.talents:
+		var rk := int(p.talents[tid])
+		if rk <= 0 or not db.has("talents", String(tid)):
+			continue
+		var td := db.get_def("talents", String(tid))
+		if String(td.get("kind", "")) != "active":
+			continue
+		if not (String(td.get("effect", "")) in SURVIVAL_TALENT_EFFECTS):
+			continue
+		if int(p.cooldowns.get(tid, 0)) > 0:
+			continue
+		if p.resource < int(td.get("cost", 0)):
+			continue
+		out.append("%s (talent ready)" % String(td.get("name", tid)))
 	return out
 
 
@@ -106,6 +163,14 @@ static func format(w: World, db: ContentDB) -> String:
 		for cid in w.contract_log:
 			var cname := String(db.get_def("contracts", String(cid)).get("name", cid)) if db.has("contracts", String(cid)) else String(cid)
 			lines.append("  %s: %s" % [cname, String(w.contract_log[cid])])
+
+	if not won:
+		var lifelines := unused_lifelines(w, db)
+		if not lifelines.is_empty():
+			lines.append("")
+			lines.append("--- Unused Lifelines ---")
+			for lf in lifelines:
+				lines.append("  " + lf)
 
 	lines.append("")
 	lines.append("--- Final Moments ---")

@@ -7,7 +7,7 @@ content/core/*.json        data: species, classes, talents, contracts, items, mo
 src/core/                  Rng (seeded, saveable), Dice, Grid helpers
 src/content/               ContentSchema (field rules), ContentDB (load, validate, look up)
 src/gen/                   DungeonGen: pure function (floor def, seed) -> FloorMap + spawn plan
-src/sim/                   World, Actor, Item, Affixes, ItemSets, Ecology, FloorMap, Tiles, Traits, Masks, Fov, Pathing, Combat
+src/sim/                   World, Actor, Item, Affixes, ItemSets, Ecology, FloorMap, Tiles, Traits, Masks, Fov, Pathing, Combat, Cosmology, Assist, Morgue, Codex, Telemetry
 src/persistence/           SaveIO (atomic file), SaveCheck (structural validation)
 src/ui/                    main.gd (screens, input, autosave), MapView, Palette, GameSettings, AssetRegistry, AudioManager, VfxLayer, NarrativeFrames
 tests/                     headless suite, helpers, AutoPlayer bot
@@ -31,7 +31,7 @@ JSON packs are validated against `ContentSchema` at load. The validator reports 
 
 ## Saves
 
-- **Format.** `user://run.save.json`, holding a `save_version` (currently 12; v1–v12 saves migrate automatically), run state, all visited floors, and the log. Terrain and exploration are base64 byte arrays.
+- **Format.** `user://run.save.json`, holding a `save_version` (currently 13; v1–v13 saves migrate automatically), run state, all visited floors, and the log. Terrain and exploration are base64 byte arrays.
 - **Writes are atomic:** the save goes to `.tmp`, then is renamed.
 - **Loading.**
   1. Parse the JSON.
@@ -175,3 +175,13 @@ JSON packs are validated against `ContentSchema` at load. The validator reports 
 - **Universal Explainability & Docked HUD (`src/ui/explain.gd`, `src/ui/tooltip_layer.gd`, `src/ui/minimap_view.gd`, `src/ui/main.gd`):** Central `Explain` registry generates structured tooltips and focus hints across HUD buttons, vitals, stat/gear chips, explored map tiles, Settings, Creation choices, Inventory, and Build overlays; `TooltipLayer` handles viewport-clamped delayed tooltip rendering; `MinimapView` docks click-to-travel minimap rendering in the desktop sidebar while `UiTheme.attach_keycap()` appends non-intrusive keycap badges without altering `Button.text`.
 - **Verification Expansion:** Added `tests/test_modernization.gd` and `tests/test_ux_overhaul.gd`, bringing `./tools/test.sh` to `231/231` tests (`5149` checks).
 - **Morgue Export, Offline Daily Seed & CI/Pages (`src/sim/morgue.gd`, `src/persistence/morgue_io.gd`, `.github/workflows/`):** Node-free `Morgue` formats plain-text run dumps (`Morgue.format`), extracts `Final Moments` (`Morgue.last_moments`), and derives deterministic offline daily seeds (`Morgue.daily_seed`) without mutating `World` or `Rng`; `MorgueIO` writes atomically to `user://morgues/`. Automated headless testing runs via `.github/workflows/ci.yml`, HTML5 WebGL2 deploys via `.github/workflows/pages.yml`, and tagged 4-platform releases build and publish automatically via `.github/workflows/release.yml`.
+
+## Cosmology, Save v13 & Milestone T1-M1 (`main`, 2026-12-20)
+
+- **Living Cosmology & Combat Expansion (`e774f1a`):** Added `src/sim/cosmology.gd` (`Cosmology`), content kinds `entities` (46), `super_mobs` (12), `divine_factions` (8), and `legendary_artifacts` (18) — intentionally excluded from `ContentDB.fingerprint()` alongside `difficulty`. Expanded elemental status combos (8 reactions) and Boss Phase II shifts. Bumped `World.SAVE_VERSION := 13` with `v12 -> v13` migration for `cosmology_state`.
+- **Milestone T1-M1 — Truthfulness, Lifelines & Onboarding PCG (`SAVE_VERSION := 13` unchanged):**
+  - `src/sim/assist.gd`: `_snapshot(w, slot)` computes exact ranged deltas (`avg_ranged`, `ranged_accuracy`, `ranged_crit`, `ranged_range` incl. `steady_aim`); `_bare_template_item()` supports non-leaking, zero-ID/RNG-mutation base-template previews for unidentified gear; qualitative weapon `damage type` / `on hit` lines omit literal `+`/`-` chars to preserve `main.gd` badge parsing.
+  - `src/ui/explain.gd`: vital and stat tooltips derive live values from `World.REGEN_TURNS`, species `heal_mult`, `Tiles.SANCTUARY_FLOOR`, `Assist.LOW_HP_PCT`, `Combat.BASE_HIT`, `HIT_PER_POINT`, `MIN_HIT`, `MAX_HIT`, soft evasion cap above 8, and actual `gain_xp()` cadence; `Explain.item()` surfaces `"Known base: ..."` for unidentified equippables.
+  - `src/sim/morgue.gd` & `src/ui/main.gd`: pure-observer `Morgue.unused_lifelines()` lists identified heals, identified escape scrolls, inactive defensive Relics, and ready off-cooldown affordable survival talents (strictly zero-spoiler, empty on victory) in both death Morgues and `_show_end()`.
+  - `src/gen/dungeon_gen.gd`: Depth-1 traps spawn `revealed: true` (D2–D7 traps and all secret doors stay hidden); `_room_loot_raffle()` weights item rooms by walking distance from `up_pos` (`2 + dist`).
+  - See [docs/RESEARCH_ROADMAP.md](docs/RESEARCH_ROADMAP.md), [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md), and [CHANGELOG.md](CHANGELOG.md).

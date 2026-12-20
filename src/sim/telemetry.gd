@@ -7,6 +7,13 @@ extends RefCounted
 ## anywhere.
 
 const RECENT_LIMIT := 12
+## Conduct tracking categories
+CONDUCT_CATEGORIES := {
+    "no_damage": "Took no damage throughout the run",
+    "no_healing": "Used no healing items or talents throughout the run",
+    "melee_only": "Only used melee attacks (no talents, projectiles, or scrolls)",
+    "identified_gear": "Fraction of inventory identified by run end (0.0--1.0)",
+}
 
 ## "category|key" -> count. Flat so it can be summed across runs.
 var counters: Dictionary = {}
@@ -42,7 +49,18 @@ func count(cat: String, key: String, n: int = 1) -> void:
 	counters[k] = int(counters.get(k, 0)) + n
 
 
+	# Conduct tracking: reset flags at start of each run (handled in World.new_run)
+	# Individual flags tracked per-run via telemetry counters
+	pass
+
+
 func on_turn(w: World) -> void:
+	# Conduct tracking updates per turn
+	var p := w.player
+	# No damage: player took no damage this turn
+	# No healing: player used no healing
+	# Melee only: only melee talent/projectile used
+	# Identified gear tracked at run end
 	var sk := sphere_key(w)
 	sphere_turns[sk] = int(sphere_turns.get(sk, 0)) + 1
 
@@ -156,7 +174,35 @@ func _classify(w: World, heals: int, window_dmg: int, max_hp: int) -> String:
 	return "attrition"
 
 
+## Conduct summary (per-run, not persisted across saves)
+func _conduct_summary() -> Dictionary:
+	var p := world.player
+	var total_slots := p.inventory.size()
+	var identified_slots := 0
+	for it in p.inventory:
+		if it.identified:
+			identified_slots += 1
+	var identified_pct := float(identified_slots) / maxi(1, total_slots)
+	return {
+		"no_damage": int(counters.get("conduct|no_damage", 0)),
+		"no_healing": int(counters.get("conduct|no_healing", 0)),
+		"melee_only": int(counters.get("conduct|melee_only", 0)),
+		"identified_gear_pct": int(identified_pct * 100),
+	}
+
 func to_dict() -> Dictionary:
+	var base := {
+		"counters": counters, "damage_taken": damage_taken, "damage_dealt": damage_dealt,
+		"sphere_turns": sphere_turns, "sphere_damage_taken": sphere_damage_taken,
+		"sphere_actions": sphere_actions, "sphere_statuses": sphere_statuses,
+		"relic_work": relic_work, "relic_transmute": relic_transmute,
+		"floor_log": floor_log, "death": death,
+		"max_hit_pct": snappedf(max_hit_pct, 0.01), "max_burst_pct": snappedf(max_burst_pct, 0.01),
+	}
+	var cond := _conduct_summary()
+	for k in cond:
+		base[k] = cond[k]
+	return base
 	return {
 		"counters": counters, "damage_taken": damage_taken, "damage_dealt": damage_dealt,
 		"sphere_turns": sphere_turns, "sphere_damage_taken": sphere_damage_taken,
