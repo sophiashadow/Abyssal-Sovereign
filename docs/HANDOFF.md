@@ -10,7 +10,10 @@ For the next agent: Antigravity, Gemini, Codex, Claude or any other. Read `AGENT
   - **T3.1 Live `Replay` recorder & viewer (`src/sim/replay.gd`, `src/sim/world.gd`, `src/ui/main.gd`):** Transient `World.replay_recorder` captures live `player_*` actions (`_rec_lock` deduplicated); `Replay.replay_to_step()` reconstructs any turn with full-floor visibility; `_show_end()` adds `"Watch Replay (N steps)"` opening an interactive ASCII omniscience viewer (`|<`/`-10`/`-1`/`Play`/`Pause`/`+1`/`+10`/`>|` + SHA-256 verification badge + safe timer teardown).
 - **Last verified (local, Linux, 2026-12-20):**
   - `./tools/verify.sh` (with `user://` backup & automatic restore): **`298 tests, 298 passed, 0 failed, 6,971 checks, 318.2s`**, 0 engine errors; `ui_smoke.gd` `39/39` × 3 viewports (`1280x720`, `2340x1080`, `720x1280`); `ui_rc2_adversarial.gd` `40/40` × 2 viewports (`1280x720`, `720x1280`).
-- **Remaining:** Only external runtime/hardware/release gates (`NOT_RUN`): Windows runtime, Web IndexedDB persistence & real-browser audio retest, physical Android re-test, Android release signing, and structured human playtesting (`docs/PLAYTEST.md`).
+  - Rebuilt all 4 local exports via `./tools/export.sh all` (`build/linux/abyssal-sovereign.x86_64` 121M, `build/windows/abyssal-sovereign.exe` 155M, `build/web/index.html`, `build/android/abyssal-sovereign-debug.apk` 105M signed & verified).
+  - Updated installed desktop binary at `/home/lux/.local/opt/abyssal-sovereign/abyssal-sovereign.x86_64` (`~/.local/bin/abyssal-sovereign`) and verified launch (`--quit-after 15`, 0 errors).
+  - GitHub Pages deploy (`50690254215`) **passed** on `2099996`; CI run (`50690254232`) running at doc-sync time (`0dc373e` and `80031ec` CI runs both **passed**).
+- **Remaining:** Only external runtime/hardware/release gates (`NOT_RUN`): Windows runtime, Web IndexedDB persistence & real-browser audio retest, physical Android re-test, Android release signing, and structured human playtesting (`docs/PLAYTEST.md`). `build/release/` and `project.godot` remain at tagged `v1.0.0-rc.6` (no new release tag cut).
 
 ## Historical state (2026-12-20, `main` at `80031ec`, pushed to `origin/main`, `SAVE_VERSION := 15`)
 

@@ -1,6 +1,6 @@
 # Research-to-Engineering Audit & Roadmap
 
-**Repository:** `Abyssal-Sovereign` (Godot `4.7.2.stable`, `GL Compatibility`, typed GDScript; audit baseline `SAVE_VERSION := 13`, current `main` `SAVE_VERSION := 15` at `80031ec`)  
+**Repository:** `Abyssal-Sovereign` (Godot `4.7.2.stable`, `GL Compatibility`, typed GDScript; audit baseline `SAVE_VERSION := 13`, current `main` `SAVE_VERSION := 15` at `2099996`)  
 **Baseline commit:** `e774f1a` (`feat(cosmology+combat): living mythology expansion, boss Phase II shifts, combos & balance pass`)  
 **Implementation status:** **ALL Tiers 1–4 milestones, UI wiring, bulk QoL, and optional follow-ups are IMPLEMENTED** (including `"portcullis_chamber"` + `"override_lever"`, persistent Codex conduct seals & `"Seals"` tab, and live `Replay` recorder + post-run omniscience Replay viewer overlay). Only external runtime/hardware/playtest gates remain open.  
 **Source dossier:** *The Anatomy of Exceptional Roguelikes, Roguelites, and Systemic Indie Games* (67-page research synthesis covering traditional roguelikes, roguelites, systemic sims, PCG, AI, UX/readability, balance telemetry, and indie maintainability).  
