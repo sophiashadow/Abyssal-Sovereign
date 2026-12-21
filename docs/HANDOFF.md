@@ -2,7 +2,14 @@
 
 For the next agent: Antigravity, Gemini, Codex, Claude or any other. Read `AGENTS.md` first; its rules win over this file. Update this file at every stop.
 
-## Current state (2026-12-20, `main` after `0dc373e` — ALL Tier 1–4 milestones & follow-ups complete, `SAVE_VERSION := 15`)
+## Current state (2026-12-20, `v1.0.0-rc.7` tagged & pushed from `main`, `SAVE_VERSION := 15`)
+
+- **Release `v1.0.0-rc.7` prepared & packaged:** Bumped `project.godot`, `Main.APP_VERSION`, and `tools/package_rc.sh` default to `1.0.0-rc.7`; synced `README.md`, `CHANGELOG.md`, `docs/INSTALL.md`, `docs/release/{RELEASE_NOTES,CREDITS_AND_LICENSES,PRODUCT_KIT,ITCH_IO_LAUNCH_KIT}.md`.
+- **Packaged archives (`build/release/`, zero-leak & `SHA256SUMS.txt` verified):** Linux `.tar.gz` (`77M`), Windows `.zip` (`86M`), Web `.zip` (`59M`), Android debug APK (`105M`); installed desktop binary at `~/.local/opt/abyssal-sovereign/abyssal-sovereign.x86_64` updated and smoke-tested (`--quit-after 15`, 0 errors).
+- **CI verified:** Run `50690534608` on `b09e424` **passed** (`2099996` CI `50690254232` was superseded/cancelled); GitHub Pages deploy `50690254215` on `2099996` **passed**. Full `./tools/verify.sh` passed at `2099996` (`298/298` tests, `6,971` checks, `ui_smoke` `39/39` × 3, `ui_rc2_adversarial` `40/40` × 2).
+- **Still `NOT_RUN`:** Windows runtime, Web IndexedDB persistence & real-browser audio retest, physical Android re-test, Android release signing, and structured human playtesting (`docs/PLAYTEST.md`).
+
+## Historical state (2026-12-20, `main` after `0dc373e` — ALL Tier 1–4 milestones & follow-ups complete, `SAVE_VERSION := 15`)
 
 - **Final three software follow-ups implemented & verified (`World.SAVE_VERSION := 15` and `CODEX_VERSION := 1` unchanged):**
   - **T2.4 Portcullis & override lever (`src/gen/room_archetypes.gd`, `src/sim/ecology.gd`, `src/sim/world.gd`, `src/ui/main.gd`):** 11th room archetype `"portcullis_chamber"` with two open `IRON_GRATE` `"portcullis"` gates linked via `link_id` to a repeatable interior `"override_lever"`. Toggles empty gates between `IRON_GRATE` (`:`) and `WALL` (`|`), refuses to crush occupying actors, and updates FOV.

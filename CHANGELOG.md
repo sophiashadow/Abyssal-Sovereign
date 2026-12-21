@@ -4,7 +4,7 @@ All notable changes to **Abyssal Sovereign** are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Current save schema: `World.SAVE_VERSION := 15` (automatic migration `v1 → v15`).
 
-## [Unreleased]
+## [1.0.0-rc.7] - 2026-12-20
 
 ### Final Research Follow-Ups — T2.4 Portcullis, T2.5 Codex Seals & T3.1 Replay Viewer (2026-12-20)
 - **T2.4 — Portcullis & override lever room machine (`src/gen/room_archetypes.gd`, `src/sim/ecology.gd`, `src/sim/world.gd`, `src/ui/main.gd`):** Added 11th composable room archetype `"portcullis_chamber"` placing two linked `"portcullis"` gates (starting open as `IRON_GRATE` for 100% map connectivity) and an interior repeatable `"override_lever"` (`link_id`-coupled). Pulling the lever toggles empty linked gates between `IRON_GRATE` (`:`) and `WALL` (`|`), refuses to crush occupying actors, and updates FOV.

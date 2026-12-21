@@ -1,16 +1,42 @@
-# Abyssal Sovereign — Release Notes (`v1.0.0-rc.6`)
+# Abyssal Sovereign — Release Notes (`v1.0.0-rc.7`)
 
-**Pre-Release Tag:** `v1.0.0-rc.6` (Gameplay Polish: Dropped-Item Auto-Pickup Fix, Faction Consequence Clarity, Progression Pacing Pass, UI Palette/Zoom/Sidebar Polish, Licensed CC0/Sonniss SFX Swap, itch.io Launch Kit, Phone/Touch Control Scaling, Godot 4.7.2 Web Audio Bus Fix, Miss/Blocking UX Clarity, Difficulty Pass, Sim-Audit Parity Fixes, & Full-Floor Dungeon Map)  
-**Previous Checkpoints:** `v1.0.0-rc.5` (`c3f9903`), `v1.0.0-rc.4` (`1f937e3`), `v1.0.0-rc.3` (`5035533`), `v1.0.0-rc.2` (`a62291f`), `v1.0.0-rc.1` (`483a0d8` Pre-Release)  
+**Pre-Release Tag:** `v1.0.0-rc.7` (Living Cosmology, Boss Phase II, Complete Research Tiers 1–4, Patron Covenants, Rival Delvers, Fallen Exile Echoes, Oath-Burn Escape, Artifact Biographies, Post-Death Epilogue, Portcullis/Lever Room Machines, Persistent Codex Mastery Seals, Live Omniscience Replay Viewer, Safe `user://mods/` Loader, & Bulk Inventory QoL)  
+**Previous Checkpoints:** `v1.0.0-rc.6` (`e774f1a` prev), `v1.0.0-rc.5` (`c3f9903`), `v1.0.0-rc.4` (`1f937e3`), `v1.0.0-rc.3` (`5035533`), `v1.0.0-rc.2` (`a62291f`), `v1.0.0-rc.1` (`483a0d8` Pre-Release)  
 **Repository:** https://github.com/sophiashadow/Abyssal-Sovereign  
 **Engine:** Godot `4.7.2.stable` (`GL Compatibility`)  
-**Save Compatibility:** `SAVE_VERSION := 12` (automatic migration intact for `v1`–`v12`; RC1–RC5 saves remain compatible)
+**Save Compatibility:** `SAVE_VERSION := 15` (automatic migration intact for `v1`–`v15`; RC1–RC6 saves remain compatible)
 
-> **Linux Playtester Quick Start (No Build Required):** Download `abyssal-sovereign-v1.0.0-rc.6-linux-x86_64.tar.gz`, extract, and run `./abyssal-sovereign.x86_64` — or run `./install.sh` inside the extracted folder for one-step desktop menu + `~/.local/bin/abyssal-sovereign` setup (`./uninstall.sh` removes cleanly while preserving saves).
+> **Linux Playtester Quick Start (No Build Required):** Download `abyssal-sovereign-v1.0.0-rc.7-linux-x86_64.tar.gz`, extract, and run `./abyssal-sovereign.x86_64` — or run `./install.sh` inside the extracted folder for one-step desktop menu + `~/.local/bin/abyssal-sovereign` setup (`./uninstall.sh` removes cleanly while preserving saves).
 
 ---
 
-## New in `v1.0.0-rc.6` (Since `v1.0.0-rc.5`)
+## New in `v1.0.0-rc.7` (Since `v1.0.0-rc.6`)
+
+- **Living Cosmology & Combat Expansion (`SAVE_VERSION := 13`):** Added `Cosmology` (`entities`, `super_mobs`, `divine_factions`, `legendary_artifacts`), Boss Phase II shifts, 8 elemental status combos, and lighting/AO/sprite visual upgrades.
+- **Tier 1 Readability, Lifelines, Onboarding & Conduct Ledger (`SAVE_VERSION := 14`):**
+  - Truthful ranged & qualitative `Assist.compare_item()` with zero-leak unidentified known-base preview and live formula-driven `Explain` tooltips.
+  - Zero-spoiler **Unused Lifelines** on death (`Morgue` + end screen).
+  - Pre-revealed Depth-1 traps, distance-weighted loot raffles, and tactical bot melee/Assassin parity.
+  - Voluntary conduct ledger (`no_damage`, `no_healing`, `melee_only`) persisted cleanly in `v14+`.
+- **Tier 2 AI, Affix Memory, Delayed Mechanisms & Mastery Seals:**
+  - Weighted multi-goal hazard-aware Dijkstra AI (`attack`/`flee`/`flank`/`protect`/`kite`), optimized (`test_soak` **−29.0%** wall-clock).
+  - Run-level `World.affix_memory` (incl. equip-time `identify_item` reveals) and `[low]` / `"Inferior ..."` duplicate tagging.
+  - Delayed pressure-plate traps & `link_id`-coupled `"emitter"` features hitting actual tile occupants only.
+  - Terrain-adaptive `"ambush_choke"` and new 11th archetype `"portcullis_chamber"` with repeatable anti-crush `"override_lever"`.
+  - Pure-observer `Morgue.conduct_seals()` and persistent zero-power `Codex.seals` (`Untouched`, `Unmended`, `Steel Only`) with a new Codex **Seals** tab.
+- **Tier 3–4 Major Systems & Experimental Features (`SAVE_VERSION := 15`):**
+  - **Live `Replay` Recorder & Omniscience Viewer (`T3.1`):** Transient `World.replay_recorder`, CLI `tools/replay_verify.gd`, and post-run ASCII **Watch Replay** overlay (`|<`/`-10`/`-1`/`Play`/`Pause`/`+1`/`+10`/`>|` + SHA-256 verification badge).
+  - **Patron Covenants & Curse-Lock Bargains (`T3.2`):** `quiet_witness`, `iron_debt`, `ash_penitent`, and `oath_lock` via Pause/Build **Covenants & Bargains**.
+  - **Autonomous Rival Delvers (`T3.3`):** Two offscreen exiles advancing every 25 turns on a dedicated saved RNG stream (`"rivals"`), leaving inspectable footprints.
+  - **Safe `user://mods/` Loader (`T3.4`):** Opt-in Settings toggle, invalid-pack quarantine, Morgue mod fingerprint flag, and standalone `tools/validate_mod.gd`.
+  - **Fallen Exile Echoes (`T4.1`), Artifact Biographies (`T4.2`), Oath-Burn Escape (`T4.3`), & Post-Death Epilogue (`T4.4`):** Opt-in depth-capped Morgue echoes, bounded provenance deeds (`Item.bio`), once-per-run `<= 35%` HP escape summoning the persistent `auditor_hunter`, and 15-turn immutable `"Aftermath"` summary on death.
+- **Bulk Inventory & UX QoL:**
+  - **Multi-Drop** mode (`[✓]`/`[ ]`, `Drop Selected`, one-click `Drop [low]`, `All`/`None`), **Take All Underfoot (N)**, search `"×"` clear, `[low]` badge legend, and live `_show_help()` hit-chance formula (`15%–95%` + soft evasion cap above `8`).
+- **Verification (`v1.0.0-rc.7`):** `./tools/verify.sh` **`298/298` passed (`6,971` checks, `0` engine errors)**; `ui_smoke.gd` **`39/39` × 3 viewports**; `ui_rc2_adversarial.gd` **`40/40` × 2 viewports**.
+
+---
+
+## Previous: `v1.0.0-rc.6` (Since `v1.0.0-rc.5`)
 
 - **Dropped Items Are Yours to Leave (`5f4845f`):** Items you drop are marked (serialized as the optional `"drp"` key; older saves load unchanged) so automation respects your intent — auto-explore no longer scoops them up underfoot or paths toward them as loot, and tapping your own tile walks past them. An explicit `Get` still picks them up, and the mark clears once carried.
 - **Faction Consequences, Spelled Out (`0986cda`):** The NPC dialog's Back/Refuse choices now state before you click: `+1` Standing with this person, `-1` with any named rival you have met, which way the house leans (and that attested Ways and later colleagues follow it), and the `+2`/`-2` thresholds where help improves or is refused. Log messages repeat the outcome, the People sheet carries a legend with per-person *trusted*/*shut out* tags, and NPC hover tooltips explain a high or bottomed-out Standing.

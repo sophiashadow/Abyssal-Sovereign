@@ -5,7 +5,7 @@ extends Control
 
 const AUTOSAVE_EVERY_TURNS := 20
 const LOG_LINES := 7
-const APP_VERSION := "1.0.0-rc.6"
+const APP_VERSION := "1.0.0-rc.7"
 
 enum Screen { TITLE, CREATE, GAME, END, ERROR }
 

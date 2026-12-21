@@ -1,10 +1,10 @@
-# Abyssal Sovereign (`v1.0.0-rc.6`)
+# Abyssal Sovereign (`v1.0.0-rc.7`)
 
 **An original turn-based traditional roguelike set in a sealed, seven-layered labyrinth beneath Terra Tenebrae.**
 
 Abyssal Sovereign combines classical deterministic dungeon crawling, occult-medieval Gnostic theology, multi-faction contracts, and dual graphical/ASCII presentation — built with Godot `4.7.2` to run **100% offline** with zero accounts, ads, subscriptions, or telemetry.
 
-> **Playtest Release Ready (`v1.0.0-rc.6` Pre-Release):** No compiling or Godot install required! Download the prebuilt package below (including the **Quality & Modernization Pass**, **16-track Google Flow Music / Lyria 4** soundtrack, and **Modern Roguelike UX, DCSS/WASD Controls, Universal Hover Explainability & Occult Typography** overhaul; verified with `258/258` tests / `5410` checks). Windows runtime, Web IndexedDB persistence, physical Android RC2 re-testing, structured external human playtest rounds (`docs/PLAYTEST.md`), and external commissioned artwork (`provisional_m9_asset`) remain open prior to final `v1.0.0`.
+> **Playtest Release Ready (`v1.0.0-rc.7` Pre-Release):** No compiling or Godot install required! Download the prebuilt package below (including **Living Cosmology & Boss Phase II**, **Research Tiers 1–4** — Covenants, Rival Delvers, Fallen Exile Echoes, Oath-Burn Escape, Artifact Biographies, Post-Death Epilogue, Portcullis/Lever rooms, Codex Mastery Seals, Live Omniscience Replay Viewer, safe `user://mods/`, **Multi-Drop / Take-All QoL**, **16-track Google Flow Music / Lyria 4** soundtrack, and **DCSS/WASD Controls & Occult Typography**; verified with **`298/298` tests / `6,971` checks**). Windows runtime, Web IndexedDB persistence, physical Android RC2 re-testing, structured external human playtest rounds (`docs/PLAYTEST.md`), and external commissioned artwork (`provisional_m9_asset`) remain open prior to final `v1.0.0`.
 
 ---
 
@@ -18,8 +18,8 @@ Play directly in Chrome/Firefox (offline PWA / IndexedDB saves once loaded):
 Download the prebuilt Linux `x86_64` tarball (`GL Compatibility`, zero Godot install needed) and run it in one command:
 
 ```sh
-curl -fL https://github.com/sophiashadow/Abyssal-Sovereign/releases/download/v1.0.0-rc.6/abyssal-sovereign-v1.0.0-rc.6-linux-x86_64.tar.gz | tar -xz
-cd abyssal-sovereign-v1.0.0-rc.6-linux-x86_64
+curl -fL https://github.com/sophiashadow/Abyssal-Sovereign/releases/download/v1.0.0-rc.7/abyssal-sovereign-v1.0.0-rc.7-linux-x86_64.tar.gz | tar -xz
+cd abyssal-sovereign-v1.0.0-rc.7-linux-x86_64
 ./abyssal-sovereign.x86_64
 ```
 
@@ -27,22 +27,30 @@ Optional 1-step desktop menu + CLI install (`~/.local/bin/abyssal-sovereign`): r
 
 ---
 
-## Download Prebuilt Releases (`v1.0.0-rc.6`)
+## Download Prebuilt Releases (`v1.0.0-rc.7`)
 
-Grab direct files from [**GitHub Releases (`v1.0.0-rc.6`)**](https://github.com/sophiashadow/Abyssal-Sovereign/releases/tag/v1.0.0-rc.6) + [`SHA256SUMS.txt`](https://github.com/sophiashadow/Abyssal-Sovereign/releases/download/v1.0.0-rc.6/SHA256SUMS.txt):
+Grab direct files from [**GitHub Releases (`v1.0.0-rc.7`)**](https://github.com/sophiashadow/Abyssal-Sovereign/releases/tag/v1.0.0-rc.7) + [`SHA256SUMS.txt`](https://github.com/sophiashadow/Abyssal-Sovereign/releases/download/v1.0.0-rc.7/SHA256SUMS.txt):
 
 | Platform | Direct Download | Verification Status | Quick Start |
 |---|---|---|---|
-| **Linux (`x86_64`)** | [`abyssal-sovereign-v1.0.0-rc.6-linux-x86_64.tar.gz`](https://github.com/sophiashadow/Abyssal-Sovereign/releases/download/v1.0.0-rc.6/abyssal-sovereign-v1.0.0-rc.6-linux-x86_64.tar.gz) | `258/258` tests (`5410` checks), `ui_smoke` (`39/39`), `ui_rc2_adversarial` (`40/40`), & tarball binary smoke passed (`GL Compatibility`) | Extract tarball and run `./abyssal-sovereign.x86_64` (or `./install.sh`) |
-| **Windows (`x86_64`)** | [`abyssal-sovereign-v1.0.0-rc.6-windows-x86_64.zip`](https://github.com/sophiashadow/Abyssal-Sovereign/releases/download/v1.0.0-rc.6/abyssal-sovereign-v1.0.0-rc.6-windows-x86_64.zip) | Exported — Windows runtime **`NOT_RUN`** | Extract zip and launch `abyssal-sovereign.exe` |
-| **Android (`ARMv7`/`ARM64`)** | [`abyssal-sovereign-v1.0.0-rc.6-android-debug.apk`](https://github.com/sophiashadow/Abyssal-Sovereign/releases/download/v1.0.0-rc.6/abyssal-sovereign-v1.0.0-rc.6-android-debug.apk) | Leak-free APK exported & debug-signed; simulated `480x800`–`2340x1080` passed; physical phone re-test pending | Sideload APK via `adb install` or Android package installer |
-| **Web (`HTML5` / `PWA`)** | [`abyssal-sovereign-v1.0.0-rc.6-web.zip`](https://github.com/sophiashadow/Abyssal-Sovereign/releases/download/v1.0.0-rc.6/abyssal-sovereign-v1.0.0-rc.6-web.zip) | Exported — browser & IndexedDB runtime **`NOT_RUN`** | Extract and serve over HTTP (`python3 -m http.server 8080`), then open `http://localhost:8080/index.html` |
+| **Linux (`x86_64`)** | [`abyssal-sovereign-v1.0.0-rc.7-linux-x86_64.tar.gz`](https://github.com/sophiashadow/Abyssal-Sovereign/releases/download/v1.0.0-rc.7/abyssal-sovereign-v1.0.0-rc.7-linux-x86_64.tar.gz) | `298/298` tests (`6,971` checks), `ui_smoke` (`39/39` × 3), `ui_rc2_adversarial` (`40/40` × 2), & desktop binary smoke passed (`GL Compatibility`) | Extract tarball and run `./abyssal-sovereign.x86_64` (or `./install.sh`) |
+| **Windows (`x86_64`)** | [`abyssal-sovereign-v1.0.0-rc.7-windows-x86_64.zip`](https://github.com/sophiashadow/Abyssal-Sovereign/releases/download/v1.0.0-rc.7/abyssal-sovereign-v1.0.0-rc.7-windows-x86_64.zip) | Exported — Windows runtime **`NOT_RUN`** | Extract zip and launch `abyssal-sovereign.exe` |
+| **Android (`ARMv7`/`ARM64`)** | [`abyssal-sovereign-v1.0.0-rc.7-android-debug.apk`](https://github.com/sophiashadow/Abyssal-Sovereign/releases/download/v1.0.0-rc.7/abyssal-sovereign-v1.0.0-rc.7-android-debug.apk) | Leak-free APK exported & debug-signed; simulated `480x800`–`2340x1080` passed; physical phone re-test pending | Sideload APK via `adb install` or Android package installer |
+| **Web (`HTML5` / `PWA`)** | [`abyssal-sovereign-v1.0.0-rc.7-web.zip`](https://github.com/sophiashadow/Abyssal-Sovereign/releases/download/v1.0.0-rc.7/abyssal-sovereign-v1.0.0-rc.7-web.zip) | Exported — browser & IndexedDB runtime **`NOT_RUN`** | Extract and serve over HTTP (`python3 -m http.server 8080`), then open `http://localhost:8080/index.html` |
 
-See [`docs/INSTALL.md`](docs/INSTALL.md) for OS save-directory locations, backup/recovery, upgrades (`v1`–`v15` on `main`; `v1`–`v12` in `v1.0.0-rc.6`), and uninstallation.
+See [`docs/INSTALL.md`](docs/INSTALL.md) for OS save-directory locations, backup/recovery, upgrades (`v1`–`v15`), and uninstallation.
 
 ---
 
-## What's New (`v1.0.0-rc.6`)
+## What's New (`v1.0.0-rc.7`)
+
+- **Complete Research-Driven Tiers 1–4 (`SAVE_VERSION := 15`):**
+  - **Tactical AI & Ecology:** Multi-goal hazard-aware Dijkstra AI (`attack`/`flee`/`flank`/`protect`/`kite`, **−29.0%** soak time), delayed pressure-plate traps & `link_id`-coupled emitters, terrain-adaptive `ambush_choke`, and 11th room archetype `portcullis_chamber` with repeatable anti-crush `override_lever`.
+  - **Discovery, Conducts & Mastery Seals:** Ranged/qualitative gear deltas, zero-leak unidentified base previews, `World.affix_memory` + `[low]`/`Inferior` duplicate tags, zero-spoiler **Unused Lifelines**, voluntary conducts (`no_damage`, `no_healing`, `melee_only`), and persistent zero-power **Codex Mastery Seals** (**Seals** tab).
+  - **Cosmology, Covenants, Rivals & Experimental Systems:** Living Cosmology & Boss Phase II, Patron Covenants & Curse-Lock Bargains (`_show_covenants()`), autonomous coarse-tick Rival Delvers, opt-in Fallen Exile Echoes, causal Artifact Biographies (`Item.bio`), once-per-run `<= 35%` HP **Burn Oath** escape + `Auditor-Hunter`, and 15-turn immutable post-death **Aftermath** epilogue.
+  - **Replay & Modding:** Live transient `Replay` recorder + post-run omniscience ASCII **Watch Replay** viewer (`SHA-256` verified), CLI `tools/replay_verify.gd`, safe opt-in `user://mods/` pack loader, and `tools/validate_mod.gd`.
+  - **Bulk Inventory QoL:** **Multi-Drop** mode (`Drop Selected`, `Drop [low]`, `All`/`None`), **Take All Underfoot (N)**, search `"×"` clear, `[low]` badge legend, and live `_show_help()` hit-chance formula.
+- **Verified Automatically:** **`298/298` automated tests (`6,971` checks)** (`./tools/verify.sh`), `tools/ui_smoke.gd` (`39 steps, 0 failures` across 3 viewports), and `tools/ui_rc2_adversarial.gd` (`40 steps, 0 failures` across desktop and portrait viewports).
 
 - **DCSS & WASD Controls + Live Keycap Buttons:**
   - **Cautious Auto-Fight (`Tab`):** Executes 1 tactical step (melee adjacent threat, fire/throw equipped ranged/projectile, or safely approach) and automatically refuses below `35%` HP, while `entangled`/`bleeding`/impaired, or onto hazards/revealed traps.
@@ -87,7 +95,7 @@ See [`docs/INSTALL.md`](docs/INSTALL.md) for OS save-directory locations, backup
   - Supports **WASD** (4-way or 8-way with `Q/E/Z/C`, zero actions bound to `W/A/S/D`), Arrows, Numpad, and **DCSS / Vi-keys** (`h/j/k/l/y/u/b/n`, `Tab` Auto-Fight, `Shift+Dir` Run) with live keycaps on buttons, always-accessible **Wait / Advance Turn** (`Space` / `.` / `Numpad 5` / `Wait` button, plus an automatic contextual `Wait 1 Turn` bar whenever shackled/`Pinned`), universal hover/focus explanations (`?` for Help, `a`–`p` overlay hotkeys), mouse click-to-travel (`MapView` & docked `MinimapView`), dedicated zero-scroll mobile **Portrait** and **Landscape** touch docks (optional **Left-Handed** flip), collapsible `Stats ▾` drawer, Android Back routing, text/tile scaling, camera zoom, **Reduced Motion**, **Instant Actions**, **High Contrast**, and **Deutan/Protan** + **Tritan** color filters.
 - **Offline Liturgical Soundscape:** `47` mastered `44.1 kHz` `.ogg` audio assets across 6 independent volume buses (`Master`, `Music`, `Ambience`, `Combat`, `Interface`, `Narrative`), including all `16` owner-generated **Google Flow Music (Lyria 4)** context stems (`approved_flow_lyria`); ordinary footsteps are disabled by default with an opt-in **Footstep sounds** toggle in Settings, and the full game is playable at 100% silent mute.
 - **Camera & View Recovery:** Mobile starts at `1.5×` camera zoom for portrait clarity, with quick **Z- / Fit / Z+** controls and **Pause / Settings -> Reset layout & view** (`0` turns spent).
-- **Save Reliability:** Deterministic turn simulation with Save Version `15` on `main` (`v12` in `v1.0.0-rc.6`) and backwards-compatible `v1`–`v15` migrations ([`docs/INSTALL.md`](docs/INSTALL.md)).
+- **Save Reliability:** Deterministic turn simulation with Save Version `15` and backwards-compatible `v1`–`v15` migrations ([`docs/INSTALL.md`](docs/INSTALL.md)).
 
 ---
 
@@ -115,7 +123,7 @@ Players do **not** need Godot installed — use the prebuilt releases above. For
 ./tools/verify.sh --exports
 
 # Export and package portable RC archives + SHA256SUMS into build/release/
-./tools/package_rc.sh v1.0.0-rc.6
+./tools/package_rc.sh v1.0.0-rc.7
 ```
 
 GitHub Actions automation (`.github/workflows/`):
