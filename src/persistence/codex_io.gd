@@ -24,7 +24,10 @@ static func save(codex: Codex, path: String = DEFAULT_PATH) -> Error:
 	if dir == null:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp))
 		return ERR_CANT_OPEN
-	return dir.rename(tmp.get_file(), path.get_file())
+	var err := dir.rename(tmp.get_file(), path.get_file())
+	if err != OK:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp))
+	return err
 
 
 static func load_codex(path: String = DEFAULT_PATH) -> Codex:

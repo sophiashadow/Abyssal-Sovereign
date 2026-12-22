@@ -54,6 +54,7 @@ func test_morgue_io_writes_and_reads_atomically() -> void:
 	var test_dir := "user://morgues_test"
 	var saved_path := MorgueIO.save(content, w.run_seed, false, test_dir)
 	ok(saved_path != "" and FileAccess.file_exists(saved_path), "MorgueIO.save creates file cleanly")
+	ok(not FileAccess.file_exists(saved_path + ".tmp"), "MorgueIO.save leaves no .tmp file")
 	eq(FileAccess.get_file_as_string(saved_path), content, "saved Morgue matches formatted text")
 
 	var abs_p := ProjectSettings.globalize_path(saved_path)

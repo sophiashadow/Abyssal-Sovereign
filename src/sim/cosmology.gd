@@ -524,8 +524,11 @@ static func worship(w: World, entity_id: String, offering: String = "prayer") ->
 	if w == null or w.db == null or not w.db.has("entities", entity_id):
 		return {"ok": false, "msg": "Unknown entity."}
 	var cs := w.cosmology_state
+	var entities: Dictionary = cs.get("entities", {})
+	if not entities.has(entity_id):
+		return {"ok": false, "msg": "Unknown entity."}
 	var ed := w.db.get_def("entities", entity_id)
-	var est: Dictionary = cs["entities"][entity_id]
+	var est: Dictionary = entities[entity_id]
 	discover_entity(cs, entity_id, w.turns, "worship")
 	var fac := String(ed.get("faction", ""))
 	if fac != "":
@@ -551,7 +554,9 @@ static func worship(w: World, entity_id: String, offering: String = "prayer") ->
 				w.player.inventory.remove_at(idx)
 			gain = 2
 		"knowledge":
-			w.player.resource = maxi(0, w.player.resource - 2)
+			if w.player.resource < 2:
+				return {"ok": false, "msg": "You lack the %s for this offering." % w.player.resource_label().to_lower()}
+			w.player.resource -= 2
 			gain = 2
 		_:
 			gain = 1
@@ -593,7 +598,10 @@ static func invoke_miracle(w: World, entity_id: String) -> Dictionary:
 	if w == null or w.db == null or not w.db.has("entities", entity_id):
 		return {"ok": false, "msg": "Unknown entity."}
 	var cs := w.cosmology_state
-	var est: Dictionary = cs["entities"][entity_id]
+	var entities: Dictionary = cs.get("entities", {})
+	if not entities.has(entity_id):
+		return {"ok": false, "msg": "Unknown entity."}
+	var est: Dictionary = entities[entity_id]
 	if int(est["favor"]) < 3:
 		return {"ok": false, "msg": "Requires at least 3 favor (current: %d)." % int(est["favor"])}
 	est["favor"] = int(est["favor"]) - 3
@@ -637,7 +645,10 @@ static func claim_artifact(w: World, art_id: String, via: String = "discovered")
 	if w == null or w.db == null or not w.db.has("legendary_artifacts", art_id):
 		return false
 	var cs := w.cosmology_state
-	var ast: Dictionary = cs["artifacts"][art_id]
+	var artifacts: Dictionary = cs.get("artifacts", {})
+	if not artifacts.has(art_id):
+		return false
+	var ast: Dictionary = artifacts[art_id]
 	if bool(w.db.get_def("legendary_artifacts", art_id).get("unique_in_world", true)) and String(ast["status"]) == "held_player":
 		return false
 	var ad := w.db.get_def("legendary_artifacts", art_id)
@@ -713,8 +724,11 @@ static func encounter_super_mob(w: World, smob_id: String, mode: String, pos: Ve
 	if w == null or w.db == null or not w.db.has("super_mobs", smob_id):
 		return false
 	var cs := w.cosmology_state
+	var smobs: Dictionary = cs.get("super_mobs", {})
+	if not smobs.has(smob_id):
+		return false
 	var sd := w.db.get_def("super_mobs", smob_id)
-	var sst: Dictionary = cs["super_mobs"][smob_id]
+	var sst: Dictionary = smobs[smob_id]
 	discover_smob(cs, smob_id, w.turns, mode)
 	var art_id := String(sd.get("artifact_id", ""))
 	match mode:

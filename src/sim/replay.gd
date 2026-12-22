@@ -74,7 +74,9 @@ static func from_json(text: String) -> Replay:
 static func world_hash(w: World) -> String:
 	if w == null:
 		return ""
-	return JSON.stringify(w.to_dict(), "", true).sha256_text()
+	var d := w.to_dict()
+	d.erase("log")
+	return JSON.stringify(d, "", true).sha256_text()
 
 
 static func dispatch(w: World, action: String, args: Array) -> bool:
@@ -137,6 +139,9 @@ static func dispatch(w: World, action: String, args: Array) -> bool:
 		"sign_contract":
 			if args.size() >= 1:
 				return w.player_sign_contract(String(args[0]))
+		"abandon_thread":
+			if args.size() >= 1:
+				return w.abandon_thread(String(args[0]))
 		"take_covenant":
 			if args.size() >= 1:
 				return w.player_take_covenant(String(args[0]))
@@ -162,6 +167,11 @@ static func verify(content: ContentDB, rep: Replay, expected_hash: String = "") 
 	var h := rep.header
 	if int(h.get("version", 0)) != REPLAY_VERSION:
 		mismatches.append("unsupported replay version %s" % str(h.get("version", 0)))
+		return {"ok": false, "hash": "", "turns": 0, "hp": 0, "state": -1, "mismatches": mismatches}
+	var rec_fp := String(h.get("content_fp", ""))
+	var cur_fp := content.fingerprint()
+	if rec_fp != "" and rec_fp != cur_fp:
+		mismatches.append("content fingerprint mismatch: expected %s got %s" % [rec_fp, cur_fp])
 		return {"ok": false, "hash": "", "turns": 0, "hp": 0, "state": -1, "mismatches": mismatches}
 	var w := World.new_run(
 		content,

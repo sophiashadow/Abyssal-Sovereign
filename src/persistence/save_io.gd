@@ -27,14 +27,18 @@ static func save(world: World, path: String = DEFAULT_PATH) -> Error:
 	if dir == null:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp))
 		return ERR_CANT_OPEN
+	if FileAccess.file_exists(path):
+		var cur_text := FileAccess.get_file_as_string(path)
+		var cur_json := JSON.new()
+		if cur_json.parse(cur_text) == OK and typeof(cur_json.data) == TYPE_DICTIONARY:
+			DirAccess.copy_absolute(ProjectSettings.globalize_path(path), ProjectSettings.globalize_path(path + ".bak"))
 	var err := dir.rename(tmp.get_file(), path.get_file())
+	if err != OK:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp))
 	return err
 
 
-static func load_world(db: ContentDB, errors: PackedStringArray, path: String = DEFAULT_PATH) -> World:
-	if not FileAccess.file_exists(path):
-		errors.append("no saved run")
-		return null
+static func _try_load_file(db: ContentDB, errors: PackedStringArray, path: String) -> World:
 	var text := FileAccess.get_file_as_string(path)
 	var json := JSON.new()
 	if json.parse(text) != OK:
@@ -46,6 +50,28 @@ static func load_world(db: ContentDB, errors: PackedStringArray, path: String = 
 	return World.from_dict(db, json.data, errors)
 
 
+static func load_world(db: ContentDB, errors: PackedStringArray, path: String = DEFAULT_PATH) -> World:
+	if not FileAccess.file_exists(path):
+		errors.append("no saved run")
+		return null
+	var primary_errs: PackedStringArray = []
+	var w := _try_load_file(db, primary_errs, path)
+	if w != null:
+		return w
+	var bak := path + ".bak"
+	if FileAccess.file_exists(bak):
+		var bak_errs: PackedStringArray = []
+		var bw := _try_load_file(db, bak_errs, bak)
+		if bw != null:
+			push_warning("SaveIO: primary save at %s failed (%s); recovered from backup %s" % [path, "; ".join(primary_errs), bak])
+			return bw
+	errors.append_array(primary_errs)
+	return null
+
+
 static func delete(path: String = DEFAULT_PATH) -> void:
 	if FileAccess.file_exists(path):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	var bak := path + ".bak"
+	if FileAccess.file_exists(bak):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(bak))

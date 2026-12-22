@@ -64,6 +64,15 @@ func test_t33_rivals_advance_deterministically_without_touching_world_rng() -> v
 	ok(Rivals.stamp_trace_on_floor(a, fm), "stamps rival_trace feature on floor")
 	ok(Ecology.label(fm.features[0]).find("footprints") >= 0, "Ecology labels rival footprint")
 
+	# Fallback scan works when m.rooms is empty (e.g. after save reload).
+	var fm_no_rooms := FloorMap.new()
+	fm_no_rooms.floor_id = tfid
+	fm_no_rooms.setup(6, 6)
+	fm_no_rooms.set_tile(Vector2i(4, 3), Tiles.FLOOR)
+	ok(Rivals.stamp_trace_on_floor(a, fm_no_rooms), "stamps rival_trace via floor fallback when rooms empty")
+	eq(int(fm_no_rooms.features[0]["x"]), 4, "fallback placed trace on valid floor x")
+	eq(int(fm_no_rooms.features[0]["y"]), 3, "fallback placed trace on valid floor y")
+
 
 func test_t41_echoes_parse_and_cap_to_floor_budget() -> void:
 	eq(Echoes.parse_morgue_text("").size(), 0, "blank morgue returns empty")

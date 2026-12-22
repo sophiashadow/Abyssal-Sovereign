@@ -132,6 +132,15 @@ static func stamp_trace_on_floor(w: World, m: FloorMap) -> bool:
 			spot = c
 			break
 	if spot.x < 0:
+		for y in m.height:
+			for x in m.width:
+				var c := Vector2i(x, y)
+				if m.get_tile(c) == Tiles.FLOOR and m.feature_at(c).is_empty():
+					spot = c
+					break
+			if spot.x >= 0:
+				break
+	if spot.x < 0:
 		return false
 	m.features.append({
 		"kind": "rival_trace",

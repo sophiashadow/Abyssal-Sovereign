@@ -80,3 +80,65 @@ func test_world_live_recorder_and_replay_to_step() -> void:
 	var end := Replay.replay_to_step(db(), rep, rep.commands.size())
 	ok(bool(end["ok"]), "final-step replay succeeded: %s" % String(end.get("error", "")))
 	eq(Replay.world_hash(end["world"]), live_hash, "live recorder replay matches final world hash identically")
+
+
+func test_replay_abandon_thread_cancel_and_content_fp() -> void:
+	var w := World.new_run(db(), 6262, "human", "fallen_knight", "RepEdge")
+	var rep := Replay.start(w)
+	w.replay_recorder = rep
+	# World hash excludes volatile UI-only log messages.
+	var h_before_log := Replay.world_hash(w)
+	w.log_msg("Purely cosmetic UI log line", "info")
+	eq(Replay.world_hash(w), h_before_log, "world_hash excludes volatile log array")
+
+	# Failed actions clear _rec_cmd and record nothing.
+	var m := w.current_floor()
+	var wall_dir := Vector2i.ZERO
+	for d in Grid.DIRS_8:
+		var p := w.player.pos + d
+		if m.in_bounds(p) and m.get_tile(p) == Tiles.WALL:
+			wall_dir = d
+			break
+	if wall_dir != Vector2i.ZERO:
+		ok(not w.player_move(wall_dir), "bump into wall returns false")
+		ok(w._rec_cmd.is_empty(), "failed player_move clears _rec_cmd")
+	eq(rep.commands.size(), 0, "no phantom commands recorded from failed actions")
+
+	# abandon_thread is recorded and replays identically.
+	var pool: Array = w.threads_state.get("pool", [])
+	if not pool.is_empty():
+		var tid := String(pool[0])
+		ok(w.discover_thread(tid), "discovered thread for abandon test")
+		ok(w.abandon_thread(tid), "abandon_thread succeeds")
+		eq(rep.commands.size(), 1, "abandon_thread recorded exactly 1 command")
+		eq(String(rep.commands[0]["a"]), "abandon_thread", "recorded action is abandon_thread")
+		var vres := Replay.verify(db(), rep)
+		# Note: discover_thread is not a player command, so test direct Replay.dispatch too.
+		var w2 := World.new_run(db(), 6262, "human", "fallen_knight", "RepEdge")
+		ok(w2.discover_thread(tid), "w2 discovered same thread")
+		ok(Replay.dispatch(w2, "abandon_thread", [tid]), "Replay.dispatch supports abandon_thread")
+		eq(Replay.world_hash(w2), Replay.world_hash(w), "abandon_thread reproduces identical world hash")
+		ok(vres != null, "verify returned dict")
+
+	# Tampered content_fp is rejected by Replay.verify().
+	var rep_fp := Replay.start(w)
+	rep_fp.header["content_fp"] = "deadbeef_wrong_fingerprint"
+	var fp_res := Replay.verify(db(), rep_fp)
+	ok(not bool(fp_res["ok"]), "rejects mismatched content_fp")
+	ok((fp_res["mismatches"] as Array).size() > 0 and String(fp_res["mismatches"][0]).contains("content fingerprint"), "reports content fingerprint mismatch")
+
+
+func test_tick_threads_auto_abandon_not_recorded() -> void:
+	var w := World.new_run(db(), 6263, "human", "fallen_knight", "AutoAb")
+	var pool: Array = w.threads_state.get("pool", [])
+	if pool.is_empty():
+		return
+	var tid := String(pool[0])
+	ok(w.discover_thread(tid), "discovered thread")
+	var rep := Replay.start(w)
+	w.replay_recorder = rep
+	w.depth = 5
+	w.turns = 400
+	w._tick_threads()
+	ok((w.threads_state["failed"] as Array).has(tid), "auto-abandon triggered by _tick_threads")
+	eq(rep.commands.size(), 0, "auto-abandon inside _tick_threads is not recorded as player command")

@@ -84,7 +84,7 @@ See [`docs/INSTALL.md`](docs/INSTALL.md) for OS save-directory locations, backup
 
 ## Core Features
 
-- **Deterministic Seeded Procedural Generation, Daily Seed & Morgue Files:** Every run seed generates `21` active dungeon floors per run (`7` main-spine floors + `14` randomly selected branch floors out of `28` total definitions) using `10` composable room archetypes, procedural traps/hazards/interactive sites, rolled item affixes (`46` affixes), per-run shuffled unknown consumable/scroll disguises, and a seeded `8`-thread narrative pool — sharing a seed reproduces the exact same labyrinth. Includes a 1-click **Daily Seed** (`daily:YYYY-MM-DD`), in-run **Copy Seed**, and automatic end-of-run plain-text **Morgue File** export (`user://morgues/` + **Final Moments** cause-of-death log & **Copy Morgue** button).
+- **Deterministic Seeded Procedural Generation, Daily Seed & Morgue Files:** Every run seed generates `21` active dungeon floors per run (`7` main-spine floors + `14` randomly selected branch floors out of `28` total definitions) using `11` composable room archetypes, procedural traps/hazards/interactive sites, rolled item affixes (`46` affixes), per-run shuffled unknown consumable/scroll disguises, and a seeded `8`-thread narrative pool — sharing a seed reproduces the exact same labyrinth. Includes a 1-click **Daily Seed** (`daily:YYYY-MM-DD`), in-run **Copy Seed**, and automatic end-of-run plain-text **Morgue File** export (`user://morgues/` + **Final Moments** cause-of-death log & **Copy Morgue** button).
 - **Deep Character Creation:** `8` Origins × `8` Callings (`64` combinations) and `104` talents across `24` talent trees, including Veil-Touched affinities and Mask stances.
 - **Seven Planetary Spheres (`28` Floors):** Descend from *Sphere 1 — Moon* through *Saturn*, spanning `86` monsters (`76` archetypes + `15` Sphere guardians and bosses) and side branches.
 - **Occult Ars Moriendi & Gear:** `165` base items, `46` affixes, `12` equipment sets, `26` named artifacts, `16` interactive Relics (repeatable Relic Work vs irreversible Transmutation), and inline `[▲]/[▼]/[?]/[☠]` inventory comparison tags.
@@ -116,7 +116,7 @@ Players do **not** need Godot installed — use the prebuilt releases above. For
 # Fetch pinned Godot 4.7.2.stable locally into .tools/godot (add --templates for exports, --run to launch)
 ./tools/setup_godot.sh --run
 
-# Run the full automated unit, determinism, save-migration, content, audio, asset, UX, & stability suite (231 tests)
+# Run the full automated unit, determinism, save-migration, content, audio, asset, UX, & stability suite (298+ tests)
 ./tools/test.sh
 
 # Run full regression + UI smoke + adversarial UI bounds checks + platform exports

@@ -242,3 +242,100 @@ func test_squad_pick_complements_first_role() -> void:
 	var one_role := [{"id": "ghoul", "weight": 1}, {"id": "warren_rat", "weight": 1}]
 	var roles2 := {"ghoul": "melee", "warren_rat": "melee"}
 	ok(roles2.has(DungeonGen._squad_pick(one_role, roles2, ["melee"], rng)), "single-role tables fall back to the full table")
+
+
+func test_ai_boss_no_flee_support_protect_and_flank_orbit() -> void:
+	# 1. Boss/unique at low HP never picks GOAL_FLEE.
+	var wb := TestHelpers.ascii_world([
+		"#########",
+		"#@...k..#",
+		"#.......#",
+		"#########",
+	], {"k": "marshal_krell"}, "human", "fallen_knight", 71)
+	var boss := TestHelpers.monster(wb, "marshal_krell")
+	boss.hp = 1
+	boss.awake = true
+	wb.update_fov()
+	ok(wb._monster_ai_goal(boss, true) != World.GOAL_FLEE, "boss never chooses GOAL_FLEE at low HP")
+
+	# 2. Non-support monster does not choose GOAL_PROTECT; support monster does.
+	var wp := TestHelpers.ascii_world([
+		"#########",
+		"#@...gsc#",
+		"#.......#",
+		"#########",
+	], {"g": "ghoul", "s": "catalogued_dead", "c": "inquisition_cantor"}, "human", "fallen_knight", 72)
+	var injured := TestHelpers.monster(wp, "catalogued_dead")
+	injured.hp = 1
+	var ghoul := TestHelpers.monster(wp, "ghoul")
+	var cantor := TestHelpers.monster(wp, "inquisition_cantor")
+	wp.update_fov()
+	ok(wp._monster_ai_goal(ghoul, true) != World.GOAL_PROTECT, "non-support ghoul does not pick GOAL_PROTECT")
+	ghoul.hp = 0
+	wp.current_floor().actors.erase(ghoul)
+	eq(wp._monster_ai_goal(cantor, true), World.GOAL_PROTECT, "support cantor picks GOAL_PROTECT for injured ally")
+
+	# 3. _ai_flank_step keeps qd <= dist (orbits/closes, never walks away).
+	var wf := TestHelpers.ascii_world([
+		"###########",
+		"#@........#",
+		"#...g.....#",
+		"#.....r...#",
+		"#.........#",
+		"###########",
+	], {"g": "ghoul", "r": "warren_rat"}, "human", "fallen_knight", 73)
+	var rat := TestHelpers.monster(wf, "warren_rat")
+	var dist_before := Grid.chebyshev(rat.pos, wf.player.pos)
+	var step := wf._ai_flank_step(rat, wf.current_floor())
+	ok(Grid.chebyshev(step, wf.player.pos) <= dist_before, "flank step keeps distance <= current (%d -> %d)" % [dist_before, Grid.chebyshev(step, wf.player.pos)])
+
+
+func test_dist_map_invalidated_on_door_lever_and_sealed_unlock() -> void:
+	# 1. Secret door opening invalidates _player_dist_pos.
+	var ws := TestHelpers.ascii_world([
+		"#######",
+		"#@.#..#",
+		"#..#..#",
+		"#######",
+	], {}, "human", "fallen_knight", 81)
+	var ms := ws.current_floor()
+	var sdoor := Vector2i(3, 1)
+	ms.features.append({"x": sdoor.x, "y": sdoor.y, "kind": "secret_door", "sub": "", "revealed": true, "used": false})
+	var _d0 := ws.player_distance_map()
+	eq(ws._player_dist_pos, ws.player.pos, "distance map cached at player pos")
+	ws._open_secret_door(sdoor)
+	ok(ws._player_dist_pos != ws.player.pos, "secret door open invalidates _player_dist_pos")
+
+	# 2. Override lever toggle invalidates _player_dist_pos.
+	var wl := TestHelpers.ascii_world([
+		"#######",
+		"#@.#..#",
+		"#..#..#",
+		"#######",
+	], {}, "human", "fallen_knight", 82)
+	var ml := wl.current_floor()
+	var lpos := Vector2i(2, 1)
+	var gpos := Vector2i(3, 1)
+	ml.features.append({"x": lpos.x, "y": lpos.y, "kind": "override_lever", "sub": "", "link_id": "p1", "revealed": true, "used": false})
+	ml.features.append({"x": gpos.x, "y": gpos.y, "kind": "portcullis", "sub": "", "link_id": "p1", "open": false, "revealed": true, "used": false})
+	var _dl := wl.player_distance_map()
+	eq(wl._player_dist_pos, wl.player.pos, "distance map cached before lever toggle")
+	ok(wl.player_interact(lpos), "override lever toggled")
+	ok(wl._player_dist_pos != wl.player.pos, "override lever invalidates _player_dist_pos")
+
+	# 3. Guardian death unlocking DOOR_SEALED invalidates _player_dist_pos.
+	var wd := TestHelpers.ascii_world([
+		"#######",
+		"#@.g#.#",
+		"#######",
+	], {"g": "ghoul"}, "human", "fallen_knight", 83)
+	var md := wd.current_floor()
+	var guard := TestHelpers.monster(wd, "ghoul")
+	guard.tags.append("guardian")
+	md.exit_pos = Vector2i(4, 1)
+	md.set_tile(md.exit_pos, Tiles.DOOR_SEALED)
+	var _dd := wd.player_distance_map()
+	eq(wd._player_dist_pos, wd.player.pos, "distance map cached before sealed door unlock")
+	wd._kill_monster(guard)
+	ok(wd._player_dist_pos != wd.player.pos, "sealed door unlock invalidates _player_dist_pos")
+	eq(md.get_tile(md.exit_pos), Tiles.DOOR_OPEN, "sealed door opened")

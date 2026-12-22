@@ -71,6 +71,10 @@ var _codex_tab: String = "overview"
 var _last_replay: Replay = null
 var _last_replay_hash: String = ""
 var _replay_step: int = 0
+var _replay_world: World = null
+var _replay_step_idx: int = -1
+var _replay_last_cmd: Dictionary = {}
+var _replay_err: String = ""
 var _replay_playing: bool = false
 var _replay_timer: Timer = null
 var _hover_active: bool = false
@@ -4867,6 +4871,7 @@ func _show_end() -> void:
 	share_row.add_child(end_seed_btn)
 	col.add_child(share_row)
 	_stop_replay_timer()
+	_reset_replay_cache()
 	if world.replay_recorder != null and not world.replay_recorder.commands.is_empty():
 		_last_replay = world.replay_recorder
 		_last_replay_hash = Replay.world_hash(world)
@@ -4878,11 +4883,13 @@ func _show_end() -> void:
 		var watch_btn := _btn("Watch Replay (%d steps)" % _last_replay.commands.size(), func() -> void:
 			_replay_step = 0
 			_replay_playing = false
+			_reset_replay_cache()
 			_show_replay())
 		_overlay_bind(watch_btn, Explain.make("Post-Run Omniscience Replay", "Steps through the deterministic command log with full-floor visibility to review awareness, positioning, and key turns.", "", "Read-only — never alters Morgue or Codex", Palette.FALSE_SUN))
 		col.add_child(watch_btn)
 	var again := _btn("New run", func() -> void:
 		_stop_replay_timer()
+		_reset_replay_cache()
 		world = null
 		_last_replay = null
 		_last_replay_hash = ""
@@ -4890,11 +4897,19 @@ func _show_end() -> void:
 	col.add_child(again)
 	col.add_child(_btn("Title", func() -> void:
 		_stop_replay_timer()
+		_reset_replay_cache()
 		world = null
 		_last_replay = null
 		_last_replay_hash = ""
 		_show_title()))
 	again.call_deferred("grab_focus")
+
+
+func _reset_replay_cache() -> void:
+	_replay_world = null
+	_replay_step_idx = -1
+	_replay_last_cmd = {}
+	_replay_err = ""
 
 
 func _stop_replay_timer() -> void:
@@ -4960,25 +4975,45 @@ func _show_replay() -> void:
 		_show_end()
 	var total := _last_replay.commands.size()
 	_replay_step = clampi(_replay_step, 0, total)
-	var res := Replay.replay_to_step(db, _last_replay, _replay_step)
-	var rw: World = res.get("world", null)
+	if _replay_world == null or _replay_step < _replay_step_idx or _replay_step_idx < 0:
+		var res := Replay.replay_to_step(db, _last_replay, _replay_step)
+		_replay_world = res.get("world", null)
+		_replay_step_idx = int(res.get("step", 0))
+		_replay_last_cmd = res.get("last_cmd", {})
+		_replay_err = String(res.get("error", ""))
+	else:
+		_replay_err = ""
+		while _replay_step_idx < _replay_step:
+			var cmd: Dictionary = _last_replay.commands[_replay_step_idx]
+			var act := String(cmd.get("a", ""))
+			var args: Array = cmd.get("args", [])
+			if not Replay.dispatch(_replay_world, act, args):
+				_replay_err = "cmd %d (%s) failed at turn %d" % [_replay_step_idx, act, _replay_world.turns]
+				break
+			_replay_last_cmd = cmd
+			_replay_step_idx += 1
+		var cur_f := _replay_world.current_floor()
+		if cur_f != null:
+			cur_f.visible.fill(1)
+	var rw: World = _replay_world
 	if rw == null:
-		col.add_child(_label("Unable to reconstruct replay: %s" % String(res.get("error", "unknown")), Palette.ALERT, 0.86))
+		col.add_child(_label("Unable to reconstruct replay: %s" % (_replay_err if _replay_err != "" else "unknown"), Palette.ALERT, 0.86))
 		col.add_child(_btn("Back to Summary", func() -> void:
 			_stop_replay_timer()
+			_reset_replay_cache()
 			_show_end()))
 		return
-	var lcmd: Dictionary = res.get("last_cmd", {})
+	var lcmd: Dictionary = _replay_last_cmd
 	var cmd_txt := "Start of run" if lcmd.is_empty() else ("%s %s" % [String(lcmd.get("a", "")), str(lcmd.get("args", []))])
 	var hdr := "Step %d / %d  ·  Turn %d  ·  Depth %d (%s)  ·  HP %d/%d  ·  %s" % [
-		int(res["step"]), total, rw.turns, rw.depth,
+		_replay_step_idx, total, rw.turns, rw.depth,
 		String(rw.current_floor_def().get("name", rw.floor_id)),
 		rw.player.hp, rw.player.stat("max_hp"), cmd_txt,
 	]
 	col.add_child(_label(hdr, Palette.GOLD, 0.84))
-	if not String(res.get("error", "")).is_empty():
-		col.add_child(_label("Replay error: %s" % String(res["error"]), Palette.ALERT, 0.8))
-	elif int(res["step"]) == total and _last_replay_hash != "":
+	if not _replay_err.is_empty():
+		col.add_child(_label("Replay error: %s" % _replay_err, Palette.ALERT, 0.8))
+	elif _replay_step_idx == total and _last_replay_hash != "":
 		var cur_h := Replay.world_hash(rw)
 		var matched := cur_h == _last_replay_hash
 		col.add_child(_label("SHA-256: %s" % ("verified bit-identical" if matched else "mismatch (live state differed, e.g. echo)"), Palette.GOOD if matched else Palette.FALSE_SUN, 0.78))

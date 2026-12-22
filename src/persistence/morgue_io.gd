@@ -20,10 +20,17 @@ static func save(text: String, seed_val: int, won: bool, dir_path: String = DIR)
 	if f == null:
 		return ""
 	f.store_string(text)
+	f.flush()
+	var werr := f.get_error()
 	f.close()
+	if werr != OK:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp_path))
+		return ""
 	var dir := DirAccess.open(abs_dir)
 	if dir == null:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp_path))
 		return ""
 	if dir.rename(tmp_path.get_file(), file_name) != OK:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp_path))
 		return ""
 	return final_path
