@@ -158,3 +158,49 @@ func test_active_floor_threat_and_aspect_artifact_reward() -> void:
 	if aspect != null:
 		w._kill_monster(aspect)
 		eq(String(w.cosmology_state["artifacts"]["ash_sinew_of_etna"]["status"]), "held_player", "slaying aspect claims its legendary artifact")
+
+
+func test_mythic_shrine_investigate_xp_only_once() -> void:
+	var w := TestHelpers.ascii_world([
+		"#######",
+		"#@....#",
+		"#.....#",
+		"#######",
+	], {}, "human", "occultist", 55601)
+	var m := w.current_floor()
+	var s1 := Vector2i(2, 1)
+	var s2 := Vector2i(1, 2)
+	m.features.append({"x": s1.x, "y": s1.y, "kind": "mythic_shrine", "sub": "marduk", "revealed": true, "used": false})
+	m.features.append({"x": s2.x, "y": s2.y, "kind": "mythic_shrine", "sub": "marduk", "revealed": true, "used": false})
+	var xp0 := w.player.xp
+	ok(w.player_interact(s1, "investigate"), "first shrine investigate succeeds")
+	eq(w.player.xp, xp0 + 10, "first discovery grants +10 XP")
+	ok(bool(m.features[0].get("investigated", false)), "shrine marked investigated")
+	ok(w.player_interact(s1, "investigate"), "repeat investigate consumes turn cleanly")
+	eq(w.player.xp, xp0 + 10, "repeat investigate on same shrine grants 0 XP")
+	ok(w.player_interact(s2, "investigate"), "second shrine for same entity succeeds")
+	eq(w.player.xp, xp0 + 10, "second shrine for already-discovered entity grants 0 XP")
+
+
+func test_worship_knowledge_requires_resource() -> void:
+	var w := World.new_run(db(), 55602, "human", "occultist", "Scholar")
+	w.player.resource = 1
+	var fail_res := Cosmology.worship(w, "marduk", "knowledge")
+	ok(not bool(fail_res["ok"]), "knowledge offering rejected when resource < 2")
+	eq(w.player.resource, 1, "resource untouched on rejected knowledge offering")
+	eq(Cosmology.favor_of(w.cosmology_state, "marduk"), 0, "no favor granted on rejected offering")
+	w.player.resource = 2
+	var ok_res := Cosmology.worship(w, "marduk", "knowledge")
+	ok(bool(ok_res["ok"]), "knowledge offering succeeds at resource == 2")
+	eq(w.player.resource, 0, "knowledge offering deducts 2 resource")
+	eq(Cosmology.favor_of(w.cosmology_state, "marduk"), 2, "knowledge offering grants +2 favor")
+
+
+func test_cosmology_guards_empty_dicts() -> void:
+	var w := World.new_run(db(), 55603, "human", "occultist", "EmptyCosmo")
+	w.cosmology_state = Cosmology.empty_state(55603)
+	ok(not bool(Cosmology.worship(w, "marduk", "prayer")["ok"]), "worship guards empty entities dict")
+	ok(not bool(Cosmology.invoke_miracle(w, "marduk")["ok"]), "invoke_miracle guards empty entities dict")
+	ok(not Cosmology.claim_artifact(w, "vessel_of_sweet_abzu", "test"), "claim_artifact guards empty artifacts dict")
+	var feat := {"x": w.player.pos.x, "y": w.player.pos.y, "kind": "super_mob_trace", "sub": "ashscale_sovereign", "revealed": true, "used": false}
+	ok(not Cosmology.encounter_super_mob(w, "ashscale_sovereign", "investigate", w.player.pos, feat), "encounter_super_mob guards empty super_mobs dict")

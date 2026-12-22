@@ -50,6 +50,18 @@ static func problems(d: Dictionary, db: ContentDB) -> PackedStringArray:
 		out.append("conduct state is malformed")
 	if typeof(d.get("floor_id")) != TYPE_STRING or not db.has("floors", String(d.get("floor_id", ""))):
 		out.append("floor_id is missing or unknown")
+	elif typeof(d.get("player")) == TYPE_DICTIONARY and typeof(d.get("floors")) == TYPE_DICTIONARY:
+		var cfid := String(d.get("floor_id", ""))
+		if (d["floors"] as Dictionary).has(cfid) and typeof(d["floors"][cfid]) == TYPE_DICTIONARY:
+			var cf: Dictionary = d["floors"][cfid]
+			var cw := int(cf.get("w", 0))
+			var ch := int(cf.get("h", 0))
+			var pd: Dictionary = d["player"]
+			if cw > 0 and ch > 0 and pd.has("x") and pd.has("y"):
+				var px := int(pd["x"])
+				var py := int(pd["y"])
+				if px < 0 or px >= cw or py < 0 or py >= ch:
+					out.append("player position (%d, %d) is out of bounds for floor '%s' (%dx%d)" % [px, py, cfid, cw, ch])
 	if typeof(d.get("atlas")) != TYPE_DICTIONARY or typeof(d.get("visited_floors")) != TYPE_ARRAY or int(d.get("max_sphere_reached", 0)) < 1:
 		out.append("atlas or visited_floors state is malformed")
 	else:
@@ -189,6 +201,11 @@ static func _floor(v: Variant, db: ContentDB, where: String, out: PackedStringAr
 	if _list(v["actors"], where + " actors", out):
 		for a in v["actors"]:
 			_actor(a, db, where + " actor", out)
+			if typeof(a) == TYPE_DICTIONARY and a.has("x") and a.has("y"):
+				var ax := int(a["x"])
+				var ay := int(a["y"])
+				if ax < 0 or ax >= w_i or ay < 0 or ay >= h_i:
+					out.append("%s actor position (%d, %d) is out of bounds (%dx%d)" % [where, ax, ay, w_i, h_i])
 	if _list(v["items"], where + " items", out):
 		for it in v["items"]:
 			_item(it, db, where + " item", out)

@@ -231,6 +231,11 @@ func test_v12_save_migrates_to_v13() -> void:
 	ok(w2 != null, "migrated v12 world loaded")
 	if w2 != null:
 		ok(Cosmology.is_valid_state(w2.cosmology_state), "cosmology_state backfilled validly")
+		ok(not (w2.cosmology_state["entities"] as Dictionary).is_empty(), "migrated v12 cosmology entities initialized")
+		ok(not (w2.cosmology_state["super_mobs"] as Dictionary).is_empty(), "migrated v12 cosmology super_mobs initialized")
+		ok(not (w2.cosmology_state["factions"] as Dictionary).is_empty(), "migrated v12 cosmology factions initialized")
+		ok(not (w2.cosmology_state["artifacts"] as Dictionary).is_empty(), "migrated v12 cosmology artifacts initialized")
+		ok(bool(Cosmology.worship(w2, "marduk", "prayer")["ok"]), "worship works immediately after v12->v15 migration before turn 50")
 
 
 func test_v13_save_migrates_to_v14() -> void:
@@ -388,3 +393,36 @@ func test_unreadable_file_is_rejected() -> void:
 		_expect_rejected(d, what)
 	ok(SaveIO.load_world(db(), errors, TEST_PATH) == null, "missing file")
 	eq(errors[0] if errors.size() > 0 else "", "no saved run", "explained")
+
+
+func test_save_io_backup_recovery_and_bounds_check() -> void:
+	var w1 := World.new_run(db(), 7171, "human", "fallen_knight", "BackupOne")
+	var w2 := World.new_run(db(), 7172, "cambion", "occultist", "BackupTwo")
+	SaveIO.delete(TEST_PATH)
+	eq(SaveIO.save(w1, TEST_PATH), OK, "saved primary w1")
+	eq(SaveIO.save(w2, TEST_PATH), OK, "saved w2 (backs up w1 to .bak)")
+	ok(FileAccess.file_exists(TEST_PATH + ".bak"), ".bak file created on overwrite")
+	ok(not FileAccess.file_exists(TEST_PATH + ".tmp"), "no .tmp left behind")
+	# Corrupt primary save and verify recovery from .bak.
+	var cf := FileAccess.open(TEST_PATH, FileAccess.WRITE)
+	cf.store_string("{corrupt")
+	cf.close()
+	var errors: PackedStringArray = []
+	var recovered := SaveIO.load_world(db(), errors, TEST_PATH)
+	ok(recovered != null, "recovered from .bak when primary is corrupt")
+	if recovered != null:
+		eq(recovered.run_seed, 7171, "recovered backup matches prior good save w1")
+	SaveIO.delete(TEST_PATH)
+	ok(not FileAccess.file_exists(TEST_PATH), "primary deleted")
+	ok(not FileAccess.file_exists(TEST_PATH + ".bak"), ".bak deleted on SaveIO.delete")
+
+	# SaveCheck rejects out-of-bounds player and floor actor positions.
+	var base := _through_json(w1)
+	var d_player := base.duplicate(true)
+	d_player["player"]["x"] = -1
+	_expect_rejected(d_player, "player x out of bounds")
+	var d_actor := base.duplicate(true)
+	var fid := String(d_actor["floor_id"])
+	if (d_actor["floors"][fid]["actors"] as Array).size() > 0:
+		d_actor["floors"][fid]["actors"][0]["y"] = int(d_actor["floors"][fid]["h"]) + 5
+		_expect_rejected(d_actor, "floor actor y out of bounds")

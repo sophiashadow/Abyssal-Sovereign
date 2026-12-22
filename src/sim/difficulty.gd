@@ -1,8 +1,9 @@
 class_name Difficulty
 extends RefCounted
 ## M7.8 run profiles. A profile changes how floors are populated and what the
-## pack starts with. It never multiplies creature or player stats, and it never
-## touches the combat rules, so permadeath and every mechanic are identical.
+## pack starts with; Adversary and Sovereign also scale monster HP, accuracy,
+## and bonus damage via World._apply_difficulty_scaling(). Combat rules and
+## permadeath are identical across profiles.
 ##
 ## Exile is the neutral profile: apply_to_floor returns the floor definition
 ## unchanged, so an Exile run generates exactly what it did before profiles.

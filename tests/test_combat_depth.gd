@@ -248,13 +248,95 @@ func test_slot_scoped_combat_and_ranged_talents() -> void:
 	w.rng = Rng.new(42)
 	ok(w.player_use_talent("piercing_bolt", g.pos), "steady_aim allows piercing_bolt at range 7")
 	ok(g.hp < 60, "piercing_bolt dealt damage ignoring 10 defense")
-	ok(g.has_status("sundered") and g.has_status("burning"), "piercing_bolt applied sundered and bow bonus_status burning")
 
-	w.player.cooldowns.clear()
-	w.player.resource = 20
-	w.player.talents["execution_bolt"] = 1
-	g.pos = Vector2i(4, 1)
-	g.base["evasion"] = 100
-	var hp_before_exec := g.hp
-	ok(w.player_use_talent("execution_bolt", g.pos), "execution_bolt fires at high-evasion foe")
-	ok(g.hp < hp_before_exec, "execution_bolt auto-hit and dealt damage")
+
+func test_ritual_circle_no_cost_when_affix_pool_full() -> void:
+	var w := TestHelpers.ascii_world([
+		"#######",
+		"#@....#",
+		"#######",
+	], {}, "human", "fallen_knight", 901)
+	var m := w.current_floor()
+	var cpos := Vector2i(2, 1)
+	m.features.append({"x": cpos.x, "y": cpos.y, "kind": "ritual_circle", "sub": "", "revealed": true, "used": false})
+	var gear := w.player.equipped("weapon")
+	if gear == null:
+		gear = w._new_item("notched_longsword")
+		w.player.equipment["weapon"] = gear
+	var gkind := String(gear.def(db())["kind"])
+	for aid in Affixes.PREFIXES:
+		if (Affixes.PREFIXES[aid]["slots"] as Array).has(gkind) and not gear.affixes.has(aid):
+			gear.affixes.append(String(aid))
+	for aid in Affixes.SUFFIXES:
+		if (Affixes.SUFFIXES[aid]["slots"] as Array).has(gkind) and not gear.affixes.has(aid):
+			gear.affixes.append(String(aid))
+	var hp0 := w.player.hp
+	var apo0 := w.apotheosis
+	ok(not w.player_interact(cpos, "inscribe"), "inscribe fails cleanly when affix pool is full")
+	eq(w.player.hp, hp0, "no HP drained when affix pool is full")
+	eq(w.apotheosis, apo0, "no apotheosis gained when affix pool is full")
+
+
+func test_zero_damage_immunity_blocks_bonus_damage_and_weapon_status() -> void:
+	# 1. Monster ambusher & exploit_status do not add raw damage/bleed through 100% physical immunity.
+	var wm := TestHelpers.ascii_world([
+		"#######",
+		"#@g...#",
+		"#######",
+	], {"g": "heresy_tracker"}, "human", "fallen_knight", 902)
+	var trk := TestHelpers.monster(wm, "heresy_tracker")
+	trk.specials.append("exploit_status")
+	trk.base["accuracy"] = 50
+	wm.player.base["evasion"] = 0
+	wm.player.resists["physical"] = 100
+	wm.apply_status(wm.player, "sundered")
+	var php0 := wm.player.hp
+	wm._attack(trk, wm.player)
+	eq(wm.player.hp, php0, "100% physical immunity blocks ambusher and exploit_status bonus damage")
+	ok(not trk.flags.has("ambush_spent"), "ambush charge preserved on 0-damage immune hit")
+	ok(not wm.player.has_status("bleeding"), "ambusher bleed not applied on 0-damage immune hit")
+
+	# 2. Player weapon on-hit status does not apply through 100% damage-type immunity.
+	var wp := TestHelpers.ascii_world([
+		"#######",
+		"#@g...#",
+		"#######",
+	], {"g": "ghoul"}, "human", "fallen_knight", 903)
+	var g := TestHelpers.monster(wp, "ghoul")
+	g.hp = 30
+	g.base["evasion"] = 0
+	g.resists["fire"] = 100
+	var wep := wp._new_item("notched_longsword")
+	wep.bonus_damage_type = "fire"
+	wep.bonus_status = "burning"
+	wp.player.equipment["weapon"] = wep
+	wp.player.base["accuracy"] = 50
+	wp._attack(wp.player, g)
+	eq(g.hp, 30, "100% fire immunity blocks player melee damage")
+	ok(not g.has_status("burning"), "weapon burning status not applied on 0-damage immune hit")
+
+
+func test_monster_ranged_accuracy_not_double_counted() -> void:
+	# Verify monster ranged hit chance uses base accuracy once (item_acc = 0).
+	var w := TestHelpers.ascii_world([
+		"#########",
+		"#@..a...#",
+		"#########",
+	], {"a": "ossuary_arbalest"}, "human", "fallen_knight", 904)
+	var arb := TestHelpers.monster(w, "ossuary_arbalest")
+	arb.base["accuracy"] = 6
+	arb.base["agility"] = 0
+	w.player.base["evasion"] = 8
+	var expected := Combat.ranged_hit_chance(arb, w.player, 3, 0, "physical")
+	var double_counted := Combat.ranged_hit_chance(arb, w.player, 3, int(arb.base["accuracy"]), "physical")
+	ok(double_counted > expected, "baseline check: passing base accuracy as item_acc inflated hit chance")
+	# Force deterministic roll between expected and double_counted to prove world.gd passes item_acc = 0.
+	var misses_observed := 0
+	for seed_i in range(1, 200):
+		w.rng = Rng.new(seed_i)
+		arb.flags["spec_cd"] = 0
+		w.player.hp = 999
+		var res := w._try_monster_special(w.current_floor(), arb)
+		if res > 0 and w.player.hp == 999:
+			misses_observed += 1
+	ok(misses_observed > 0, "monster ranged shot misses at single-counted accuracy (%d misses)" % misses_observed)

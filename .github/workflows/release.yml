@@ -7,10 +7,10 @@ on:
   workflow_dispatch:
     inputs:
       version_tag:
-        description: "Release tag (e.g. v1.0.0-rc.4)"
+        description: "Release tag (e.g. v1.0.0-rc.7)"
         required: true
         type: string
-        default: "v1.0.0-rc.4"
+        default: "v1.0.0-rc.7"
       publish_release:
         description: "Create or update GitHub Release (leave false for dry-run artifacts only)"
         required: false

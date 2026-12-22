@@ -864,6 +864,10 @@ func _flush_rec() -> void:
 	_rec_cmd.clear()
 
 
+func _rec_cancel() -> void:
+	_rec_cmd.clear()
+
+
 func player_move(dir: Vector2i) -> bool:
 	if state != State.PLAYING or dir == Vector2i.ZERO:
 		return false
@@ -873,6 +877,7 @@ func player_move(dir: Vector2i) -> bool:
 	var other := m.actor_at(target)
 	if other != null and other != player:
 		if not m.can_step(player.pos, target):
+			_rec_cancel()
 			return false
 		if telemetry != null:
 			telemetry.on_action(self, "melee")
@@ -881,15 +886,18 @@ func player_move(dir: Vector2i) -> bool:
 	if player.has_status("pinned"):
 		var rem := player.status_turns("pinned")
 		log_msg("You are shackled in place (%d %s left) — press Space or '.' to advance a turn, strike an adjacent foe, shoot, or blink free." % [rem, "turn" if rem == 1 else "turns"], "danger")
+		_rec_cancel()
 		return false
 	if m.get_tile(target) == Tiles.DOOR_SEALED:
 		log_msg("The Unwritten Door will not open while its warden stands.", "info")
+		_rec_cancel()
 		return false
 	var feat_ahead := m.revealed_feature_at(target)
 	if feat_ahead.get("kind", "") == "secret_door" and not bool(feat_ahead.get("used", false)):
 		_open_secret_door(target)
 		return _finish_player_action(COST_ITEM)
 	if not m.can_step(player.pos, target):
+		_rec_cancel()
 		return false
 	var move_cost := COST_MOVE + (25 if m.get_tile(target) == Tiles.WATER_SHALLOW else 0)
 	var old_pos := player.pos
@@ -922,6 +930,7 @@ func player_pickup(skip_dropped: bool = false) -> bool:
 	var here := current_floor().items_at(player.pos)
 	if here.is_empty():
 		log_msg("There is nothing here to take.")
+		_rec_cancel()
 		return false
 	var it: Item = null
 	for cand in here:
@@ -930,9 +939,11 @@ func player_pickup(skip_dropped: bool = false) -> bool:
 		it = cand
 		break
 	if it == null:
+		_rec_cancel()
 		return false # only the player's own drops are here; nothing to auto-take
 	if not _can_carry(player, it):
 		log_msg("Your pack is full.", "danger")
+		_rec_cancel()
 		return false
 	current_floor().items.erase(it)
 	var shown := item_name(it)
@@ -950,6 +961,7 @@ func player_pickup_all(skip_dropped: bool = true) -> int:
 	_rec_start("pickup_all", [skip_dropped])
 	var here := current_floor().items_at(player.pos)
 	if here.is_empty():
+		_rec_cancel()
 		return 0
 	var taken := 0
 	var last_name := ""
@@ -968,6 +980,7 @@ func player_pickup_all(skip_dropped: bool = true) -> int:
 	if taken == 0:
 		if full:
 			log_msg("Your pack is full.", "danger")
+		_rec_cancel()
 		return 0
 	if taken == 1:
 		log_msg("You take the %s." % last_name, "good")
@@ -1004,6 +1017,7 @@ func player_drop_many(indices: Array) -> int:
 		if idx >= 0 and idx < player.inventory.size():
 			uniq[idx] = true
 	if uniq.is_empty():
+		_rec_cancel()
 		return 0
 	var sorted_idx: Array[int] = []
 	for k in uniq:
@@ -1060,6 +1074,8 @@ func player_use_at(index: int, target_pos: Vector2i = Vector2i(-1, -1)) -> bool:
 				conduct_melee_only = false
 			if telemetry != null:
 				telemetry.on_action(self, "consumable")
+		if not acted:
+			_rec_cancel()
 		return acted
 	if String(d["kind"]) == "relic":
 		return player_work_relic(index)
@@ -1068,6 +1084,7 @@ func player_use_at(index: int, target_pos: Vector2i = Vector2i(-1, -1)) -> bool:
 	if old != null and old.buc == "cursed":
 		identify_item(old)
 		log_msg("The cursed %s will not let go! Read a scroll of unbinding or break the chain." % item_name(old), "danger")
+		_rec_cancel()
 		return false
 	var was_unid := not it.identified
 	identify_item(it)
@@ -1142,22 +1159,26 @@ func player_fire(target_pos: Vector2i = Vector2i(-1, -1)) -> bool:
 	var w := player.equipped("ranged")
 	if w == null:
 		log_msg("You have no ranged weapon equipped.", "info")
+		_rec_cancel()
 		return false
 	var d := w.def(db)
 	var max_range := int(d.get("range", 5)) + (1 if player.has_trait("steady_aim") else 0)
 	var tpos := _resolve_target_pos(target_pos, max_range, true)
 	if tpos.x < 0:
 		log_msg("No target in range.", "info")
+		_rec_cancel()
 		return false
 	var m := current_floor()
 	var dist := Grid.chebyshev(player.pos, tpos)
 	if dist == 0 or dist > max_range or not m.is_visible(tpos):
 		log_msg("Target is out of range or sight.", "info")
+		_rec_cancel()
 		return false
 	var tr := projectile_trace(player.pos, tpos, max_range)
 	var foe: Actor = tr["hit_actor"]
 	if tr["blocked"] and foe == null:
 		log_msg("Your line of fire is blocked.", "info")
+		_rec_cancel()
 		return false
 	# Conduct (T1.5): a ranged shot is not a basic melee attack.
 	conduct_melee_only = false
@@ -1500,6 +1521,7 @@ func player_work_relic(index: int) -> bool:
 	var it := player.inventory[index]
 	var d := it.def(db)
 	if String(d["kind"]) != "relic":
+		_rec_cancel()
 		return false
 	_tel("relic_worked", it.template_id)
 	var sid := String(d["work_status"])
@@ -1508,9 +1530,11 @@ func player_work_relic(index: int) -> bool:
 		cost = maxi(1, cost - 1)
 	if player.has_status(sid):
 		log_msg("The %s is already active." % d["name"])
+		_rec_cancel()
 		return false
 	if cost > 0 and player.hp <= cost:
 		log_msg("You lack the blood to work the %s." % d["name"], "danger")
+		_rec_cancel()
 		return false
 	if telemetry != null:
 		telemetry.on_relic(self, "work", it.template_id)
@@ -1559,6 +1583,7 @@ func player_transmute_relic(index: int) -> bool:
 	var it := player.inventory[index]
 	var d := it.def(db)
 	if String(d["kind"]) != "relic":
+		_rec_cancel()
 		return false
 	var mods: Dictionary = d.get("transmute_mods", {})
 	_tel("relic_transmuted", it.template_id)
@@ -1585,13 +1610,16 @@ func player_unequip(slot: String) -> bool:
 	_rec_start("unequip", [slot])
 	var it := player.equipped(slot)
 	if it == null:
+		_rec_cancel()
 		return false
 	if it.buc == "cursed":
 		it.identified = true
 		log_msg("The cursed %s refuses to come off!" % item_name(it), "danger")
+		_rec_cancel()
 		return false
 	if player.inventory.size() >= Actor.INVENTORY_LIMIT:
 		log_msg("Your pack is full.", "danger")
+		_rec_cancel()
 		return false
 	player.equipment.erase(slot)
 	player.inventory.append(it)
@@ -1632,8 +1660,10 @@ func player_descend_gate(method: String) -> bool:
 	var tid := _gate_target_id()
 	if tid == "":
 		log_msg("There are no stairs here.")
+		_rec_cancel()
 		return false
 	if not GATE_METHODS.has(method):
+		_rec_cancel()
 		return false
 	var first_visit := not floors.has(tid)
 	if first_visit:
@@ -1717,6 +1747,7 @@ func player_stairs() -> bool:
 	if not pt.is_empty():
 		var tid := String(pt.get("target", ""))
 		if tid == "" or not db.has("floors", tid):
+			_rec_cancel()
 			return false
 		if int(db.floor_def(tid).get("depth", depth)) > depth:
 			return player_descend_gate("stormed")
@@ -1733,11 +1764,13 @@ func player_stairs() -> bool:
 	if t == Tiles.STAIRS_UP:
 		if depth == 1:
 			log_msg("Above is the Architect's daylight. You did not come down here to go back.")
+			_rec_cancel()
 			return false
 		_enter_floor(depth - 1, false)
 		log_msg("You climb back to %s." % current_floor_def().get("name", "the floor above"), "lore")
 		return _finish_player_action(COST_STAIRS)
 	log_msg("There are no stairs here.")
+	_rec_cancel()
 	return false
 
 
@@ -1798,14 +1831,17 @@ func player_switch_mask(mask_id: String) -> bool:
 		return false
 	_rec_start("mask", [mask_id])
 	if player.mask == mask_id:
+		_rec_cancel()
 		return false
 	if mask_id != "bare_face" and player.mask_seized_turns() > 0:
 		log_msg("Your Mask is still seized (%d turns remaining). Wear Bare Face to cool off." % player.mask_seized_turns(), "info")
+		_rec_cancel()
 		return false
 	if mask_id == Masks.UNION_ID:
 		var reason := can_unify_venefica()
 		if reason != "":
 			log_msg(reason, "info")
+			_rec_cancel()
 			return false
 		player.mask = Masks.UNION_ID
 		player.set_mask_seized_turns(0)
@@ -1913,14 +1949,17 @@ func player_use_talent(tid: String, target_pos: Vector2i = Vector2i(-1, -1)) -> 
 		_rec_start("talent", [tid])
 	var td := db.get_def("talents", tid)
 	if String(td["kind"]) != "active" or player.talent_rank(tid) <= 0:
+		_rec_cancel()
 		return false
 	var cd := player.cooldown(tid)
 	if cd > 0:
 		log_msg("%s is on cooldown (%d turns)." % [td["name"], cd], "info")
+		_rec_cancel()
 		return false
 	var cost := int(td.get("cost", 0))
 	if player.resource < cost:
 		log_msg("Not enough %s for %s." % [player.resource_label().to_lower(), td["name"]], "danger")
+		_rec_cancel()
 		return false
 	var eff_name := String(td.get("effect", tid))
 	var rng_max := int(td.get("range", 0))
@@ -1936,12 +1975,14 @@ func player_use_talent(tid: String, target_pos: Vector2i = Vector2i(-1, -1)) -> 
 				target = a
 		if target == null:
 			log_msg("No target in range for %s." % td["name"], "info")
+			_rec_cancel()
 			return false
 	_tel("talent_used", tid)
 	if telemetry != null:
 		telemetry.on_action(self, "talent")
 	var action_cost := _run_talent_effect(eff_name, td, target, target_pos)
 	if action_cost < 0:
+		_rec_cancel()
 		return false
 	# Conduct (T1.5): a talent is never a basic melee attack.
 	conduct_melee_only = false
@@ -2930,6 +2971,7 @@ func player_burn_oath() -> bool:
 	var m := current_floor()
 	var dest := _farthest_safe_spot(m)
 	if dest.x < 0:
+		_rec_cancel()
 		return false
 	oath_burn_used = true
 	if contract != "":
@@ -3049,6 +3091,7 @@ func _open_secret_door(pos: Vector2i) -> void:
 	f["revealed"] = true
 	f["used"] = true
 	m.set_tile(pos, Tiles.FLOOR)
+	_player_dist_pos = Vector2i(-99999, -99999)
 	_emit_event("door_open", {"pos": pos, "kind": "secret_door"})
 	update_fov()
 	var table: Array = current_floor_def().get("item_table", [])
@@ -3145,6 +3188,14 @@ func player_interact(pos: Vector2i, choice: String = "") -> bool:
 	if f.is_empty() or not bool(f.get("revealed", false)) or not Ecology.is_interactive(f):
 		return false
 	_rec_start("interact", [pos.x, pos.y, choice] if choice != "" else [pos.x, pos.y])
+	var ok_act := _player_interact_inner(pos, f, choice)
+	if not ok_act:
+		_rec_cancel()
+	return ok_act
+
+
+func _player_interact_inner(pos: Vector2i, f: Dictionary, choice: String) -> bool:
+	var m := current_floor()
 	var kind := String(f["kind"])
 	_tel("interact", kind + ":" + (choice.split(":")[0] if choice != "" else "default"))
 	if telemetry != null:
@@ -3172,6 +3223,7 @@ func player_interact(pos: Vector2i, choice: String = "") -> bool:
 				log_msg("Something blocks the portcullis from closing!", "danger")
 				return false
 			f["used"] = not bool(f.get("used", false))
+			_player_dist_pos = Vector2i(-99999, -99999)
 			update_fov()
 			if blocked > 0:
 				log_msg("Iron chains grind: %d gate(s) shifted (%d blocked)." % [toggled, blocked], "lore")
@@ -3260,8 +3312,6 @@ func player_interact(pos: Vector2i, choice: String = "") -> bool:
 				if gear == null:
 					log_msg("Equip a weapon or armor before inscribing.", "info")
 					return false
-				player.hp -= 4
-				apotheosis += 1
 				var gkind := String(gear.def(db)["kind"])
 				var pool: Array[String] = []
 				for aid in Affixes.PREFIXES:
@@ -3274,6 +3324,8 @@ func player_interact(pos: Vector2i, choice: String = "") -> bool:
 				if pool.is_empty():
 					log_msg("That gear holds no room for another inscription.", "info")
 					return false
+				player.hp -= 4
+				apotheosis += 1
 				var picked := String(rng.pick(pool))
 				Affixes.apply_affix(gear, picked)
 				if gear.rarity == "common":
@@ -3514,7 +3566,7 @@ func player_interact(pos: Vector2i, choice: String = "") -> bool:
 				f["used"] = true
 				return _finish_player_action(COST_WAIT)
 			if choice == "investigate":
-				Cosmology.discover_entity(cosmology_state, eid, turns, "shrine")
+				var newly := Cosmology.discover_entity(cosmology_state, eid, turns, "shrine")
 				var ed := db.get_def("entities", eid)
 				var fac := String(ed.get("faction", ""))
 				if fac != "":
@@ -3522,7 +3574,9 @@ func player_interact(pos: Vector2i, choice: String = "") -> bool:
 				for aid in ed.get("artifacts", []):
 					Cosmology.discover_artifact(cosmology_state, String(aid), turns, "shrine")
 				log_msg("%s (%s): %s" % [String(ed["name"]), String(ed["tradition"]), String(ed["history"])], "lore")
-				gain_xp(10)
+				if newly and not bool(f.get("investigated", false)):
+					f["investigated"] = true
+					gain_xp(10)
 				return _finish_player_action(COST_WAIT)
 			var offer := choice if choice in ["prayer", "blood", "consumable", "knowledge"] else "prayer"
 			var wres := Cosmology.worship(self, eid, offer)
@@ -3770,6 +3824,7 @@ func abandon_thread(tid: String) -> bool:
 	var tdef := db.get_def("threads", tid)
 	adjust_npc_standing(String(tdef["npc_id"]), -1)
 	log_msg("Thread abandoned: %s." % String(tdef["name"]), "info")
+	_rec_now("abandon_thread", [tid])
 	return true
 
 
@@ -3809,7 +3864,10 @@ func _tick_threads() -> void:
 	for tid in active_thread_ids():
 		var entry: Dictionary = threads_state["active"][tid]
 		if turns - int(entry.get("accepted_turn", turns)) > 350 and depth >= 5:
+			var prev_lock := _rec_lock
+			_rec_lock = true
 			abandon_thread(tid)
+			_rec_lock = prev_lock
 
 
 func _grant_thread_reward(tdef: Dictionary) -> void:
@@ -4280,10 +4338,11 @@ func _monster_ai_goal(mon: Actor, sees: bool) -> int:
 		scores[GOAL_ATTACK] = AI_WEIGHT_ATTACK
 	# Flee: a wounded foe breaks contact. The score scales with how close to
 	# death the monster is, so a near-dead guardian outranks protecting an ally.
-	if not pinned and hp_pct < AI_FLEE_HP_PCT:
+	if not pinned and not mon.unique and not mon.tags.has("boss") and hp_pct < AI_FLEE_HP_PCT:
 		scores[GOAL_FLEE] = AI_WEIGHT_FLEE * (1.0 - hp_pct)
-	# Protect: shield an injured ally that is within reach of this monster.
-	if sees and not pinned and _ai_injured_ally(mon, m) != null:
+	# Protect: support monsters shield an injured ally within reach.
+	var is_support := mon.specials.has("protect_ally") or mon.specials.has("support_ward") or mon.specials.has("support_rally")
+	if sees and not pinned and is_support and _ai_injured_ally(mon, m) != null:
 		scores[GOAL_PROTECT] = AI_WEIGHT_PROTECT
 	# Kite: a ranged foe holds its band instead of closing.
 	if sees and not pinned and mon.specials.has("kite_ranged"):
@@ -4446,7 +4505,7 @@ func _ai_flank_step(mon: Actor, m: FloorMap) -> Vector2i:
 		if not m.in_bounds(q) or not m.can_step(mon.pos, q) or m.actor_at(q) != null:
 			continue
 		var qd := Grid.chebyshev(q, player.pos)
-		if qd < dist:
+		if qd > dist:
 			continue
 		var spread := 99
 		for a in m.actors:
@@ -4633,7 +4692,7 @@ func _try_monster_special(m: FloorMap, mon: Actor) -> int:
 	if not rng.chance_pct(fire_pct):
 		return -1
 	mon.flags["spec_cd"] = maxi(2, cd - cd_red)
-	var res := Combat.resolve_ranged(mon, player, dist, rdice, int(mon.base.get("accuracy", 0)), 0, dtype, rng)
+	var res := Combat.resolve_ranged(mon, player, dist, rdice, 0, 0, dtype, rng)
 	if not res["hit"]:
 		log_msg("The %s %s you and misses%s." % [mon.name, label, _miss_suffix(res, true)], "combat")
 		return COST_ATTACK
@@ -4677,13 +4736,13 @@ func _attack(attacker: Actor, defender: Actor) -> void:
 	var hit_dmg := int(r["damage"])
 	_emit_event("melee_hit", {"actor_id": attacker.id, "from": attacker.pos, "to": defender.pos, "amount": hit_dmg, "dmg_type": dtype, "crit": bool(r["crit"]), "is_player": attacker.is_player})
 	var note := _combat_note(r)
-	if not attacker.is_player and attacker.specials.has("ambusher") and not attacker.flags.has("ambush_spent"):
+	if hit_dmg > 0 and not attacker.is_player and attacker.specials.has("ambusher") and not attacker.flags.has("ambush_spent"):
 		attacker.flags["ambush_spent"] = 1
 		hit_dmg += 3
 		log_msg("%s strikes from concealment!" % who, "danger")
 		if defender.is_alive():
 			apply_status(defender, "bleeding")
-	if not attacker.is_player and (defender.has_status("sundered") or defender.has_status("exposure") or defender.has_status("pinned") or defender.has_status("entangled")):
+	if hit_dmg > 0 and not attacker.is_player and (defender.has_status("sundered") or defender.has_status("exposure") or defender.has_status("pinned") or defender.has_status("entangled")):
 		if attacker.specials.has("exploit_status"):
 			hit_dmg += 3
 			log_msg("%s exploits your exposed guard!" % who, "danger")
@@ -4693,7 +4752,7 @@ func _attack(attacker: Actor, defender: Actor) -> void:
 	if attacker.is_player and attacker.resource_kind() == "poise" and (bool(r["crit"]) or bool(r["sneak"])):
 		attacker.resource = mini(attacker.max_resource(), attacker.resource + 1)
 	apply_damage(defender, hit_dmg, attacker.name, dtype)
-	if attacker.is_player and defender.is_alive():
+	if hit_dmg > 0 and attacker.is_player and defender.is_alive():
 		var w := attacker.equipped("weapon")
 		if w != null:
 			var st := w.effective_status(db)
@@ -4968,6 +5027,7 @@ func _kill_monster(mon: Actor) -> void:
 			log_msg("The %s drops a %s." % [mon.name, item_name(drop)], "good")
 	if mon.tags.has("guardian") and m.exit_pos.x >= 0 and m.get_tile(m.exit_pos) == Tiles.DOOR_SEALED:
 		m.set_tile(m.exit_pos, Tiles.DOOR_OPEN)
+		_player_dist_pos = Vector2i(-99999, -99999)
 		_emit_event("seal_break", {"pos": m.exit_pos, "method": "unwritten_door"})
 		log_msg("The Sentinel falls. Somewhere a seal that was never written down gives way.", "lore")
 		log_msg("The Unwritten Door stands open.", "good")
@@ -5511,6 +5571,11 @@ static func from_dict(content: ContentDB, d: Dictionary, errors: PackedStringArr
 		w.npcs_met.append(String(mid))
 	w.threads_state = Actor._ints(d.get("threads_state", {"pool": [], "active": {}, "completed": [], "refused": [], "failed": [], "pending": []}))
 	w.cosmology_state = Actor._ints(d.get("cosmology_state", Cosmology.empty_state(w.run_seed)))
+	if (w.cosmology_state.get("entities", {}) as Dictionary).is_empty() \
+			or (w.cosmology_state.get("super_mobs", {}) as Dictionary).is_empty() \
+			or (w.cosmology_state.get("factions", {}) as Dictionary).is_empty() \
+			or (w.cosmology_state.get("artifacts", {}) as Dictionary).is_empty():
+		w.cosmology_state = Cosmology.init_state(content, w.run_seed)
 	var cov_raw: Variant = d.get("covenants_state", Covenants.empty_state())
 	w.covenants_state = cov_raw.duplicate(true) if typeof(cov_raw) == TYPE_DICTIONARY else Covenants.empty_state()
 	var riv_raw: Variant = d.get("rivals_state", Rivals.empty_state(w.run_seed))
