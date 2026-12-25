@@ -4,7 +4,7 @@
 
 Abyssal Sovereign combines classical deterministic dungeon crawling, occult-medieval Gnostic theology, multi-faction contracts, and dual graphical/ASCII presentation — built with Godot `4.7.2` to run **100% offline** with zero accounts, ads, subscriptions, or telemetry.
 
-> **Playtest Release Ready (`v1.0.0-rc.7` Pre-Release):** No compiling or Godot install required! Download the prebuilt package below (including **Living Cosmology & Boss Phase II**, **Research Tiers 1–4** — Covenants, Rival Delvers, Fallen Exile Echoes, Oath-Burn Escape, Artifact Biographies, Post-Death Epilogue, Portcullis/Lever rooms, Codex Mastery Seals, Live Omniscience Replay Viewer, safe `user://mods/`, **Multi-Drop / Take-All QoL**, **16-track Google Flow Music / Lyria 4** soundtrack, and **DCSS/WASD Controls & Occult Typography**; verified with **`298/298` tests / `6,971` checks**). Windows runtime, Web IndexedDB persistence, physical Android RC2 re-testing, structured external human playtest rounds (`docs/PLAYTEST.md`), and external commissioned artwork (`provisional_m9_asset`) remain open prior to final `v1.0.0`.
+> **Published Playtest Release (`v1.0.0-rc.7` Pre-Release; assets refreshed 2026-12-25):** No compiling or Godot install required! Download the prebuilt package below (including **Living Cosmology & Boss Phase II**, **Research Tiers 1–4** — Covenants, Rival Delvers, Fallen Exile Echoes, Oath-Burn Escape, Artifact Biographies, Post-Death Epilogue, Portcullis/Lever rooms, Codex Mastery Seals, Live Omniscience Replay Viewer, safe `user://mods/`, **Multi-Drop / Take-All QoL**, **16-track Google Flow Music / Lyria 4** soundtrack, and **DCSS/WASD Controls & Occult Typography**; verified with **`298/298` tests / `6,971` checks**). Windows runtime, Web IndexedDB persistence, physical Android RC2 re-testing, structured external human playtest rounds (`docs/PLAYTEST.md`), and external commissioned artwork (`provisional_m9_asset`) remain open prior to final `v1.0.0`.
 
 ---
 
@@ -44,6 +44,7 @@ See [`docs/INSTALL.md`](docs/INSTALL.md) for OS save-directory locations, backup
 
 ## What's New (`v1.0.0-rc.7`)
 
+- **RC7 Stability & Release Refresh (2026-12-25):** Closed simulation exploits and tightened AI/pathing/ranged accuracy; added validated `.bak` save recovery and an incremental replay viewer; rebuilt and replaced all four RC7 platform packages plus `SHA256SUMS.txt`. GitHub Actions run [#6](https://github.com/sophiashadow/Abyssal-Sovereign/actions/runs/51816614180) passed the full automated test gate, all four exports, Linux headless binary smoke test, artifact upload, and GitHub Release publication. This is an RC7 asset refresh, not a new version tag. Physical Windows/Android/browser acceptance and external human playtesting remain open.
 - **Complete Research-Driven Tiers 1–4 (`SAVE_VERSION := 15`):**
   - **Tactical AI & Ecology:** Multi-goal hazard-aware Dijkstra AI (`attack`/`flee`/`flank`/`protect`/`kite`, **−29.0%** soak time), delayed pressure-plate traps & `link_id`-coupled emitters, terrain-adaptive `ambush_choke`, and 11th room archetype `portcullis_chamber` with repeatable anti-crush `override_lever`.
   - **Discovery, Conducts & Mastery Seals:** Ranged/qualitative gear deltas, zero-leak unidentified base previews, `World.affix_memory` + `[low]`/`Inferior` duplicate tags, zero-spoiler **Unused Lifelines**, voluntary conducts (`no_damage`, `no_healing`, `melee_only`), and persistent zero-power **Codex Mastery Seals** (**Seals** tab).
@@ -129,7 +130,7 @@ Players do **not** need Godot installed — use the prebuilt releases above. For
 GitHub Actions automation (`.github/workflows/`):
 - `ci.yml` runs `./tools/verify.sh` automatically on every push/PR to `main`: the headless test suite, the UI smoke at three viewports, and the adversarial UI suite (under xvfb).
 - `pages.yml` builds and deploys the HTML5 WebGL2 build to GitHub Pages on `main` pushes.
-- `release.yml` automatically runs tests, packages all 4 platforms + `SHA256SUMS.txt`, smoke-tests the Linux tarball, and publishes a GitHub Release whenever a `v*` tag is pushed (or runs as a dry-run via `workflow_dispatch`).
+- `release.yml` runs tests, packages all 4 platforms + `SHA256SUMS.txt`, and smoke-tests the Linux tarball. A `v*` tag push publishes a release; `workflow_dispatch` accepts `version_tag` and `publish_release` inputs, allowing an artifact-only dry run (`false`) or an explicit create/update of the selected GitHub Release (`true`).
 
 Optional tooling in `tools/`:
 - `python3 tools/gen_sprites.py` — regenerate sprite atlases, woodcut emblems, and launcher icons.
