@@ -202,3 +202,33 @@ func test_bundled_occult_fonts_load_and_clear_cleanly() -> void:
 	var th := UiTheme.build_theme(gs, 20)
 	ok(th != null and th.default_font == UiTheme.font_body(), "Theme binds Alegreya as default_font")
 	UiTheme.clear_font_cache()
+
+
+func test_scrollbar_theme_touch_and_desktop() -> void:
+	var gs_desk := GameSettings.new()
+	gs_desk.touch_controls = false
+	var th_desk := UiTheme.build_theme(gs_desk, 18)
+	var d_track := th_desk.get_stylebox("scroll", "VScrollBar")
+	var d_grab := th_desk.get_stylebox("grabber", "VScrollBar")
+	ok(d_track is StyleBoxFlat, "desktop scrollbar track is StyleBoxFlat")
+	ok(d_grab is StyleBoxFlat, "desktop scrollbar grabber is StyleBoxFlat")
+	ok(th_desk.get_stylebox("increment", "VScrollBar") is StyleBoxEmpty, "desktop scrollbar hides increment stepper")
+	ok(th_desk.get_stylebox("decrement", "VScrollBar") is StyleBoxEmpty, "desktop scrollbar hides decrement stepper")
+
+	var gs_touch := GameSettings.new()
+	gs_touch.touch_controls = true
+	var th_touch := UiTheme.build_theme(gs_touch, 18)
+	var t_track := th_touch.get_stylebox("scroll", "VScrollBar")
+	var t_grab := th_touch.get_stylebox("grabber", "VScrollBar") as StyleBoxFlat
+	ok(t_track is StyleBoxEmpty, "touch scrollbar track is transparent StyleBoxEmpty")
+	ok(t_grab != null and t_grab.content_margin_left <= 2.0, "touch scrollbar grabber is slim passive indicator")
+	ok(th_touch.get_stylebox("increment", "VScrollBar") is StyleBoxEmpty, "touch scrollbar hides increment stepper")
+	ok(th_touch.get_stylebox("decrement", "VScrollBar") is StyleBoxEmpty, "touch scrollbar hides decrement stepper")
+
+
+func test_web_export_head_include_locks_touch_and_safe_areas() -> void:
+	var cfg := ConfigFile.new()
+	eq(cfg.load("res://export_presets.cfg"), OK, "export_presets.cfg loads cleanly")
+	var head := String(cfg.get_value("preset.2.options", "html/head_include", ""))
+	for token: String in ["100dvh", "viewport-fit=cover", "touch-action:none", "overscroll-behavior:none", "safe-area-inset", "16px", "preventDefault", "passive:false", "__abyssalSafeInsets"]:
+		ok(head.find(token) >= 0, "web head_include contains %s" % token)

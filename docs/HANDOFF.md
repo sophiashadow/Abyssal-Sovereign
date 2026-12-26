@@ -2,7 +2,20 @@
 
 For the next agent: Antigravity, Gemini, Codex, Claude or any other. Read `AGENTS.md` first; its rules win over this file. Update this file at every stop.
 
-## Current state (2026-12-20, `v1.0.0-rc.7` tagged & pushed from `main`, `SAVE_VERSION := 15`)
+## Current state (2026-12-25, mobile-first UI/UX optimization pass, `SAVE_VERSION := 15`)
+
+- **Mobile-first UI/UX pass implemented on `ux/mobile-first-pass` (merged to `main`):**
+  - **Mobile web detection (`src/ui/game_settings.gd`):** `_init()` now detects `OS.has_feature("web_android")` and `OS.has_feature("web_ios")` alongside native `mobile`, enabling touch controls and mobile defaults (`text_scale_index = 2`, `control_scale_index = 3`, `tile_size_index = 4`, `camera_zoom = 1.5`).
+  - **Scrollbar theme (`src/ui/ui_theme.gd`):** Added `_apply_scrollbar_theme()` with explicit static types; hides stepper buttons on all platforms, uses transparent tracks + slim passive gold grabbers (`content_margin_left = 2.0`) on touch, and recessed tracks + gold/false-sun grabbers on desktop.
+  - **Whole-container touch scrolling, pinned `MobileCoreBar`, breakpoints, & safe areas (`src/ui/main.gd`):** Added `_is_touch_scroll_ui()`, `_configure_scroll()`, `_enable_touch_scroll_passthrough()` across all `ScrollContainer`s; added web CSS safe-area inset bridge (`window.__abyssalSafeInsets`); added pinned 5-button `MobileCoreBar` (`Bag`, `Get`, `Fight`, `Act`, `Rest`, `>=44px` targets, primary `Bag` styling) in portrait and mobile/narrow landscape while omitting duplicates from the secondary grid (`exclude_core = true`); removed nested `drawer_l` `ScrollContainer` in mobile landscape; raised `×` close buttons to `48px` on touch (`44px` desktop) and tab/quick-bar buttons to `>=44px` on touch; preserved 1024px/1440px+ desktop layout unchanged.
+  - **Web single-touch lock (`export_presets.cfg`):** Configured `html/head_include` with `100dvh`, `viewport-fit=cover`, `touch-action:none`, `overscroll-behavior:none`, `env(safe-area-inset-*)` + `__abyssalSafeInsets()`, `16px` form font floor, and `passive:false` `preventDefault()` listeners.
+  - **Tests (`tests/test_ux_overhaul.gd`):** Added `test_scrollbar_theme_touch_and_desktop` and `test_web_export_head_include_locks_touch_and_safe_areas`.
+- **Verified (local, Linux, 2026-12-25):**
+  - `./tools/test.sh`: **`311 tests, 311 passed, 0 failed, 7,033 checks, 218.1s`**, 0 engine errors.
+  - `ui_smoke.gd` (`godot --headless --audio-driver Dummy`, `xvfb-run` unavailable in container): `39/39` (`0` failures, `0` errors) at **`390x844`**, **`844x390`**, **`768x1024`**, and **`1440x900`**.
+- **Still `NOT_RUN`:** Real-phone browser verification of single-touch lock, safe-area insets, and touch scroll feel, plus Windows runtime, Web IndexedDB persistence & real-browser audio retest, physical Android re-test, Android release signing, and structured human playtesting (`docs/PLAYTEST.md`).
+
+## Historical state (2026-12-20, `v1.0.0-rc.7` tagged & pushed from `main`, `SAVE_VERSION := 15`)
 
 - **Release `v1.0.0-rc.7` prepared & packaged:** Bumped `project.godot`, `Main.APP_VERSION`, and `tools/package_rc.sh` default to `1.0.0-rc.7`; synced `README.md`, `CHANGELOG.md`, `docs/INSTALL.md`, `docs/release/{RELEASE_NOTES,CREDITS_AND_LICENSES,PRODUCT_KIT,ITCH_IO_LAUNCH_KIT}.md`.
 - **Packaged archives (`build/release/`, zero-leak & `SHA256SUMS.txt` verified):** Linux `.tar.gz` (`77M`), Windows `.zip` (`86M`), Web `.zip` (`59M`), Android debug APK (`105M`); installed desktop binary at `~/.local/opt/abyssal-sovereign/abyssal-sovereign.x86_64` updated and smoke-tested (`--quit-after 15`, 0 errors).

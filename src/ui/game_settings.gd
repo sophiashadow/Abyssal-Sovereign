@@ -134,8 +134,9 @@ const WASD_RESERVED_KEYS: Array[int] = [KEY_ESCAPE, KEY_ENTER, KEY_KP_ENTER, KEY
 
 
 func _init() -> void:
-	touch_controls = DisplayServer.is_touchscreen_available() or OS.has_feature("mobile")
-	if OS.has_feature("mobile"):
+	var is_mobile_env := OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios")
+	touch_controls = DisplayServer.is_touchscreen_available() or is_mobile_env
+	if is_mobile_env:
 		text_scale_index = 2
 		control_scale_index = 3
 		tile_size_index = 4

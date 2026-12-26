@@ -182,7 +182,60 @@ static func build_theme(settings: GameSettings, base_font_px: int) -> Theme:
 	sep.color = Color(edge_col, 0.7)
 	sep.thickness = 1
 	t.set_stylebox("separator", "HSeparator", sep)
+	_apply_scrollbar_theme(t, settings != null and settings.touch_controls, edge_col)
 	return t
+
+
+static func _apply_scrollbar_theme(t: Theme, touch_ui: bool, edge_col: Color) -> void:
+	var empty := StyleBoxEmpty.new()
+	for bar_type: String in ["VScrollBar", "HScrollBar"]:
+		var vertical: bool = bar_type == "VScrollBar"
+		var track: StyleBox
+		var grab_states: Dictionary
+		if touch_ui:
+			track = empty
+			grab_states = {
+				"grabber": Color(Palette.GOLD, 0.35),
+				"grabber_highlight": Color(Palette.GOLD, 0.55),
+				"grabber_pressed": Color(Palette.GOLD, 0.55),
+			}
+		else:
+			var dt := StyleBoxFlat.new()
+			dt.bg_color = Color(Palette.VOID, 0.72)
+			dt.border_color = Color(edge_col, 0.5)
+			dt.set_border_width_all(1)
+			dt.set_corner_radius_all(4)
+			dt.set_content_margin_all(0)
+			if vertical:
+				dt.content_margin_left = 4.0
+				dt.content_margin_right = 4.0
+			else:
+				dt.content_margin_top = 4.0
+				dt.content_margin_bottom = 4.0
+			track = dt
+			grab_states = {
+				"grabber": edge_col.lightened(0.18),
+				"grabber_highlight": Palette.GOLD,
+				"grabber_pressed": Palette.FALSE_SUN,
+			}
+		t.set_stylebox("scroll", bar_type, track)
+		t.set_stylebox("scroll_focus", bar_type, track)
+		for state_name: String in grab_states.keys():
+			var gb := StyleBoxFlat.new()
+			gb.bg_color = grab_states[state_name]
+			var rad: int = 2 if touch_ui else 4
+			var margin: float = 2.0 if touch_ui else 4.0
+			gb.set_corner_radius_all(rad)
+			gb.set_content_margin_all(0)
+			if vertical:
+				gb.content_margin_left = margin
+				gb.content_margin_right = margin
+			else:
+				gb.content_margin_top = margin
+				gb.content_margin_bottom = margin
+			t.set_stylebox(state_name, bar_type, gb)
+		for step_state: String in ["increment", "increment_highlight", "increment_pressed", "decrement", "decrement_highlight", "decrement_pressed"]:
+			t.set_stylebox(step_state, bar_type, empty)
 
 
 static func style_primary_button(b: Button, settings: GameSettings) -> void:

@@ -81,6 +81,7 @@ var _hover_active: bool = false
 var _last_hover_tile := Vector2i(-1, -1)
 var _last_layout_vp := Vector2.ZERO
 var _last_layout_portrait := false
+var _last_layout_narrow := false
 
 # Interaction state
 var look_mode := false
@@ -138,10 +139,12 @@ func _on_viewport_resized() -> void:
 	if vp.x <= 0.0 or vp.y <= 0.0:
 		return
 	var portrait := vp.y > vp.x
-	if portrait == _last_layout_portrait and vp.distance_to(_last_layout_vp) < 24.0:
+	var is_narrow := vp.x <= 768.0
+	if portrait == _last_layout_portrait and is_narrow == _last_layout_narrow and vp.distance_to(_last_layout_vp) < 24.0:
 		return
 	_last_layout_vp = vp
 	_last_layout_portrait = portrait
+	_last_layout_narrow = is_narrow
 	if screen == Screen.GAME and world != null and world.state == World.State.PLAYING:
 		_close_overlay()
 		_build_game_screen()
@@ -329,19 +332,60 @@ func _make_bar(fill_col: Color, h: float = 12.0) -> ProgressBar:
 func _safe_margins() -> Vector4:
 	var win := DisplayServer.window_get_size()
 	var vp := get_viewport_rect().size
+	var res := Vector4.ZERO
 	var safe := DisplayServer.get_display_safe_area()
-	if win.x <= 0 or win.y <= 0 or vp.x <= 0.0 or vp.y <= 0.0 or safe.size.x <= 0 or safe.size.y <= 0:
-		return Vector4.ZERO
-	if safe.size.x > win.x or safe.size.y > win.y:
-		return Vector4.ZERO
-	var sx := vp.x / float(win.x)
-	var sy := vp.y / float(win.y)
-	return Vector4(
-		clampf(float(safe.position.x) * sx, 0.0, vp.x * 0.12),
-		clampf(float(safe.position.y) * sy, 0.0, vp.y * 0.12),
-		clampf(float(win.x - (safe.position.x + safe.size.x)) * sx, 0.0, vp.x * 0.12),
-		clampf(float(win.y - (safe.position.y + safe.size.y)) * sy, 0.0, vp.y * 0.12)
-	)
+	if win.x > 0 and win.y > 0 and vp.x > 0.0 and vp.y > 0.0 and safe.size.x > 0 and safe.size.y > 0 and safe.size.x <= win.x and safe.size.y <= win.y:
+		var sx := vp.x / float(win.x)
+		var sy := vp.y / float(win.y)
+		res = Vector4(
+			clampf(float(safe.position.x) * sx, 0.0, vp.x * 0.12),
+			clampf(float(safe.position.y) * sy, 0.0, vp.y * 0.12),
+			clampf(float(win.x - (safe.position.x + safe.size.x)) * sx, 0.0, vp.x * 0.12),
+			clampf(float(win.y - (safe.position.y + safe.size.y)) * sy, 0.0, vp.y * 0.12)
+		)
+	if OS.has_feature("web") and vp.x > 0.0 and vp.y > 0.0:
+		var raw: Variant = JavaScriptBridge.eval("window.__abyssalSafeInsets ? window.__abyssalSafeInsets() : ''", true)
+		if raw is String and raw != "":
+			var parts := (raw as String).split(",")
+			if parts.size() >= 6:
+				var iw := maxf(1.0, float(parts[4]))
+				var ih := maxf(1.0, float(parts[5]))
+				var wsx := vp.x / iw
+				var wsy := vp.y / ih
+				res.x = maxf(res.x, clampf(float(parts[0]) * wsx, 0.0, vp.x * 0.12))
+				res.y = maxf(res.y, clampf(float(parts[1]) * wsy, 0.0, vp.y * 0.12))
+				res.z = maxf(res.z, clampf(float(parts[2]) * wsx, 0.0, vp.x * 0.12))
+				res.w = maxf(res.w, clampf(float(parts[3]) * wsy, 0.0, vp.y * 0.12))
+	return res
+
+
+func _is_touch_scroll_ui() -> bool:
+	var vp := get_viewport_rect().size
+	return settings.touch_controls or (vp.y > vp.x and vp.x > 0.0) or (vp.x > 0.0 and vp.x <= 768.0)
+
+
+func _configure_scroll(sc: ScrollContainer, disable_h: bool = true) -> void:
+	if sc == null:
+		return
+	var touch_ui := _is_touch_scroll_ui()
+	if disable_h:
+		sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	sc.scroll_deadzone = 12 if touch_ui else 0
+	if touch_ui:
+		sc.follow_focus = false
+	var vbar := sc.get_v_scroll_bar()
+	if vbar != null:
+		vbar.mouse_filter = Control.MOUSE_FILTER_IGNORE if touch_ui else Control.MOUSE_FILTER_STOP
+
+
+func _enable_touch_scroll_passthrough(node: Node) -> void:
+	if not settings.touch_controls or node == null:
+		return
+	if node is Button or node is PanelContainer or node is Label or node is RichTextLabel:
+		(node as Control).mouse_filter = Control.MOUSE_FILTER_PASS
+	for c in node.get_children():
+		_enable_touch_scroll_passthrough(c)
 
 
 func _box(bg: Color, edge: Color, pad: int = -1) -> StyleBoxFlat:
@@ -446,7 +490,7 @@ func _menu_column(max_width: float = 720.0) -> VBoxContainer:
 	var safe := _safe_margins()
 	var scroll := ScrollContainer.new()
 	scroll.set_anchors_preset(Control.PRESET_FULL_RECT)
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_configure_scroll(scroll, true)
 	add_child(scroll)
 	var center := CenterContainer.new()
 	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -463,6 +507,8 @@ func _menu_column(max_width: float = 720.0) -> VBoxContainer:
 	col.custom_minimum_size = Vector2(minf(max_width * settings.text_scale(), avail_w), 0)
 	col.add_theme_constant_override("separation", int(12 * settings.text_scale()))
 	margin.add_child(col)
+	if settings.touch_controls:
+		col.child_entered_tree.connect(func(n: Node) -> void: call_deferred("_enable_touch_scroll_passthrough", n))
 	return col
 
 
@@ -475,8 +521,9 @@ func _subscreen_header(col: VBoxContainer, title_txt: String, title_col: Color, 
 	row.add_child(lbl)
 	if back_cb.is_valid():
 		var s := settings.text_scale()
-		var xbtn := _btn("×", back_cb, 44.0 * s)
-		xbtn.custom_minimum_size = Vector2(44.0 * s, 40.0 * s)
+		var x_min := maxf(48.0 if settings.touch_controls else 44.0, 44.0 * s)
+		var xbtn := _btn("×", back_cb, x_min)
+		xbtn.custom_minimum_size = Vector2(x_min, x_min)
 		_bind_explain(xbtn, Explain.make("Close", "Return to the previous screen.", "Esc"))
 		row.add_child(xbtn)
 	col.add_child(row)
@@ -935,12 +982,14 @@ func _make_dpad(cell: float, sep: int, font_px: int = -1) -> Control:
 	return pad
 
 
-func _make_quick_bar(s: float, include_menu: bool = false, font_px: int = -1) -> HBoxContainer:
+func _make_quick_bar(s: float, include_menu: bool = false, font_px: int = -1, touch_sized: bool = false) -> HBoxContainer:
 	var quick := HBoxContainer.new()
 	quick.add_theme_constant_override("separation", 4)
 	var cs := settings.control_scale()
 	var eff := maxf(minf(s, 1.2), cs)
-	var bh := clampf(34.0 * eff, 30.0, 62.0)
+	var min_touch := touch_sized or settings.touch_controls
+	var bh := maxf(44.0 if min_touch else 30.0, clampf(34.0 * eff, 30.0, 62.0))
+	var min_bw := 44.0 if min_touch else 34.0
 	_render_btn = _btn("Tiles" if settings.render_mode == "tiles" else "Glyph", func() -> void:
 		settings.render_mode = "glyph" if settings.render_mode == "tiles" else "tiles"
 		settings.save_to_disk()
@@ -948,7 +997,7 @@ func _make_quick_bar(s: float, include_menu: bool = false, font_px: int = -1) ->
 		_render_btn.text = "Tiles" if settings.render_mode == "tiles" else "Glyph")
 	_render_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_render_btn.focus_mode = Control.FOCUS_NONE
-	_render_btn.custom_minimum_size.y = bh
+	_render_btn.custom_minimum_size = Vector2(min_bw, bh)
 	_bind_explain(_render_btn, func() -> Dictionary: return Explain.action("Tiles", settings))
 	_compact_btn(_render_btn, font_px)
 	var zm := _btn("Z-", func() -> void:
@@ -957,14 +1006,14 @@ func _make_quick_bar(s: float, include_menu: bool = false, font_px: int = -1) ->
 			idx = 1
 		settings.camera_zoom = GameSettings.ZOOM_LEVELS[maxi(0, idx - 1)]
 		settings.save_to_disk()
-		_sync_map_settings(), 34.0)
+		_sync_map_settings(), min_bw)
 	zm.focus_mode = Control.FOCUS_NONE
-	zm.custom_minimum_size.y = bh
+	zm.custom_minimum_size = Vector2(min_bw, bh)
 	_bind_explain(zm, Explain.action("Z-", settings))
 	_compact_btn(zm, font_px)
-	var fit := _btn("Fit", _reset_layout_and_view, 36.0)
+	var fit := _btn("Fit", _reset_layout_and_view, maxf(min_bw, 36.0))
 	fit.focus_mode = Control.FOCUS_NONE
-	fit.custom_minimum_size.y = bh
+	fit.custom_minimum_size = Vector2(maxf(min_bw, 36.0), bh)
 	_bind_explain(fit, Explain.action("Fit", settings))
 	_compact_btn(fit, font_px)
 	var zp := _btn("Z+", func() -> void:
@@ -973,9 +1022,9 @@ func _make_quick_bar(s: float, include_menu: bool = false, font_px: int = -1) ->
 			idx = 1
 		settings.camera_zoom = GameSettings.ZOOM_LEVELS[mini(GameSettings.ZOOM_LEVELS.size() - 1, idx + 1)]
 		settings.save_to_disk()
-		_sync_map_settings(), 34.0)
+		_sync_map_settings(), min_bw)
 	zp.focus_mode = Control.FOCUS_NONE
-	zp.custom_minimum_size.y = bh
+	zp.custom_minimum_size = Vector2(min_bw, bh)
 	_bind_explain(zp, Explain.action("Z+", settings))
 	_compact_btn(zp, font_px)
 	quick.add_child(_render_btn)
@@ -985,7 +1034,7 @@ func _make_quick_bar(s: float, include_menu: bool = false, font_px: int = -1) ->
 	if include_menu:
 		var mb := _btn("Menu", _show_pause, 54.0)
 		mb.focus_mode = Control.FOCUS_NONE
-		mb.custom_minimum_size.y = bh
+		mb.custom_minimum_size = Vector2(54.0, bh)
 		_bind_explain(mb, Explain.action("Menu", settings))
 		_compact_btn(mb, font_px)
 		quick.add_child(mb)
@@ -993,7 +1042,36 @@ func _make_quick_bar(s: float, include_menu: bool = false, font_px: int = -1) ->
 	return quick
 
 
-func _make_action_grid(cols: int, btn_h: float, sep: int, include_menu: bool = true, compact: bool = false, font_px: int = -1, show_keycaps: bool = false) -> GridContainer:
+func _make_mobile_core_bar(btn_h: float, font_px: int) -> HBoxContainer:
+	var bar := HBoxContainer.new()
+	bar.name = "MobileCoreBar"
+	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bar.add_theme_constant_override("separation", 4)
+	var bh := maxf(44.0, btn_h)
+	var core_specs: Array = [
+		["Bag", _show_inventory, "inventory"],
+		["Get", _act_pickup, "pickup"],
+		["Fight", _act_autofight, "autofight"],
+		["Act", _show_abilities, "abilities"],
+		["Rest", _act_rest, "rest"],
+	]
+	for spec in core_specs:
+		var lbl_txt := String(spec[0])
+		var aid := String(spec[2])
+		var b := _btn(lbl_txt, spec[1])
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.custom_minimum_size = Vector2(44.0, bh)
+		b.focus_mode = Control.FOCUS_NONE
+		_compact_btn(b, font_px)
+		if lbl_txt == "Bag":
+			UiTheme.style_primary_button(b, settings)
+		_bind_explain(b, func() -> Dictionary: return Explain.action(aid, settings, world))
+		bar.add_child(b)
+		_action_btns[lbl_txt] = b
+	return bar
+
+
+func _make_action_grid(cols: int, btn_h: float, sep: int, include_menu: bool = true, compact: bool = false, font_px: int = -1, show_keycaps: bool = false, exclude_core: bool = false) -> GridContainer:
 	var actions := GridContainer.new()
 	actions.columns = cols
 	actions.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1033,6 +1111,13 @@ func _make_action_grid(cols: int, btn_h: float, sep: int, include_menu: bool = t
 			action_specs.insert(5, ["Mask", _show_masks, "masks", ""])
 		if include_menu:
 			action_specs.append(["Menu", _show_pause, "Menu", "Esc"])
+	if exclude_core:
+		var core_labels: Array = ["Bag", "Get", "Fight", "Act", "Rest"]
+		var filtered: Array = []
+		for spec in action_specs:
+			if not core_labels.has(String(spec[0])):
+				filtered.append(spec)
+		action_specs = filtered
 	var badge_px := clampi((font_px if font_px > 0 else _fs(0.76)) - 2, 10, 13)
 	for spec in action_specs:
 		var lbl_txt := String(spec[0])
@@ -1134,9 +1219,12 @@ func _build_game_screen() -> void:
 	var s := settings.text_scale()
 	var vp := get_viewport_rect().size
 	var portrait := vp.y > vp.x and vp.x > 0.0
-	var is_desktop := not portrait and not settings.touch_controls
+	var is_narrow := vp.x > 0.0 and vp.x <= 768.0
+	var is_mobile_ui := portrait or settings.touch_controls or is_narrow
+	var is_desktop := not is_mobile_ui
 	_last_layout_vp = vp
 	_last_layout_portrait = portrait
+	_last_layout_narrow = is_narrow
 	var safe := _safe_margins()
 	var frame := MarginContainer.new()
 	frame.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -1308,7 +1396,7 @@ func _build_game_screen() -> void:
 		var cs := settings.control_scale()
 		var eff_fs := maxf(s, cs * 0.92)
 		var dock_fs := clampi(mini(int(round(20.0 * 0.84 * eff_fs)), int(avail_w / 22.0)), 13, 28)
-		var stats_bh := clampf(34.0 * maxf(minf(s, 1.2), cs), 32.0, 58.0)
+		var stats_bh := maxf(44.0, clampf(34.0 * maxf(minf(s, 1.2), cs), 32.0, 58.0))
 		_stats_btn = _btn("Stats ▲" if _hud_stats_expanded else "Stats ▼", _toggle_stats_drawer, 68.0)
 		_stats_btn.custom_minimum_size.y = stats_bh
 		_stats_btn.focus_mode = Control.FOCUS_NONE
@@ -1316,7 +1404,7 @@ func _build_game_screen() -> void:
 		_compact_btn(_stats_btn, dock_fs)
 		hdr_row.add_child(_stats_btn)
 		top_vb.add_child(hdr_row)
-		top_vb.add_child(_make_quick_bar(s, true, dock_fs))
+		top_vb.add_child(_make_quick_bar(s, true, dock_fs, true))
 		root.add_child(top_bar)
 
 		root.add_child(map)
@@ -1327,10 +1415,15 @@ func _build_game_screen() -> void:
 		var dock := PanelContainer.new()
 		dock.add_theme_stylebox_override("panel", _box(panel_bg, edge_col, 4))
 		dock.size_flags_vertical = Control.SIZE_SHRINK_END
+		var dock_vb := VBoxContainer.new()
+		dock_vb.add_theme_constant_override("separation", 4)
+		dock.add_child(dock_vb)
+		var core_bh := maxf(44.0, clampf(48.0 * maxf(minf(s, 1.15), cs), 44.0, 58.0))
+		dock_vb.add_child(_make_mobile_core_bar(core_bh, dock_fs))
 		if settings.touch_controls:
 			var dock_hb := HBoxContainer.new()
 			dock_hb.add_theme_constant_override("separation", 6)
-			dock.add_child(dock_hb)
+			dock_vb.add_child(dock_hb)
 			var base_cell := clampf(avail_w * 0.11, 38.0, 74.0) * cs
 			var max_w_cell := floorf((avail_w - 190.0) / 3.0)
 			var max_h_cell := floorf((avail_h * 0.28) / 3.0)
@@ -1338,7 +1431,7 @@ func _build_game_screen() -> void:
 			var pad := _make_dpad(cell, 3, dock_fs)
 			var cols := 4 if (avail_w >= 680.0 and cs < 1.5) else 3
 			var btn_h := clampf(38.0 * maxf(minf(s, 1.18), cs), 34.0, maxf(36.0, minf(68.0, floorf(avail_h * 0.085))))
-			var act_grid := _make_action_grid(cols, btn_h, 3, false, true, dock_fs, false)
+			var act_grid := _make_action_grid(cols, maxf(44.0, btn_h), 3, false, true, dock_fs, false, true)
 			if settings.left_handed:
 				dock_hb.add_child(pad)
 				dock_hb.add_child(act_grid)
@@ -1347,7 +1440,7 @@ func _build_game_screen() -> void:
 				dock_hb.add_child(pad)
 		else:
 			var p_btn_h := clampf(36.0 * maxf(minf(s, 1.18), cs), 34.0, maxf(36.0, minf(64.0, floorf(avail_h * 0.08))))
-			dock.add_child(_make_action_grid(4 if avail_w < 640.0 else 6, p_btn_h, 3, false, true, dock_fs, false))
+			dock_vb.add_child(_make_action_grid(4 if avail_w < 640.0 else 6, maxf(44.0, p_btn_h), 3, false, true, dock_fs, false, true))
 		root.add_child(dock)
 
 		var drawer := PanelContainer.new()
@@ -1361,13 +1454,14 @@ func _build_game_screen() -> void:
 		drawer.anchor_bottom = 0.0
 		drawer.offset_left = safe.x + 8.0
 		drawer.offset_right = -(safe.z + 8.0)
-		var qb_h := clampf(34.0 * maxf(minf(s, 1.2), cs), 30.0, 62.0)
+		var qb_h := maxf(44.0, clampf(34.0 * maxf(minf(s, 1.2), cs), 30.0, 62.0))
 		drawer.offset_top = safe.y + clampf(62.0 * minf(s, 1.25) + qb_h + 12.0, 96.0, 172.0)
 		drawer.grow_vertical = Control.GROW_DIRECTION_END
 		var dscroll := ScrollContainer.new()
-		dscroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		_configure_scroll(dscroll, true)
 		dscroll.custom_minimum_size.y = clampf(vp.y * 0.28, 130.0, 240.0)
 		dscroll.add_child(hud_box)
+		_enable_touch_scroll_passthrough(hud_box)
 		drawer.add_child(dscroll)
 		_hud_drawer = drawer
 		add_child(drawer)
@@ -1450,7 +1544,7 @@ func _build_game_screen() -> void:
 		side.add_child(_minimap)
 
 		var hud_scroll := ScrollContainer.new()
-		hud_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		_configure_scroll(hud_scroll, true)
 		hud_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		hud_scroll.add_child(hud_box)
 		side.add_child(hud_scroll)
@@ -1479,14 +1573,14 @@ func _build_game_screen() -> void:
 		bars.add_child(_subj_bar)
 		hdr.add_child(bars)
 		_stats_btn = _btn("Stats ▲" if _hud_stats_expanded else "Stats ▼", _toggle_stats_drawer, 68.0)
-		_stats_btn.custom_minimum_size.y = clampf(34.0 * maxf(minf(s, 1.2), cs_l), 32.0, 56.0)
+		_stats_btn.custom_minimum_size.y = maxf(44.0, clampf(34.0 * maxf(minf(s, 1.2), cs_l), 32.0, 56.0))
 		_stats_btn.focus_mode = Control.FOCUS_NONE
 		_bind_explain(_stats_btn, Explain.action("Stats", settings))
 		_compact_btn(_stats_btn, side_fs)
 		hdr.add_child(_stats_btn)
 		side.add_child(hdr)
 		var ctrl_scroll := ScrollContainer.new()
-		ctrl_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		_configure_scroll(ctrl_scroll, true)
 		ctrl_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		ctrl_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		var ctrl_vb := VBoxContainer.new()
@@ -1494,27 +1588,27 @@ func _build_game_screen() -> void:
 		ctrl_vb.add_theme_constant_override("separation", 4)
 		ctrl_scroll.add_child(ctrl_vb)
 		ctrl_vb.add_child(_hud_compact)
-		var drawer_l := ScrollContainer.new()
-		drawer_l.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-		drawer_l.custom_minimum_size.y = clampf(vp.y * 0.24, 110.0, 180.0)
-		drawer_l.visible = _hud_stats_expanded
-		drawer_l.add_child(hud_box)
-		_hud_drawer = drawer_l
-		ctrl_vb.add_child(drawer_l)
+		hud_box.visible = _hud_stats_expanded
+		_hud_drawer = hud_box
+		ctrl_vb.add_child(hud_box)
 		ctrl_vb.add_child(_quick_talents_box)
-		ctrl_vb.add_child(_make_quick_bar(s, false, side_fs))
+		ctrl_vb.add_child(_make_quick_bar(s, false, side_fs, true))
 		var l_btn_h := clampf(36.0 * maxf(minf(s, 1.15), cs_l), 32.0, 62.0)
-		var l_cols := 4 if (side_w >= 290.0 and cs_l < 1.5) else 3
-		ctrl_vb.add_child(_make_action_grid(l_cols, l_btn_h, 3, true, true, side_fs, false))
+		var l_cols := 3
+		ctrl_vb.add_child(_make_action_grid(l_cols, maxf(44.0, l_btn_h), 3, true, true, side_fs, false, true))
+		_enable_touch_scroll_passthrough(ctrl_vb)
 		side.add_child(ctrl_scroll)
-		var avail_lh := maxf(300.0, vp.y - safe.y - safe.w)
-		var base_lcell := clampf(avail_lh * 0.078, 38.0, 68.0) * cs_l
-		var max_lw_cell := floorf((side_w - 30.0) / 3.0)
-		var max_lh_cell := floorf(avail_lh * 0.145)
-		var cell := clampf(base_lcell, 36.0, maxf(36.0, minf(84.0, minf(max_lw_cell, max_lh_cell))))
-		var pad_center := CenterContainer.new()
-		pad_center.add_child(_make_dpad(cell, 3, side_fs))
-		side.add_child(pad_center)
+		var core_lbh := maxf(44.0, clampf(46.0 * maxf(minf(s, 1.15), cs_l), 44.0, 56.0))
+		side.add_child(_make_mobile_core_bar(core_lbh, side_fs))
+		if settings.touch_controls:
+			var avail_lh := maxf(300.0, vp.y - safe.y - safe.w)
+			var base_lcell := clampf(avail_lh * 0.078, 38.0, 68.0) * cs_l
+			var max_lw_cell := floorf((side_w - 30.0) / 3.0)
+			var max_lh_cell := floorf(avail_lh * 0.145)
+			var cell := clampf(base_lcell, 36.0, maxf(36.0, minf(84.0, minf(max_lw_cell, max_lh_cell))))
+			var pad_center := CenterContainer.new()
+			pad_center.add_child(_make_dpad(cell, 3, side_fs))
+			side.add_child(pad_center)
 
 	if settings.left_handed:
 		root_h.add_child(side_panel)
@@ -3357,21 +3451,24 @@ func _open_overlay(title: String, title_color: Color = Palette.LUX, on_close: Ca
 	tl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hdr.add_child(tl)
 	if screen != Screen.END:
-		var xbtn := _btn("×", _dismiss_overlay, 42.0 * minf(s, 1.25))
-		xbtn.custom_minimum_size = Vector2(42.0 * minf(s, 1.25), 38.0 * minf(s, 1.25))
+		var x_min := maxf(48.0 if settings.touch_controls else 44.0, 42.0 * minf(s, 1.25))
+		var xbtn := _btn("×", _dismiss_overlay, x_min)
+		xbtn.custom_minimum_size = Vector2(x_min, x_min)
 		xbtn.focus_mode = Control.FOCUS_NONE
 		_bind_explain(xbtn, Explain.make("Close", "Dismiss this panel.", "Esc"))
 		hdr.add_child(xbtn)
 	outer.add_child(hdr)
 
 	var scroll := ScrollContainer.new()
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_configure_scroll(scroll, true)
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	outer.add_child(scroll)
 	var col := VBoxContainer.new()
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	col.add_theme_constant_override("separation", int(8 * minf(s, 1.3)))
 	scroll.add_child(col)
+	if settings.touch_controls:
+		col.child_entered_tree.connect(func(n: Node) -> void: call_deferred("_enable_touch_scroll_passthrough", n))
 	col.minimum_size_changed.connect(func() -> void:
 		if is_instance_valid(scroll) and is_instance_valid(col):
 			scroll.custom_minimum_size.y = minf(col.get_combined_minimum_size().y, max_body_h))
@@ -3643,7 +3740,7 @@ func _show_codex(back: Callable = Callable()) -> void:
 		var tb := _btn(String(tspec[1]), func() -> void:
 			_codex_tab = tid
 			_show_codex(back))
-		tb.custom_minimum_size = Vector2(0.0, 36.0 * minf(s, 1.2))
+		tb.custom_minimum_size = Vector2(44.0 if settings.touch_controls else 0.0, maxf(44.0 if settings.touch_controls else 0.0, 36.0 * minf(s, 1.2)))
 		tb.focus_mode = Control.FOCUS_NONE
 		_compact_btn(tb, clampi(_fs(0.78), 13, 19))
 		if _codex_tab == tid:
@@ -4072,7 +4169,7 @@ func _show_settings(back: Callable) -> void:
 			_settings_tab = tid
 			_settings_scroll_y = 0
 			_show_settings(back))
-		tb.custom_minimum_size = Vector2(0.0, 34.0 * minf(settings.text_scale(), 1.2))
+		tb.custom_minimum_size = Vector2(44.0 if settings.touch_controls else 0.0, maxf(44.0 if settings.touch_controls else 0.0, 34.0 * minf(settings.text_scale(), 1.2)))
 		tb.focus_mode = Control.FOCUS_NONE
 		_compact_btn(tb, clampi(_fs(0.76), 13, 18))
 		if _settings_tab == tid:
@@ -5023,8 +5120,10 @@ func _show_replay() -> void:
 	UiTheme.style_mono_label(ml)
 	ml.autowrap_mode = TextServer.AUTOWRAP_OFF
 	var mscroll := ScrollContainer.new()
+	_configure_scroll(mscroll, false)
 	mscroll.custom_minimum_size = Vector2(0.0, 260.0)
 	mscroll.add_child(ml)
+	_enable_touch_scroll_passthrough(ml)
 	map_box.add_child(mscroll)
 	col.add_child(map_box)
 	col.add_child(_label("Legend: @ you · Uppercase = awake foe · Lowercase = asleep · * loot · > / < stairs · : / | portcullis · / lever", Palette.TEXT_DIM, 0.74))
