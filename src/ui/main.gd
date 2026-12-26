@@ -1578,6 +1578,13 @@ func _build_game_screen() -> void:
 		_bind_explain(_stats_btn, Explain.action("Stats", settings))
 		_compact_btn(_stats_btn, side_fs)
 		hdr.add_child(_stats_btn)
+		var mb_l := _btn("Menu", _show_pause, 54.0)
+		mb_l.custom_minimum_size = Vector2(54.0, _stats_btn.custom_minimum_size.y)
+		mb_l.focus_mode = Control.FOCUS_NONE
+		_bind_explain(mb_l, Explain.action("Menu", settings))
+		_compact_btn(mb_l, side_fs)
+		hdr.add_child(mb_l)
+		_action_btns["Menu"] = mb_l
 		side.add_child(hdr)
 		var ctrl_scroll := ScrollContainer.new()
 		_configure_scroll(ctrl_scroll, true)
@@ -1595,7 +1602,7 @@ func _build_game_screen() -> void:
 		ctrl_vb.add_child(_make_quick_bar(s, false, side_fs, true))
 		var l_btn_h := clampf(36.0 * maxf(minf(s, 1.15), cs_l), 32.0, 62.0)
 		var l_cols := 3
-		ctrl_vb.add_child(_make_action_grid(l_cols, maxf(44.0, l_btn_h), 3, true, true, side_fs, false, true))
+		ctrl_vb.add_child(_make_action_grid(l_cols, maxf(44.0, l_btn_h), 3, false, true, side_fs, false, true))
 		_enable_touch_scroll_passthrough(ctrl_vb)
 		side.add_child(ctrl_scroll)
 		var core_lbh := maxf(44.0, clampf(46.0 * maxf(minf(s, 1.15), cs_l), 44.0, 56.0))
